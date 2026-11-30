@@ -1,6 +1,6 @@
-# Capstone
+# EventSaarthi
 
-Starter project with a React frontend and a Node.js/Express backend backed by MongoDB.
+Capstone starter project with a React frontend and a Node.js/Express backend backed by MongoDB.
 
 ## Run locally
 
