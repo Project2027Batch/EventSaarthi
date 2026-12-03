@@ -1,49 +1,110 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import DashboardLayout from "./components/common/DashboardLayout";
+import { USER_ROLES } from "./constants/eventSaarthi";
+import { AuthProvider, GuestOnlyRoute, ProtectedRoute } from "./context/AuthContext";
+import AdminOversightPage from "./pages/admin/AdminOversightPage";
+import AdminOverviewPage from "./pages/admin/AdminOverviewPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
+import AdminVendorsPage from "./pages/admin/AdminVendorsPage";
+import LandingPage from "./pages/public/LandingPage";
+import LoginPage from "./pages/public/LoginPage";
+import PublicVendorPortfolioPage from "./pages/public/PublicVendorPortfolioPage";
+import PublicVendorsPage from "./pages/public/PublicVendorsPage";
+import RegisterPage from "./pages/public/RegisterPage";
+import UserBookingsPage from "./pages/user/UserBookingsPage";
+import UserMarketplacePage from "./pages/user/UserMarketplacePage";
+import UserOverviewPage from "./pages/user/UserOverviewPage";
+import UserProfilePage from "./pages/user/UserProfilePage";
+import VendorBookingsPage from "./pages/vendor/VendorBookingsPage";
+import VendorCalendarVerificationPage from "./pages/vendor/VendorCalendarVerificationPage";
+import VendorOverviewPage from "./pages/vendor/VendorOverviewPage";
+import VendorServicesPage from "./pages/vendor/VendorServicesPage";
+import VendorWorkspacePage from "./pages/vendor/VendorWorkspacePage";
 
-function App() {
-  const [apiStatus, setApiStatus] = useState("Checking backend...");
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    let active = true;
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash]);
 
-    fetch("/api/health")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Backend returned ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((data) => {
-        if (active) setApiStatus(data.message);
-      })
-      .catch((error) => {
-        if (active) {
-          setApiStatus(
-            error instanceof Error ? error.message : "Unable to contact backend",
-          );
-        }
-      });
+  return null;
+}
 
-    return () => {
-      active = false;
-    };
-  }, []);
-
+function NotFoundView() {
   return (
-    <main className="page">
-      <section className="card">
-        <p className="eyebrow">YOUR PROJECT STARTS HERE</p>
-        <h1>Capstone</h1>
-        <p className="description">
-          A clean starting point for your React frontend and Node.js backend.
-        </p>
-        <div className="status">
-          <span className="status-indicator" aria-hidden="true" />
-          <span>{apiStatus}</span>
-        </div>
-      </section>
-    </main>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
+      <p className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">404</p>
+      <h1 className="mt-2 text-2xl font-bold text-slate-900">Page not found</h1>
+      <p className="mt-1 text-sm text-slate-500">
+        The requested EventSaarthi route does not exist.
+      </p>
+      <Link
+        to="/"
+        className="mt-5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+      >
+        Return Home
+      </Link>
+    </div>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/vendors" element={<PublicVendorsPage />} />
+          <Route path="/vendors/:category" element={<PublicVendorsPage />} />
+          <Route path="/vendor/:vendorId" element={<PublicVendorPortfolioPage />} />
+
+          <Route element={<GuestOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.USER]} />}>
+            <Route path="/dashboard/user" element={<DashboardLayout />}>
+              <Route index element={<UserOverviewPage />} />
+              <Route path="marketplace" element={<UserMarketplacePage />} />
+              <Route path="bookings" element={<UserBookingsPage />} />
+              <Route path="profile" element={<UserProfilePage />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.VENDOR]} />}>
+            <Route path="/dashboard/vendor" element={<DashboardLayout />}>
+              <Route index element={<VendorOverviewPage />} />
+              <Route path="services" element={<VendorServicesPage />} />
+              <Route path="bookings" element={<VendorBookingsPage />} />
+              <Route path="workspace" element={<VendorWorkspacePage />} />
+              <Route path="calendar" element={<VendorCalendarVerificationPage />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.ADMIN]} />}>
+            <Route path="/dashboard/admin" element={<DashboardLayout />}>
+              <Route index element={<AdminOverviewPage />} />
+              <Route path="vendors" element={<AdminVendorsPage />} />
+              <Route path="users" element={<AdminUsersPage />} />
+              <Route path="oversight" element={<AdminOversightPage />} />
+            </Route>
+          </Route>
+
+          <Route path="/dashboard" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundView />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
