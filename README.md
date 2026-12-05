@@ -30,6 +30,19 @@ eventsaarthi/
 
 - **MongoDB Atlas Database Structure & Schema Guide:** [DATABASE_README.md](./DATABASE_README.md)
 
+## Run with Docker (Ubuntu 24.04)
+
+1. Ensure `backend/.env` is configured with your `MONGODB_URI`, JWT secrets, and predefined Admin credentials (`ADMIN_EMAIL`, `ADMIN_PASSWORD`).
+2. Build and start both containers:
+   - `docker compose up --build`
+3. Access the app at `http://localhost:5173` (Nginx serves the React SPA and proxies `/api` and `/socket.io` to the Ubuntu backend container on port `5001`).
+
+## CI/CD Pipeline (GitHub Actions)
+
+- Workflow file: [.github/workflows/ci-cd.yml](./.github/workflows/ci-cd.yml)
+- **Fast Caching:** Cancels superseded branch runs (`concurrency`), skips markdown-only pushes (`paths-ignore`), caches npm packages and `mongodb-memory-server` binaries, runs backend tests and frontend lint/build in parallel, and uses GitHub Actions Buildx layer caching (`type=gha`) for both Ubuntu 24.04 Docker images.
+- **CD Publishing:** Automatically pushes `ghcr.io/<owner>/eventsaarthi-backend` and `eventsaarthi-frontend` on pushes to `main` / `master`.
+
 ## Run Locally
 
 1. Ensure MongoDB is running locally (`mongodb://127.0.0.1:27017/eventsaarthi`) or set `MONGODB_URI` in `backend/.env` (copy from `backend/.env.example`).
