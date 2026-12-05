@@ -6,6 +6,7 @@ import {
   deletePackageByAdmin,
   getAnalytics,
   listAllBookings,
+  listAllEnquiries,
   listAllPackages,
   listAuditLogs,
   listPendingVendors,
@@ -46,6 +47,7 @@ router.patch(
   updateUserAccess
 );
 router.get('/bookings', validate(adminBookingsQuerySchema, 'query'), listAllBookings);
+router.get('/enquiries', listAllEnquiries);
 router.get('/packages', validate(adminPackagesQuerySchema, 'query'), listAllPackages);
 router.delete(
   '/packages/:id',

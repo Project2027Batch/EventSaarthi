@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ClipboardList, FileText, Gavel, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { ClipboardList, FileText, Gavel, Mail, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import DataTable from "../../components/common/DataTable";
 import Modal from "../../components/common/Modal";
 import StatusBadge from "../../components/common/StatusBadge";
@@ -18,6 +18,7 @@ const ADMIN_BOOKING_TRANSITIONS = {
 export default function AdminOversightPage() {
   const [activeTab, setActiveTab] = useState("bookings");
   const [bookings, setBookings] = useState([]);
+  const [enquiries, setEnquiries] = useState([]);
   const [packages, setPackages] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -40,6 +41,9 @@ export default function AdminOversightPage() {
       if (activeTab === "bookings") {
         const res = await adminService.getAllBookings();
         setBookings(Array.isArray(res?.bookings) ? res.bookings : []);
+      } else if (activeTab === "enquiries") {
+        const res = await adminService.getAllEnquiries();
+        setEnquiries(Array.isArray(res?.enquiries) ? res.enquiries : []);
       } else if (activeTab === "packages") {
         const res = await adminService.getAllPackages();
         setPackages(Array.isArray(res?.packages) ? res.packages : []);
@@ -246,6 +250,7 @@ export default function AdminOversightPage() {
       <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {[
           { key: "bookings", label: "All Bookings", icon: ClipboardList },
+          { key: "enquiries", label: "All Enquiries", icon: Mail },
           { key: "packages", label: "Vendor Packages", icon: ShieldAlert },
           { key: "catalog", label: "Categories & Services", icon: Plus },
           { key: "audit", label: "Admin Audit Logs", icon: FileText },
@@ -279,6 +284,52 @@ export default function AdminOversightPage() {
           emptyIcon={ClipboardList}
           emptyTitle="No platform bookings yet"
           emptyDescription="Bookings will appear here as customers accept vendor quotes."
+        />
+      ) : null}
+
+      {activeTab === "enquiries" ? (
+        <DataTable
+          columns={[
+            {
+              key: "customer",
+              label: "Customer",
+              render: (row) => (
+                <div>
+                  <p className="font-semibold text-slate-900">{row.customerId?.name || "--"}</p>
+                  <p className="text-xs text-slate-500">{row.customerId?.email || "--"}</p>
+                </div>
+              ),
+            },
+            {
+              key: "vendor",
+              label: "Vendor",
+              render: (row) => (
+                <div>
+                  <p className="font-medium text-slate-900">{row.vendorId?.businessName || "--"}</p>
+                  <p className="text-xs text-slate-500">
+                    {(row.vendorId?.professions || []).join(", ")}
+                  </p>
+                </div>
+              ),
+            },
+            {
+              key: "eventType",
+              label: "Event & Date",
+              render: (row) => `${row.eventType} • ${formatDate(row.eventDate)}`,
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: (row) => <StatusBadge status={row.status} />,
+            },
+          ]}
+          data={enquiries}
+          loading={loading}
+          error={error}
+          onRetry={loadData}
+          emptyIcon={Mail}
+          emptyTitle="No customer enquiries yet"
+          emptyDescription="Enquiries submitted by customers to vendors will appear here."
         />
       ) : null}
 

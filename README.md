@@ -26,6 +26,10 @@ eventsaarthi/
         └── utils/            # Currency, date, error & payload formatters
 ```
 
+## Documentation
+
+- **MongoDB Atlas Database Structure & Schema Guide:** [DATABASE_README.md](./DATABASE_README.md)
+
 ## Run Locally
 
 1. Ensure MongoDB is running locally (`mongodb://127.0.0.1:27017/eventsaarthi`) or set `MONGODB_URI` in `backend/.env` (copy from `backend/.env.example`).

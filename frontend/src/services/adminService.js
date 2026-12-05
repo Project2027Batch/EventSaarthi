@@ -46,6 +46,13 @@ export const adminService = {
     return unwrapPayload(response);
   },
 
+  async getAllEnquiries(params = {}) {
+    const response = await api.get("/admin/enquiries", {
+      params: cleanQueryParams(params),
+    });
+    return unwrapPayload(response);
+  },
+
   async updateBookingStatus(bookingId, status, cancellationReason) {
     const response = await api.patch(`/bookings/${bookingId}/status`, {
       status,

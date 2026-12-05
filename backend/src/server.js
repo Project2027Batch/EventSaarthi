@@ -4,6 +4,7 @@ import { Server } from 'socket.io';
 import app from './app.js';
 import { resolveCorsOrigin } from './config/cors.js';
 import { connectDB } from './config/db.js';
+import { bootstrapPlatform } from './database/bootstrapPlatform.js';
 import { configureMessageSocket } from './modules/messages/message.socket.js';
 import { setNotificationSocketServer } from './modules/notifications/notifications.service.js';
 
@@ -21,6 +22,7 @@ setNotificationSocketServer(io);
 
 try {
   await connectDB();
+  await bootstrapPlatform();
   httpServer.listen(port, () => {
     console.log(`EventSaarthi API listening on port ${port}`);
   });

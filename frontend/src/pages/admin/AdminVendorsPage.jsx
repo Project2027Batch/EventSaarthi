@@ -8,7 +8,7 @@ import {
   VENDOR_VERIFICATION_STATUSES,
 } from "../../constants/eventSaarthi";
 import { adminService } from "../../services/adminService";
-import { formatDate, getApiErrorMessage } from "../../utils/formatters";
+import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
 
 export default function AdminVendorsPage() {
   const [filters, setFilters] = useState({
@@ -97,9 +97,13 @@ export default function AdminVendorsPage() {
       render: (row) => row.location?.city || "--",
     },
     {
-      key: "packageCount",
-      label: "Packages",
-      render: (row) => row.packageCount ?? 0,
+      key: "activity",
+      label: "Workspaces / Pkgs",
+      render: (row) => (
+        <span className="text-xs text-slate-700">
+          {row.workspaceCount ?? 0} ws • {row.packageCount ?? 0} pkgs
+        </span>
+      ),
     },
     {
       key: "verificationStatus",
@@ -154,7 +158,7 @@ export default function AdminVendorsPage() {
           All Vendors & Verification Control
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Inspect vendor profiles, compliance documents, multi-profession assignments, and control verification status.
+          Inspect every vendor across all vendor types, active workspaces, published packages, documents, and verification state.
         </p>
       </div>
 
@@ -213,8 +217,8 @@ export default function AdminVendorsPage() {
         pagination={pagination}
         onPageChange={(page) => setFilters((prev) => ({ ...prev, page }))}
         emptyIcon={UserCheck}
-        emptyTitle="No vendor records match your filter"
-        emptyDescription="Vendor profiles will appear here once registered."
+        emptyTitle="No vendor records yet"
+        emptyDescription="When vendors register and create profiles, every vendor type and detail will appear here."
       />
 
       <Modal
@@ -222,10 +226,10 @@ export default function AdminVendorsPage() {
         onClose={() => setInspectVendor(null)}
         title={inspectVendor?.businessName || "Vendor Inspection"}
         subtitle={(inspectVendor?.professions || []).join(" • ")}
-        size="lg"
+        size="xl"
       >
         <div className="space-y-4 text-sm">
-          <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3">
             <div>
               <p className="text-xs text-slate-500">Owner</p>
               <p className="font-semibold text-slate-900">
@@ -233,18 +237,57 @@ export default function AdminVendorsPage() {
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Current Status</p>
+              <p className="text-xs text-slate-500">Status</p>
               <StatusBadge status={inspectVendor?.verificationStatus} />
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Location</p>
-              <p className="font-medium text-slate-900">
-                {inspectVendor?.location?.address}, {inspectVendor?.location?.city}
-              </p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Created</p>
               <p className="font-medium text-slate-900">{formatDate(inspectVendor?.createdAt)}</p>
+            </div>
+            <div className="col-span-2 sm:col-span-3">
+              <p className="text-xs text-slate-500">Location</p>
+              <p className="font-medium text-slate-900">
+                {inspectVendor?.location?.address}, {inspectVendor?.location?.city},{" "}
+                {inspectVendor?.location?.state}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 p-4">
+              <p className="text-xs font-semibold text-slate-700">
+                Active Workspaces ({inspectVendor?.workspaces?.length || 0})
+              </p>
+              {Array.isArray(inspectVendor?.workspaces) && inspectVendor.workspaces.length > 0 ? (
+                <ul className="mt-2 space-y-1.5 text-xs text-slate-600">
+                  {inspectVendor.workspaces.map((ws) => (
+                    <li key={ws._id} className="rounded bg-slate-50 px-2.5 py-1.5">
+                      <strong className="text-slate-900">{ws.professionType}</strong> —{" "}
+                      {ws.isActive ? "Active" : "Paused"}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-xs text-slate-400">No workspaces configured yet.</p>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-slate-200 p-4">
+              <p className="text-xs font-semibold text-slate-700">
+                Published Packages ({inspectVendor?.packages?.length || 0})
+              </p>
+              {Array.isArray(inspectVendor?.packages) && inspectVendor.packages.length > 0 ? (
+                <ul className="mt-2 space-y-1.5 text-xs text-slate-600">
+                  {inspectVendor.packages.map((pkg) => (
+                    <li key={pkg._id} className="flex justify-between rounded bg-slate-50 px-2.5 py-1.5">
+                      <span className="font-medium text-slate-900">{pkg.title}</span>
+                      <span>{formatCurrency(pkg.price)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-xs text-slate-400">No packages published yet.</p>
+              )}
             </div>
           </div>
 
@@ -253,7 +296,10 @@ export default function AdminVendorsPage() {
             {Array.isArray(inspectVendor?.documents) && inspectVendor.documents.length > 0 ? (
               <ul className="mt-2 space-y-1.5">
                 {inspectVendor.documents.map((doc, idx) => (
-                  <li key={idx} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs">
+                  <li
+                    key={idx}
+                    className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                  >
                     <span className="font-medium text-slate-700">{doc.type}</span>
                     <a
                       href={doc.url}

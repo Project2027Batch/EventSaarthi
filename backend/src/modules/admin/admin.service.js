@@ -1,8 +1,9 @@
 import { User } from '../auth/user.model.js';
-import { AdminAuditLog } from '../../database/models/admin.model.js';
+import { AdminAuditLog, AdminProfile } from '../../database/models/admin.model.js';
 import { CustomerProfile } from '../../database/models/customer.model.js';
 import { Vendor } from '../vendors/vendor.model.js';
 import { Package } from '../vendors/package.model.js';
+import { Workspace } from '../workspaces/workspace.model.js';
 import { Enquiry } from '../enquiries/enquiry.model.js';
 import { Quote } from '../quotes/quote.model.js';
 import { Booking } from '../bookings/booking.model.js';
@@ -10,7 +11,7 @@ import { Payment } from '../payments/payment.model.js';
 import { escapeRegex } from '../vendors/vendors.service.js';
 
 /**
- * Computes platform-wide analytics across users, vendors, bookings, and payments.
+ * Computes platform-wide analytics and recent live activity across all collections.
  */
 export async function getPlatformAnalytics() {
   const [
@@ -23,8 +24,12 @@ export async function getPlatformAnalytics() {
     totalEnquiries,
     totalQuotes,
     totalPackages,
+    totalWorkspaces,
     totalCustomerProfiles,
-    auditLogCount
+    auditLogCount,
+    recentUsers,
+    recentVendors,
+    recentBookings
   ] = await Promise.all([
     User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
     User.countDocuments({ isSuspended: true }),
@@ -48,8 +53,27 @@ export async function getPlatformAnalytics() {
     Enquiry.countDocuments(),
     Quote.countDocuments(),
     Package.countDocuments(),
+    Workspace.countDocuments(),
     CustomerProfile.countDocuments(),
-    AdminAuditLog.countDocuments()
+    AdminAuditLog.countDocuments(),
+    User.find()
+      .select('name email role city isSuspended createdAt')
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean(),
+    Vendor.find()
+      .populate('userId', 'name email')
+      .select('businessName professions verificationStatus location.city createdAt userId')
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean(),
+    Booking.find()
+      .populate('customerId', 'name email')
+      .populate('vendorId', 'businessName')
+      .select('customerId vendorId eventDate totalAmount status createdAt')
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean()
   ]);
 
   const roleMap = Object.fromEntries(userRoleStats.map((entry) => [entry._id, entry.count]));
@@ -75,6 +99,7 @@ export async function getPlatformAnalytics() {
     totalVendors,
     activeVendors: vendorStatusMap.Verified || 0,
     pendingVendors: (vendorStatusMap.Pending || 0) + (vendorStatusMap['Under Review'] || 0),
+    draftVendors: vendorStatusMap.Draft || 0,
     suspendedVendors: vendorStatusMap.Suspended || 0,
     rejectedVendors: vendorStatusMap.Rejected || 0,
     vendorsByStatus: vendorStatusMap,
@@ -87,40 +112,19 @@ export async function getPlatformAnalytics() {
     totalEnquiries,
     totalQuotes,
     totalPackages,
+    totalWorkspaces,
     totalCustomerProfiles,
     auditLogCount,
     totalRevenue: paymentTotals[0]?.totalRevenue || 0,
-    platformFees: paymentTotals[0]?.platformFees || 0
+    platformFees: paymentTotals[0]?.platformFees || 0,
+    recentUsers,
+    recentVendors,
+    recentBookings
   };
 }
 
 /**
- * Lists recent administrative governance audit logs from `admin_audit_logs`.
- */
-export async function queryAdminAuditLogs({ page = 1, limit = 25 } = {}) {
-  const [logs, total] = await Promise.all([
-    AdminAuditLog.find()
-      .populate('adminUserId', 'name email')
-      .sort({ createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean(),
-    AdminAuditLog.countDocuments()
-  ]);
-
-  return {
-    logs,
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit)
-    }
-  };
-}
-
-/**
- * Lists all vendors for admin governance with search, status, profession, and pagination.
+ * Lists all vendors with owner details, published packages, and multi-profession workspaces.
  */
 export async function queryAllVendors({
   search,
@@ -161,19 +165,56 @@ export async function queryAllVendors({
   ]);
 
   const vendorIds = vendors.map((vendor) => vendor._id);
-  const packageCounts = vendorIds.length
-    ? await Package.aggregate([
-      { $match: { vendorId: { $in: vendorIds } } },
-      { $group: { _id: '$vendorId', count: { $sum: 1 } } }
+  const [packages, workspaces, enquiryCounts, bookingCounts] = vendorIds.length
+    ? await Promise.all([
+      Package.find({ vendorId: { $in: vendorIds } })
+        .populate('serviceId', 'name slug')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Workspace.find({ vendorId: { $in: vendorIds } }).lean(),
+      Enquiry.aggregate([
+        { $match: { vendorId: { $in: vendorIds } } },
+        { $group: { _id: '$vendorId', count: { $sum: 1 } } }
+      ]),
+      Booking.aggregate([
+        { $match: { vendorId: { $in: vendorIds } } },
+        { $group: { _id: '$vendorId', count: { $sum: 1 } } }
+      ])
     ])
-    : [];
-  const countMap = new Map(packageCounts.map((item) => [item._id.toString(), item.count]));
+    : [[], [], [], []];
+
+  const packagesByVendor = new Map();
+  for (const pkg of packages) {
+    const key = pkg.vendorId.toString();
+    if (!packagesByVendor.has(key)) packagesByVendor.set(key, []);
+    packagesByVendor.get(key).push(pkg);
+  }
+
+  const workspacesByVendor = new Map();
+  for (const ws of workspaces) {
+    const key = ws.vendorId.toString();
+    if (!workspacesByVendor.has(key)) workspacesByVendor.set(key, []);
+    workspacesByVendor.get(key).push(ws);
+  }
+
+  const enquiriesMap = new Map(enquiryCounts.map((e) => [e._id.toString(), e.count]));
+  const bookingsMap = new Map(bookingCounts.map((b) => [b._id.toString(), b.count]));
 
   return {
-    vendors: vendors.map((vendor) => ({
-      ...vendor,
-      packageCount: countMap.get(vendor._id.toString()) || 0
-    })),
+    vendors: vendors.map((vendor) => {
+      const id = vendor._id.toString();
+      const vendorPackages = packagesByVendor.get(id) || [];
+      const vendorWorkspaces = workspacesByVendor.get(id) || [];
+      return {
+        ...vendor,
+        packages: vendorPackages,
+        packageCount: vendorPackages.length,
+        workspaces: vendorWorkspaces,
+        workspaceCount: vendorWorkspaces.length,
+        enquiryCount: enquiriesMap.get(id) || 0,
+        bookingCount: bookingsMap.get(id) || 0
+      };
+    }),
     pagination: {
       page,
       limit,
@@ -184,7 +225,7 @@ export async function queryAllVendors({
 }
 
 /**
- * Lists all users for admin directory and access control.
+ * Lists all users enriched with their CustomerProfile, Vendor profile, or AdminProfile data.
  */
 export async function queryAllUsers({ search, role, status, page, limit }) {
   const filter = {};
@@ -211,8 +252,31 @@ export async function queryAllUsers({ search, role, status, page, limit }) {
     User.countDocuments(filter)
   ]);
 
+  const userIds = users.map((user) => user._id);
+  const [customerProfiles, vendorProfiles, adminProfiles] = userIds.length
+    ? await Promise.all([
+      CustomerProfile.find({ userId: { $in: userIds } }).lean(),
+      Vendor.find({ userId: { $in: userIds } })
+        .select('userId businessName professions verificationStatus location.city')
+        .lean(),
+      AdminProfile.find({ userId: { $in: userIds } }).lean()
+    ])
+    : [[], [], []];
+
+  const customerMap = new Map(customerProfiles.map((c) => [c.userId.toString(), c]));
+  const vendorMap = new Map(vendorProfiles.map((v) => [v.userId.toString(), v]));
+  const adminMap = new Map(adminProfiles.map((a) => [a.userId.toString(), a]));
+
   return {
-    users,
+    users: users.map((user) => {
+      const id = user._id.toString();
+      return {
+        ...user,
+        customerProfile: customerMap.get(id) || null,
+        vendorProfile: vendorMap.get(id) || null,
+        adminProfile: adminMap.get(id) || null
+      };
+    }),
     pagination: {
       page,
       limit,
@@ -222,9 +286,6 @@ export async function queryAllUsers({ search, role, status, page, limit }) {
   };
 }
 
-/**
- * Lists all bookings across the platform for admin oversight.
- */
 export async function queryAllBookings({ status, page, limit }) {
   const filter = status ? { status } : {};
 
@@ -251,9 +312,30 @@ export async function queryAllBookings({ status, page, limit }) {
   };
 }
 
-/**
- * Lists all vendor packages across the platform for admin moderation.
- */
+export async function queryAllEnquiries({ status, page = 1, limit = 20 }) {
+  const filter = status ? { status } : {};
+  const [enquiries, total] = await Promise.all([
+    Enquiry.find(filter)
+      .populate('customerId', 'name email phone')
+      .populate('vendorId', 'businessName professions location.city')
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    Enquiry.countDocuments(filter)
+  ]);
+
+  return {
+    enquiries,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit)
+    }
+  };
+}
+
 export async function queryAllPackages({ search, page, limit }) {
   const filter = {};
   if (search) {
@@ -274,6 +356,28 @@ export async function queryAllPackages({ search, page, limit }) {
 
   return {
     packages,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit)
+    }
+  };
+}
+
+export async function queryAdminAuditLogs({ page = 1, limit = 25 } = {}) {
+  const [logs, total] = await Promise.all([
+    AdminAuditLog.find()
+      .populate('adminUserId', 'name email')
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    AdminAuditLog.countDocuments()
+  ]);
+
+  return {
+    logs,
     pagination: {
       page,
       limit,

@@ -10,6 +10,7 @@ import {
   getPlatformAnalytics,
   queryAdminAuditLogs,
   queryAllBookings,
+  queryAllEnquiries,
   queryAllPackages,
   queryAllUsers,
   queryAllVendors
@@ -116,6 +117,14 @@ export const updateUserAccess = asyncHandler(async (req, res) => {
 export const listAllBookings = asyncHandler(async (req, res) => {
   const result = await queryAllBookings(req.validated.query);
   res.status(200).json(new ApiResponse(200, result, 'Platform bookings retrieved'));
+});
+
+export const listAllEnquiries = asyncHandler(async (req, res) => {
+  const page = Number.parseInt(req.query.page || '1', 10) || 1;
+  const limit = Math.min(100, Number.parseInt(req.query.limit || '20', 10) || 20);
+  const status = req.query.status || undefined;
+  const result = await queryAllEnquiries({ status, page, limit });
+  res.status(200).json(new ApiResponse(200, result, 'Platform enquiries retrieved'));
 });
 
 export const listAllPackages = asyncHandler(async (req, res) => {

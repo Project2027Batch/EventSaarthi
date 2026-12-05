@@ -12,9 +12,10 @@ import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonCardGrid, SkeletonStatGrid } from "../../components/common/LoadingSkeleton";
 import StatCard from "../../components/common/StatCard";
-import { VENDOR_PROFESSIONS } from "../../constants/eventSaarthi";
+import StatusBadge from "../../components/common/StatusBadge";
+import { ROLE_LABELS, VENDOR_PROFESSIONS } from "../../constants/eventSaarthi";
 import { adminService } from "../../services/adminService";
-import { formatCurrency, getApiErrorMessage } from "../../utils/formatters";
+import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
 
 export default function AdminOverviewPage() {
   const [analytics, setAnalytics] = useState(null);
@@ -41,16 +42,18 @@ export default function AdminOverviewPage() {
   const professionBreakdown = Array.isArray(analytics?.vendorsByProfession)
     ? analytics.vendorsByProfession
     : [];
+  const recentUsers = Array.isArray(analytics?.recentUsers) ? analytics.recentUsers : [];
+  const recentVendors = Array.isArray(analytics?.recentVendors) ? analytics.recentVendors : [];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Platform Governance & Analytics
+            Platform Governance & Live Overview
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Control all registered users, multi-type vendors, bookings, catalog services, and platform revenue.
+            Real-time visibility across every registered customer, multi-type vendor, workspace, and booking.
           </p>
         </div>
 
@@ -78,21 +81,21 @@ export default function AdminOverviewPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Total Users"
+            label="Total Registered Users"
             value={analytics?.totalUsers ?? 0}
-            subtitle={`${analytics?.usersByRole?.CUSTOMER ?? 0} customers • ${analytics?.suspendedUsers ?? 0} suspended`}
+            subtitle={`${analytics?.usersByRole?.CUSTOMER ?? 0} customers • ${analytics?.usersByRole?.VENDOR ?? 0} vendor accounts`}
             icon={Users}
           />
           <StatCard
-            label="Verified Vendors"
-            value={analytics?.activeVendors ?? 0}
-            subtitle={`${analytics?.totalVendors ?? 0} total • ${analytics?.pendingVendors ?? 0} pending review`}
+            label="Vendor Profiles"
+            value={analytics?.totalVendors ?? 0}
+            subtitle={`${analytics?.activeVendors ?? 0} verified • ${(analytics?.pendingVendors ?? 0) + (analytics?.draftVendors ?? 0)} awaiting approval`}
             icon={Briefcase}
           />
           <StatCard
-            label="Total Bookings"
-            value={analytics?.totalBookings ?? 0}
-            subtitle={`${analytics?.totalEnquiries ?? 0} enquiries • ${analytics?.totalQuotes ?? 0} quotes`}
+            label="Packages & Workspaces"
+            value={`${analytics?.totalPackages ?? 0} / ${analytics?.totalWorkspaces ?? 0}`}
+            subtitle={`${analytics?.totalEnquiries ?? 0} enquiries • ${analytics?.totalBookings ?? 0} bookings`}
             icon={ClipboardList}
           />
           <StatCard
@@ -122,8 +125,8 @@ export default function AdminOverviewPage() {
         ) : professionBreakdown.length === 0 ? (
           <EmptyState
             icon={Layers}
-            title="No vendor profession data yet"
-            description="Metrics will appear once vendors create their profiles."
+            title="No vendor profiles registered yet"
+            description="As vendors register and select their vendor types, live counts will appear here."
           />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -139,7 +142,7 @@ export default function AdminOverviewPage() {
                   </p>
                   <p className="mt-2 text-2xl font-bold text-slate-900">{item.count}</p>
                   <p className="mt-1 text-xs text-slate-500">
-                    Active vendor profiles offering this discipline
+                    Registered vendor profiles offering this discipline
                   </p>
                 </div>
               );
@@ -147,6 +150,72 @@ export default function AdminOverviewPage() {
           </div>
         )}
       </section>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-slate-900">Recently Registered Users</h2>
+            <Link
+              to="/dashboard/admin/users"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              All Users
+            </Link>
+          </div>
+          {recentUsers.length === 0 ? (
+            <EmptyState
+              title="No users yet"
+              description="Newly registered users will show up here immediately."
+            />
+          ) : (
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+              {recentUsers.map((u) => (
+                <div key={u._id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900">{u.name}</p>
+                    <p className="text-slate-500">
+                      {u.email} • Joined {formatDate(u.createdAt)}
+                    </p>
+                  </div>
+                  <StatusBadge status={ROLE_LABELS[u.role] || u.role} />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-slate-900">Recent Vendor Onboarding</h2>
+            <Link
+              to="/dashboard/admin/vendors"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              All Vendors
+            </Link>
+          </div>
+          {recentVendors.length === 0 ? (
+            <EmptyState
+              title="No vendor profiles yet"
+              description="When any vendor registers or creates a business profile, it appears here."
+            />
+          ) : (
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+              {recentVendors.map((v) => (
+                <div key={v._id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900">{v.businessName}</p>
+                    <p className="text-slate-500">
+                      {(v.professions || []).join(", ")} • {v.location?.city || "--"}
+                    </p>
+                  </div>
+                  <StatusBadge status={v.verificationStatus} />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

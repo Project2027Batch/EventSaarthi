@@ -81,14 +81,36 @@ export default function AdminUsersPage() {
       ),
     },
     {
-      key: "city",
-      label: "City / Phone",
-      render: (row) => (
-        <div className="text-xs text-slate-600">
-          <p>{row.city || "--"}</p>
-          <p className="text-slate-400">{row.phone || "--"}</p>
-        </div>
-      ),
+      key: "linkedData",
+      label: "Profile Data",
+      render: (row) => {
+        if (row.role === USER_ROLES.VENDOR) {
+          return row.vendorProfile ? (
+            <div className="text-xs">
+              <p className="font-medium text-slate-800">{row.vendorProfile.businessName}</p>
+              <p className="text-slate-500">
+                {(row.vendorProfile.professions || []).join(", ")}
+              </p>
+            </div>
+          ) : (
+            <span className="text-xs text-slate-400">No vendor profile yet</span>
+          );
+        }
+        if (row.role === USER_ROLES.USER) {
+          const plans = row.customerProfile?.eventPlans?.length || 0;
+          const favs = row.customerProfile?.favoriteVendors?.length || 0;
+          return (
+            <span className="text-xs text-slate-600">
+              {plans} event plan{plans === 1 ? "" : "s"} • {favs} saved
+            </span>
+          );
+        }
+        return (
+          <span className="text-xs text-slate-600">
+            {row.adminProfile?.department || "Platform Governance"}
+          </span>
+        );
+      },
     },
     {
       key: "createdAt",
@@ -135,7 +157,7 @@ export default function AdminUsersPage() {
           All Users & Access Control
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Search every registered Customer, Vendor, and Admin account, adjust roles, and suspend or restore access.
+          View every dynamically registered Customer, Vendor, and Admin account with their live profile data.
         </p>
       </div>
 
