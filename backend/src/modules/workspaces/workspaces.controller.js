@@ -9,7 +9,10 @@ const supportedProfessions = new Set([
   'Photographer',
   'Caterer',
   'Venue',
-  'Decorator'
+  'Decorator',
+  'Makeup Artist',
+  'Transportation',
+  'DJ'
 ]);
 
 async function getVendorProfile(userId) {

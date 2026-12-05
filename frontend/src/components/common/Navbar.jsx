@@ -1,13 +1,45 @@
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowUpRight, LogOut, Menu } from "lucide-react";
-import { ROLE_DASHBOARD_HOME } from "../../constants/eventSaarthi";
+import { ArrowUpRight, Bell, CheckCheck, LogOut, Menu } from "lucide-react";
+import { ROLE_DASHBOARD_HOME, ROLE_LABELS, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
+import { communicationService } from "../../services/communicationService";
+import { formatDateTime } from "../../utils/formatters";
 import UserAvatar from "./UserAvatar";
 import logo from "../../assets/Logo.svg";
 
 export default function Navbar({ onToggleSidebar, isDashboard = false }) {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadNotifications = useCallback(async () => {
+    if (!isAuthenticated) return;
+    try {
+      const data = await communicationService.getNotifications({ limit: 8 });
+      setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
+      setUnreadCount(Number(data?.unreadCount || 0));
+    } catch {
+      // Silently ignore transient notification fetch issues
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
+
+  const handleMarkAllRead = async () => {
+    try {
+      await communicationService.markAllNotificationsRead();
+      setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })));
+      setUnreadCount(0);
+    } catch {
+      // ignore
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -82,19 +114,76 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
                   to={dashboardHref}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800"
                 >
-                  Open workspace
+                  Open Dashboard
                   <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </Link>
               ) : null}
 
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotifOpen((prev) => !prev);
+                    if (!notifOpen) loadNotifications();
+                  }}
+                  aria-label="Notifications"
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-950"
+                >
+                  <Bell className="h-4 w-4" strokeWidth={1.75} />
+                  {unreadCount > 0 ? (
+                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold text-white">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  ) : null}
+                </button>
+
+                {notifOpen ? (
+                  <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                    <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                      <span className="text-xs font-semibold text-slate-900">Notifications</span>
+                      {unreadCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={handleMarkAllRead}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700"
+                        >
+                          <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          Mark all read
+                        </button>
+                      ) : null}
+                    </div>
+                    <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
+                      {notifications.length === 0 ? (
+                        <p className="px-4 py-6 text-center text-xs text-slate-500">
+                          No notifications yet.
+                        </p>
+                      ) : (
+                        notifications.map((item) => (
+                          <div
+                            key={item._id}
+                            className={`px-4 py-3 text-xs ${item.isRead ? "bg-white" : "bg-indigo-50/40"}`}
+                          >
+                            <p className="font-semibold text-slate-900">{item.title}</p>
+                            <p className="mt-0.5 text-slate-600">{item.message}</p>
+                            <p className="mt-1 text-[10px] text-slate-400">
+                              {formatDateTime(item.createdAt)}
+                            </p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
               <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50/80 py-1 pr-3 pl-1 sm:flex">
                 <UserAvatar user={user} size="sm" />
                 <span className="max-w-[140px] truncate text-xs font-medium text-slate-800">
-                  {user?.name || user?.businessName || user?.email || "Account"}
+                  {user?.name || user?.email || "Account"}
                 </span>
-                {user?.role && user.role !== "user" ? (
-                  <span className="text-[11px] font-medium text-slate-400 capitalize">
-                    {user.role}
+                {user?.role && user.role !== USER_ROLES.USER ? (
+                  <span className="text-[11px] font-medium text-slate-500">
+                    {ROLE_LABELS[user.role] || user.role}
                   </span>
                 ) : null}
               </div>

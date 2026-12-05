@@ -20,6 +20,15 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true
     },
+    city: {
+      type: String,
+      trim: true,
+      maxlength: 100
+    },
+    avatarUrl: {
+      type: String,
+      trim: true
+    },
     passwordHash: {
       type: String,
       required: true,
@@ -32,6 +41,10 @@ const userSchema = new mongoose.Schema(
       required: true
     },
     isVerified: {
+      type: Boolean,
+      default: false
+    },
+    isSuspended: {
       type: Boolean,
       default: false
     },

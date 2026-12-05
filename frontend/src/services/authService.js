@@ -3,7 +3,10 @@ import { unwrapPayload } from "../utils/formatters";
 
 export const authService = {
   async login(credentials) {
-    const response = await api.post("/auth/login", credentials);
+    const response = await api.post("/auth/login", {
+      email: credentials.email,
+      password: credentials.password,
+    });
     return unwrapPayload(response);
   },
 
@@ -18,7 +21,7 @@ export const authService = {
   },
 
   async updateProfile(payload) {
-    const response = await api.put("/auth/profile", payload);
+    const response = await api.patch("/auth/me", payload);
     return unwrapPayload(response);
   },
 
@@ -26,7 +29,7 @@ export const authService = {
     try {
       await api.post("/auth/logout");
     } catch {
-      // Token invalidation still proceeds client-side even if server session endpoint is stateless.
+      // Clear local session regardless of server response.
     }
   },
 };

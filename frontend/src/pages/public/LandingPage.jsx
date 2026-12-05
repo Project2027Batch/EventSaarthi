@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowRight,
-  Briefcase,
-  MapPin,
-  Search,
-} from "lucide-react";
+import { ArrowRight, Briefcase, MapPin, Search } from "lucide-react";
 import celebrationEventImage from "../../assets/event-celebration.jpg";
 import heroEventImage from "../../assets/hero-event.jpg";
 import vendorBirthdayImage from "../../assets/vendor-birthday.jpg";
@@ -13,55 +8,37 @@ import vendorGuiderImage from "../../assets/vendor-guider.jpg";
 import vendorPhotographerImage from "../../assets/vendor-photographer.jpg";
 import Footer from "../../components/common/Footer";
 import Navbar from "../../components/common/Navbar";
-import { VENDOR_SPECIALIZATION_LIST } from "../../constants/eventSaarthi";
-import { userService } from "../../services/userService";
+import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
+import { catalogService } from "../../services/catalogService";
 
-const DISCIPLINE_SHOWCASE = [
-  {
-    key: "photographer_videographer",
-    title: "Photographer & Videographer",
-    subtitle: "Event coverage, candid reels, and studio deliverable kits.",
-    image: vendorPhotographerImage,
-    alt: "Photographer holding a DSLR camera capturing an event",
-  },
-  {
-    key: "birthday_party",
-    title: "Birthday Party Vendor",
-    subtitle: "Themed setups, celebration cakes, and guest-tier packages.",
-    image: vendorBirthdayImage,
-    alt: "Birthday celebration cake with lit candles",
-  },
-  {
-    key: "event_organizer",
-    title: "Event Organizer (Full-Service)",
-    subtitle: "End-to-end production, decor, and multi-vendor coordination.",
-    image: celebrationEventImage,
-    alt: "Illuminated reception hall with floral centerpieces",
-  },
-  {
-    key: "event_guider",
-    title: "Event Guider / Coordinator",
-    subtitle: "On-ground stage hosting, guest routing, and flow control.",
-    image: vendorGuiderImage,
-    alt: "Event coordinator guiding guests on stage with a microphone",
-  },
-];
+const PROFESSION_IMAGES = {
+  Photographer: vendorPhotographerImage,
+  Caterer: vendorBirthdayImage,
+  Decorator: celebrationEventImage,
+  Venue: heroEventImage,
+  "Makeup Artist": vendorGuiderImage,
+  Transportation: celebrationEventImage,
+  DJ: vendorGuiderImage,
+};
 
 const WORKFLOW_STEPS = [
   {
     step: "01",
-    title: "Explore portfolios",
-    description: "Browse event reference photos and vendor packages by specialization.",
+    title: "Explore verified vendors",
+    description:
+      "Browse photographers, caterers, venues, decorators, makeup artists, DJs, and transport teams.",
   },
   {
     step: "02",
-    title: "Compare providers",
-    description: "Inspect deliverables, operating city, and transparent pricing.",
+    title: "Enquire & negotiate quotes",
+    description:
+      "Send your event brief, compare itemized vendor quotes, and negotiate deliverables directly.",
   },
   {
     step: "03",
-    title: "Book your specialist",
-    description: "Request availability and track confirmations in one place.",
+    title: "Book, pay & collaborate",
+    description:
+      "Confirm bookings with verified payment, chat in real time, and track event completion.",
   },
 ];
 
@@ -70,18 +47,13 @@ export default function LandingPage() {
 
   const [searchCity, setSearchCity] = useState("");
   const [searchDate, setSearchDate] = useState("");
-  const [searchCategory, setSearchCategory] = useState("");
+  const [searchProfession, setSearchProfession] = useState("");
   const [apiCategories, setApiCategories] = useState([]);
 
   const fetchCategories = useCallback(async () => {
     try {
-      const response = await userService.getServiceCategories();
-      const list = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.categories)
-          ? response.categories
-          : [];
-      setApiCategories(list);
+      const response = await catalogService.getCategories();
+      setApiCategories(Array.isArray(response) ? response : []);
     } catch {
       setApiCategories([]);
     }
@@ -91,50 +63,24 @@ export default function LandingPage() {
     fetchCategories();
   }, [fetchCategories]);
 
-  const portfolioCategories = useMemo(() => {
-    const apiMap = new Map(
-      apiCategories.map((cat) => [
-        cat.slug || cat.key || cat._id || cat.name,
-        cat,
-      ]),
-    );
-
-    const primaryCards = DISCIPLINE_SHOWCASE.map((item) => {
-      const live = apiMap.get(item.key);
-      return {
-        ...item,
-        vendorCount: live?.vendorCount,
-      };
-    });
-
-    const knownKeys = new Set(DISCIPLINE_SHOWCASE.map((item) => item.key));
-    const extraCards = apiCategories
-      .filter((cat) => {
-        const key = cat.slug || cat.key || cat._id || cat.name;
-        return key && !knownKeys.has(key);
-      })
-      .map((cat) => ({
-        key: cat.slug || cat.key || cat._id || cat.name,
-        title: cat.name || cat.label,
-        subtitle: cat.description || "Verified event specialists and service packages.",
-        image: celebrationEventImage,
-        alt: cat.name || "Event service category",
-        vendorCount: cat.vendorCount,
-      }));
-
-    return [...primaryCards, ...extraCards];
-  }, [apiCategories]);
+  const showcaseCards = useMemo(() => {
+    return VENDOR_PROFESSION_LIST.slice(0, 4).map((prof) => ({
+      key: prof.key,
+      title: prof.label,
+      subtitle: prof.description,
+      image: PROFESSION_IMAGES[prof.key] || celebrationEventImage,
+      alt: `${prof.label} event services`,
+    }));
+  }, []);
 
   const handleHeroSearch = (event) => {
     event.preventDefault();
     const params = new URLSearchParams();
     if (searchCity.trim()) params.set("city", searchCity.trim());
     if (searchDate) params.set("date", searchDate);
+    if (searchProfession) params.set("profession", searchProfession);
     const query = params.toString();
-    const basePath = searchCategory
-      ? `/vendors/${encodeURIComponent(searchCategory)}`
-      : "/vendors";
-    navigate(`${basePath}${query ? `?${query}` : ""}`);
+    navigate(`/vendors${query ? `?${query}` : ""}`);
   };
 
   return (
@@ -154,7 +100,7 @@ export default function LandingPage() {
             Every event, seamlessly arranged.
           </h1>
           <p className="mt-3 text-sm font-normal text-white/85 sm:text-base">
-            Discover verified photographers, planners, and coordinators.
+            Discover verified photographers, caterers, venues, decorators, and event specialists.
           </p>
 
           <form
@@ -164,26 +110,17 @@ export default function LandingPage() {
             <div className="flex items-center gap-2.5 px-4 py-3 md:col-span-4">
               <Briefcase className="h-4 w-4 shrink-0 text-white/70" strokeWidth={1.75} />
               <select
-                aria-label="Service category"
-                value={searchCategory}
-                onChange={(e) => setSearchCategory(e.target.value)}
+                aria-label="Vendor profession"
+                value={searchProfession}
+                onChange={(e) => setSearchProfession(e.target.value)}
                 className="w-full bg-transparent text-sm font-medium text-white focus:outline-none"
               >
                 <option value="" className="text-slate-900">
-                  All categories
+                  All vendor types
                 </option>
-                {(apiCategories.length > 0
-                  ? apiCategories.map((c) => ({
-                      key: c.slug || c.key || c.name,
-                      label: c.name || c.label,
-                    }))
-                  : VENDOR_SPECIALIZATION_LIST.map((s) => ({
-                      key: s.key,
-                      label: s.label,
-                    }))
-                ).map((opt) => (
-                  <option key={opt.key} value={opt.key} className="text-slate-900">
-                    {opt.label}
+                {VENDOR_PROFESSION_LIST.map((prof) => (
+                  <option key={prof.key} value={prof.key} className="text-slate-900">
+                    {prof.label}
                   </option>
                 ))}
               </select>
@@ -196,7 +133,7 @@ export default function LandingPage() {
                 aria-label="Event city"
                 value={searchCity}
                 onChange={(e) => setSearchCity(e.target.value)}
-                placeholder="City"
+                placeholder="City (e.g. Delhi, Mumbai)"
                 className="w-full bg-transparent text-sm text-white placeholder:text-white/65 focus:outline-none"
               />
             </div>
@@ -228,10 +165,10 @@ export default function LandingPage() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              Browse Vendor Portfolios
+              Browse Vendor Disciplines
             </h2>
             <p className="mt-1.5 text-sm text-slate-500">
-              Select a category to inspect vendor portfolios, event reference photos, and service packages.
+              Inspect verified vendor portfolios, multi-service packages, and availability.
             </p>
           </div>
           <Link
@@ -244,10 +181,10 @@ export default function LandingPage() {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {portfolioCategories.map((item) => (
+          {showcaseCards.map((item) => (
             <Link
               key={item.key}
-              to={`/vendors/${encodeURIComponent(item.key)}`}
+              to={`/vendors?profession=${encodeURIComponent(item.key)}`}
               className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg"
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
@@ -256,11 +193,6 @@ export default function LandingPage() {
                   alt={item.alt}
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]"
                 />
-                {typeof item.vendorCount === "number" ? (
-                  <span className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 shadow-xs">
-                    {item.vendorCount} vendors
-                  </span>
-                ) : null}
               </div>
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
@@ -279,6 +211,21 @@ export default function LandingPage() {
             </Link>
           ))}
         </div>
+
+        {apiCategories.length > 0 ? (
+          <div className="mt-10 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500 uppercase">Catalog Categories:</span>
+            {apiCategories.map((cat) => (
+              <Link
+                key={cat._id}
+                to={`/vendors?categoryId=${cat._id}`}
+                className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-white"
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </section>
 
       <section id="workflow" className="border-t border-slate-200/80 bg-slate-50/70">

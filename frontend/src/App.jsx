@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import DashboardLayout from "./components/common/DashboardLayout";
+import MessagesWorkspace from "./components/common/MessagesWorkspace";
 import { USER_ROLES } from "./constants/eventSaarthi";
 import { AuthProvider, GuestOnlyRoute, ProtectedRoute } from "./context/AuthContext";
 import AdminOversightPage from "./pages/admin/AdminOversightPage";
@@ -78,6 +79,7 @@ export default function App() {
               <Route index element={<UserOverviewPage />} />
               <Route path="marketplace" element={<UserMarketplacePage />} />
               <Route path="bookings" element={<UserBookingsPage />} />
+              <Route path="messages" element={<MessagesWorkspace />} />
               <Route path="profile" element={<UserProfilePage />} />
             </Route>
           </Route>
@@ -85,9 +87,10 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.VENDOR]} />}>
             <Route path="/dashboard/vendor" element={<DashboardLayout />}>
               <Route index element={<VendorOverviewPage />} />
+              <Route path="workspace" element={<VendorWorkspacePage />} />
               <Route path="services" element={<VendorServicesPage />} />
               <Route path="bookings" element={<VendorBookingsPage />} />
-              <Route path="workspace" element={<VendorWorkspacePage />} />
+              <Route path="messages" element={<MessagesWorkspace />} />
               <Route path="calendar" element={<VendorCalendarVerificationPage />} />
             </Route>
           </Route>

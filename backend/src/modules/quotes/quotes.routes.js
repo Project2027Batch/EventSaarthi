@@ -5,17 +5,26 @@ import { validate } from '../../middlewares/validate.middleware.js';
 import {
   acceptQuote,
   createQuote,
+  listQuotes,
   rejectQuote,
   updateQuote
 } from './quotes.controller.js';
 import {
   quoteCreateSchema,
   quoteIdParamsSchema,
+  quoteListQuerySchema,
   quotePatchSchema
 } from './quotes.validation.js';
 
 const router = Router();
 
+router.get(
+  '/',
+  verifyJWT,
+  authorizeRoles('CUSTOMER', 'VENDOR'),
+  validate(quoteListQuerySchema, 'query'),
+  listQuotes
+);
 router.post(
   '/',
   verifyJWT,

@@ -1,104 +1,89 @@
 import api from "./api";
-import { cleanQueryParams, readOrEmptyOn404, unwrapPayload } from "../utils/formatters";
+import { cleanQueryParams, unwrapPayload } from "../utils/formatters";
 
 export const vendorService = {
+  async getMyProfile() {
+    const response = await api.get("/vendors/me");
+    return unwrapPayload(response);
+  },
+
   async getOverview() {
-    return readOrEmptyOn404(api.get("/vendors/me/overview"), {});
-  },
-
-  async getServices() {
-    return readOrEmptyOn404(api.get("/vendors/me/services"), []);
-  },
-
-  async createService(payload) {
-    const response = await api.post("/vendors/me/services", payload);
+    const response = await api.get("/vendors/me/overview");
     return unwrapPayload(response);
   },
 
-  async updateService(serviceId, payload) {
-    const response = await api.put(`/vendors/me/services/${serviceId}`, payload);
+  async createProfile(payload) {
+    const response = await api.post("/vendors", payload);
     return unwrapPayload(response);
   },
 
-  async toggleServiceAvailability(serviceId, isAvailable) {
-    const response = await api.patch(`/vendors/me/services/${serviceId}/availability`, {
-      isAvailable,
+  async updateProfile(vendorId, payload) {
+    const response = await api.patch(`/vendors/${vendorId}`, payload);
+    return unwrapPayload(response);
+  },
+
+  async createPackage(vendorId, payload) {
+    const response = await api.post(`/vendors/${vendorId}/packages`, payload);
+    return unwrapPayload(response);
+  },
+
+  async updatePackage(vendorId, packageId, payload) {
+    const response = await api.patch(`/vendors/${vendorId}/packages/${packageId}`, payload);
+    return unwrapPayload(response);
+  },
+
+  async deletePackage(vendorId, packageId) {
+    const response = await api.delete(`/vendors/${vendorId}/packages/${packageId}`);
+    return unwrapPayload(response);
+  },
+
+  async getWorkspaces() {
+    const response = await api.get("/workspaces/my-workspaces");
+    return unwrapPayload(response);
+  },
+
+  async createWorkspace(payload) {
+    const response = await api.post("/workspaces", payload);
+    return unwrapPayload(response);
+  },
+
+  async updateWorkspace(workspaceId, payload) {
+    const response = await api.patch(`/workspaces/${workspaceId}`, payload);
+    return unwrapPayload(response);
+  },
+
+  async getEnquiries() {
+    const response = await api.get("/enquiries");
+    return unwrapPayload(response);
+  },
+
+  async getQuotes(params = {}) {
+    const response = await api.get("/quotes", {
+      params: cleanQueryParams(params),
     });
     return unwrapPayload(response);
   },
 
-  async deleteService(serviceId) {
-    const response = await api.delete(`/vendors/me/services/${serviceId}`);
+  async sendQuote(payload) {
+    const response = await api.post("/quotes", payload);
     return unwrapPayload(response);
   },
 
-  async getBookingRequests(params = {}) {
-    return readOrEmptyOn404(
-      api.get("/bookings/vendor", { params: cleanQueryParams(params) }),
-      [],
-    );
-  },
-
-  async respondToBooking(bookingId, action, note = "") {
-    const response = await api.patch(`/bookings/${bookingId}/respond`, {
-      action,
-      note,
-    });
+  async updateQuote(quoteId, payload) {
+    const response = await api.patch(`/quotes/${quoteId}`, payload);
     return unwrapPayload(response);
   },
 
-  async updateBookingStatus(bookingId, status, note = "") {
+  async getBookings() {
+    const response = await api.get("/bookings");
+    return unwrapPayload(response);
+  },
+
+  async updateBookingStatus(bookingId, status, cancellationReason) {
     const response = await api.patch(`/bookings/${bookingId}/status`, {
       status,
-      note,
+      ...(cancellationReason ? { cancellationReason } : {}),
     });
-    return unwrapPayload(response);
-  },
-
-  async getAvailability() {
-    return readOrEmptyOn404(api.get("/vendors/me/availability"), []);
-  },
-
-  async blockDate(payload) {
-    const response = await api.post("/vendors/me/availability", payload);
-    return unwrapPayload(response);
-  },
-
-  async unblockDate(blockId) {
-    const response = await api.delete(`/vendors/me/availability/${blockId}`);
-    return unwrapPayload(response);
-  },
-
-  async getVerificationStatus() {
-    return readOrEmptyOn404(api.get("/vendors/me/verification"), null);
-  },
-
-  async submitVerification(payload) {
-    const response = await api.post("/vendors/me/verification", payload);
-    return unwrapPayload(response);
-  },
-
-  async getWorkspaceItems(workspaceType) {
-    return readOrEmptyOn404(
-      api.get("/vendors/me/workspace", {
-        params: cleanQueryParams({ type: workspaceType }),
-      }),
-      [],
-    );
-  },
-
-  async createWorkspaceItem(payload) {
-    const response = await api.post("/vendors/me/workspace", payload);
-    return unwrapPayload(response);
-  },
-
-  async updateWorkspaceItem(itemId, payload) {
-    const response = await api.put(`/vendors/me/workspace/${itemId}`, payload);
-    return unwrapPayload(response);
-  },
-
-  async deleteWorkspaceItem(itemId) {
-    const response = await api.delete(`/vendors/me/workspace/${itemId}`);
     return unwrapPayload(response);
   },
 };

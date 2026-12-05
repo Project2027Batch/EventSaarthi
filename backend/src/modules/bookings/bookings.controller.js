@@ -64,12 +64,21 @@ export const listBookings = asyncHandler(async (req, res) => {
     filter = { vendorId: vendor._id };
   }
 
-  const bookings = await Booking.find(filter).sort({ createdAt: -1 });
+  const bookings = await Booking.find(filter)
+    .populate('customerId', 'name email phone')
+    .populate('vendorId', 'businessName professions location.city')
+    .populate('quoteId', 'items deliverables totalAmount')
+    .sort({ createdAt: -1 });
   res.status(200).json(new ApiResponse(200, bookings, 'Bookings retrieved'));
 });
 
 export const getBooking = asyncHandler(async (req, res) => {
   const booking = await getBookingForUser(req.validated.params.id, req.user);
+  await booking.populate([
+    { path: 'customerId', select: 'name email phone' },
+    { path: 'vendorId', select: 'businessName professions location.city' },
+    { path: 'quoteId', select: 'items deliverables totalAmount' }
+  ]);
   res.status(200).json(new ApiResponse(200, booking, 'Booking retrieved'));
 });
 

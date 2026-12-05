@@ -2,15 +2,16 @@ import './config/loadEnv.js';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import app from './app.js';
+import { resolveCorsOrigin } from './config/cors.js';
 import { connectDB } from './config/db.js';
 import { configureMessageSocket } from './modules/messages/message.socket.js';
 import { setNotificationSocketServer } from './modules/notifications/notifications.service.js';
 
-const port = Number.parseInt(process.env.PORT || '5000', 10);
+const port = Number.parseInt(process.env.PORT || '5001', 10);
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CLIENT_ORIGIN || true,
+    origin: resolveCorsOrigin(),
     methods: ['GET', 'POST']
   }
 });

@@ -6,15 +6,21 @@ import {
   compareVendors,
   createPackage,
   createVendor,
+  deletePackage,
+  getMyVendor,
+  getMyVendorOverview,
   getVendor,
-  listVendors,
   listPackages,
+  listVendors,
+  updatePackage,
   updateVendor
 } from './vendors.controller.js';
 import {
   packageCreateSchema,
+  packagePatchSchema,
   vendorCreateSchema,
   vendorIdParamsSchema,
+  vendorPackageParamsSchema,
   vendorPatchSchema
 } from './vendors.validation.js';
 import {
@@ -26,6 +32,8 @@ const router = Router();
 
 router.get('/', validate(vendorSearchQuerySchema, 'query'), listVendors);
 router.post('/compare', validate(compareVendorsSchema), compareVendors);
+router.get('/me', verifyJWT, authorizeRoles('VENDOR'), getMyVendor);
+router.get('/me/overview', verifyJWT, authorizeRoles('VENDOR'), getMyVendorOverview);
 router.post(
   '/',
   verifyJWT,
@@ -49,6 +57,21 @@ router.post(
   validate(vendorIdParamsSchema, 'params'),
   validate(packageCreateSchema),
   createPackage
+);
+router.patch(
+  '/:id/packages/:packageId',
+  verifyJWT,
+  authorizeRoles('VENDOR'),
+  validate(vendorPackageParamsSchema, 'params'),
+  validate(packagePatchSchema),
+  updatePackage
+);
+router.delete(
+  '/:id/packages/:packageId',
+  verifyJWT,
+  authorizeRoles('VENDOR'),
+  validate(vendorPackageParamsSchema, 'params'),
+  deletePackage
 );
 router.get('/:id/packages', validate(vendorIdParamsSchema, 'params'), listPackages);
 

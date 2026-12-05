@@ -44,6 +44,30 @@ const decoratorFields = {
   materialsInventory: stringList.optional()
 };
 
+const makeupArtistFields = {
+  specialties: stringList.optional(),
+  kitBrands: stringList.optional(),
+  sessionRate: z.number().finite().min(0).optional(),
+  trialAvailable: z.boolean().optional()
+};
+
+const transportationFields = {
+  fleet: z.array(z.object({
+    vehicleType: z.string().trim().min(1).max(100),
+    model: z.string().trim().min(1).max(150),
+    capacity: z.number().int().min(1).max(200),
+    pricePerDay: z.number().finite().min(0)
+  }).strict()).max(100).optional(),
+  serviceAreas: stringList.optional()
+};
+
+const djFields = {
+  genres: stringList.optional(),
+  soundEquipment: stringList.optional(),
+  lightingIncluded: z.boolean().optional(),
+  basePackageHours: z.number().int().min(1).max(72).optional()
+};
+
 export const workspaceIdParamsSchema = z.object({ id: objectIdSchema });
 
 export const workspaceCreateSchema = z.discriminatedUnion('professionType', [
@@ -71,6 +95,18 @@ export const workspaceCreateSchema = z.discriminatedUnion('professionType', [
   z.object({
     professionType: z.literal('Decorator'),
     ...decoratorFields
+  }).strict(),
+  z.object({
+    professionType: z.literal('Makeup Artist'),
+    ...makeupArtistFields
+  }).strict(),
+  z.object({
+    professionType: z.literal('Transportation'),
+    ...transportationFields
+  }).strict(),
+  z.object({
+    professionType: z.literal('DJ'),
+    ...djFields
   }).strict()
 ]);
 
@@ -87,5 +123,8 @@ export const workspacePatchSchemas = {
   Photographer: patchSchema(photographerFields),
   Caterer: patchSchema(catererFields),
   Venue: patchSchema(venueFields),
-  Decorator: patchSchema(decoratorFields)
+  Decorator: patchSchema(decoratorFields),
+  'Makeup Artist': patchSchema(makeupArtistFields),
+  Transportation: patchSchema(transportationFields),
+  DJ: patchSchema(djFields)
 };

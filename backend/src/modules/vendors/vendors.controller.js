@@ -1,14 +1,15 @@
 import { Vendor } from './vendor.model.js';
 import { Package } from './package.model.js';
 import { Service } from '../catalog/service.model.js';
-import { Category } from '../catalog/category.model.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { ApiResponse } from '../../utils/ApiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+import {
+  escapeRegex,
+  getVendorOverviewMetrics,
+  getVendorProfileByUserId,
+  resolveCatalogServiceIds
+} from './vendors.service.js';
 
 function sendEmptyVendorResults(res, page, limit) {
   return res.status(200).json(
@@ -69,41 +70,9 @@ export const listVendors = asyncHandler(async (req, res) => {
     };
   }
 
-  let serviceIds;
-  if (categoryId) {
-    const category = await Category.findOne({ _id: categoryId, isActive: true })
-      .select('_id')
-      .lean();
-    if (!category) {
-      return sendEmptyVendorResults(res, page, limit);
-    }
-  }
-
-  if (categoryId && serviceId) {
-    const service = await Service.findOne({
-      _id: serviceId,
-      categoryId,
-      isActive: true
-    }).select('_id').lean();
-    if (!service) {
-      return sendEmptyVendorResults(res, page, limit);
-    }
-    serviceIds = [service._id];
-  } else if (categoryId) {
-    const services = await Service.find({ categoryId, isActive: true }).select('_id').lean();
-    serviceIds = services.map((service) => service._id);
-    if (serviceIds.length === 0) {
-      return sendEmptyVendorResults(res, page, limit);
-    }
-  } else if (serviceId) {
-    const service = await Service.findOne({ _id: serviceId, isActive: true })
-      .populate({ path: 'categoryId', match: { isActive: true }, select: '_id' })
-      .select('_id')
-      .lean();
-    if (!service || !service.categoryId) {
-      return sendEmptyVendorResults(res, page, limit);
-    }
-    serviceIds = [service._id];
+  const serviceIds = await resolveCatalogServiceIds(categoryId, serviceId);
+  if (serviceIds && serviceIds.length === 0) {
+    return sendEmptyVendorResults(res, page, limit);
   }
 
   const packageFilter = {};
@@ -190,6 +159,20 @@ export const listVendors = asyncHandler(async (req, res) => {
         totalPages: Math.ceil(total / limit)
       }
     }, 'Vendors retrieved')
+  );
+});
+
+export const getMyVendor = asyncHandler(async (req, res) => {
+  const vendorProfile = await getVendorProfileByUserId(req.user._id);
+  res.status(200).json(
+    new ApiResponse(200, vendorProfile, 'Vendor profile retrieved')
+  );
+});
+
+export const getMyVendorOverview = asyncHandler(async (req, res) => {
+  const metrics = await getVendorOverviewMetrics(req.user._id);
+  res.status(200).json(
+    new ApiResponse(200, metrics, 'Vendor overview retrieved')
   );
 });
 
@@ -337,6 +320,63 @@ export const createPackage = asyncHandler(async (req, res) => {
     vendorId: vendor._id
   });
   res.status(201).json(new ApiResponse(201, vendorPackage, 'Package created'));
+});
+
+export const updatePackage = asyncHandler(async (req, res) => {
+  const { id: vendorId, packageId } = req.validated.params;
+  const vendor = await Vendor.findOne({ _id: vendorId, userId: req.user._id }).select('_id');
+  if (!vendor) {
+    throw new ApiError(404, 'Vendor profile not found');
+  }
+
+  const { serviceId, ...updates } = req.validated.body;
+  if (serviceId) {
+    const service = await Service.findOne({ _id: serviceId, isActive: true });
+    if (!service) {
+      throw new ApiError(400, 'An active service is required');
+    }
+  }
+
+  const setFields = { ...updates, ...(serviceId ? { serviceId } : {}) };
+  const unsetFields = {};
+  if (updates.description === null) {
+    delete setFields.description;
+    unsetFields.description = 1;
+  }
+
+  const updateQuery = {};
+  if (Object.keys(setFields).length) updateQuery.$set = setFields;
+  if (Object.keys(unsetFields).length) updateQuery.$unset = unsetFields;
+
+  const updated = await Package.findOneAndUpdate(
+    { _id: packageId, vendorId: vendor._id },
+    updateQuery,
+    { new: true, runValidators: true }
+  ).populate({ path: 'serviceId', select: 'name slug categoryId eventTypes' });
+
+  if (!updated) {
+    throw new ApiError(404, 'Package not found');
+  }
+
+  res.status(200).json(new ApiResponse(200, updated, 'Package updated'));
+});
+
+export const deletePackage = asyncHandler(async (req, res) => {
+  const { id: vendorId, packageId } = req.validated.params;
+  const vendor = await Vendor.findOne({ _id: vendorId, userId: req.user._id }).select('_id');
+  if (!vendor) {
+    throw new ApiError(404, 'Vendor profile not found');
+  }
+
+  const deleted = await Package.findOneAndDelete({
+    _id: packageId,
+    vendorId: vendor._id
+  });
+  if (!deleted) {
+    throw new ApiError(404, 'Package not found');
+  }
+
+  res.status(200).json(new ApiResponse(200, deleted, 'Package deleted'));
 });
 
 export const listPackages = asyncHandler(async (req, res) => {

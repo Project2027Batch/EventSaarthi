@@ -1,50 +1,32 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from './user.model.js';
+import { createAuthTokens, serializePublicUser } from './auth.service.js';
+import {
+  ensureAdminProfile,
+  ensureCustomerProfile
+} from '../../database/roleProfiles.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { ApiResponse } from '../../utils/ApiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 
-function createTokens(userId) {
-  const accessToken = jwt.sign(
-    {},
-    process.env.JWT_ACCESS_SECRET,
-    { subject: userId.toString(), expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m' }
-  );
-  const refreshToken = jwt.sign(
-    {},
-    process.env.JWT_REFRESH_SECRET,
-    { subject: userId.toString(), expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
-  );
-
-  return { accessToken, refreshToken };
-}
-
-function publicUser(user) {
-  return {
-    id: user._id,
-    name: user.name,
-    email: user.email,
-    phone: user.phone,
-    role: user.role,
-    isVerified: user.isVerified
-  };
-}
-
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, phone, password, role } = req.validated.body;
+  const { name, email, phone, city, password, role } = req.validated.body;
   const passwordHash = await bcrypt.hash(
     password,
     Number.parseInt(process.env.BCRYPT_SALT_ROUNDS || '12', 10)
   );
-  const user = await User.create({ name, email, phone, passwordHash, role });
-  const tokens = createTokens(user._id);
+  const user = await User.create({ name, email, phone, city, passwordHash, role });
+  if (user.role === 'CUSTOMER') {
+    await ensureCustomerProfile(user._id);
+  }
+  const tokens = createAuthTokens(user._id);
 
   user.setRefreshToken(tokens.refreshToken);
   await user.save();
 
   res.status(201).json(
-    new ApiResponse(201, { user: publicUser(user), ...tokens }, 'Registration successful')
+    new ApiResponse(201, { user: serializePublicUser(user), ...tokens }, 'Registration successful')
   );
 });
 
@@ -56,13 +38,22 @@ export const login = asyncHandler(async (req, res) => {
   if (!passwordMatches) {
     throw new ApiError(401, 'Invalid email or password');
   }
+  if (user.isSuspended) {
+    throw new ApiError(403, 'This account has been suspended by an administrator');
+  }
 
-  const tokens = createTokens(user._id);
-  user.setRefreshToken(tokens.refreshToken);
+  const issuedTokens = createAuthTokens(user._id);
+  user.setRefreshToken(issuedTokens.refreshToken);
   await user.save();
 
+  if (user.role === 'CUSTOMER') {
+    await ensureCustomerProfile(user._id, user.favorites || []);
+  } else if (user.role === 'ADMIN') {
+    await ensureAdminProfile(user._id, { touchLogin: true });
+  }
+
   res.status(200).json(
-    new ApiResponse(200, { user: publicUser(user), ...tokens }, 'Login successful')
+    new ApiResponse(200, { user: serializePublicUser(user), ...issuedTokens }, 'Login successful')
   );
 });
 
@@ -85,12 +76,52 @@ export const refresh = asyncHandler(async (req, res) => {
   if (!user || !user.hasRefreshToken(refreshToken)) {
     throw new ApiError(401, 'Invalid or expired refresh token');
   }
+  if (user.isSuspended) {
+    throw new ApiError(403, 'This account has been suspended by an administrator');
+  }
 
-  const tokens = createTokens(user._id);
+  const tokens = createAuthTokens(user._id);
   user.setRefreshToken(tokens.refreshToken);
   await user.save();
 
   res.status(200).json(
-    new ApiResponse(200, { user: publicUser(user), ...tokens }, 'Token refreshed')
+    new ApiResponse(200, { user: serializePublicUser(user), ...tokens }, 'Token refreshed')
+  );
+});
+
+export const getCurrentUser = asyncHandler(async (req, res) => {
+  res.status(200).json(
+    new ApiResponse(200, serializePublicUser(req.user), 'Current user retrieved')
+  );
+});
+
+export const updateCurrentUser = asyncHandler(async (req, res) => {
+  const updates = req.validated.body;
+  const setFields = {};
+  const unsetFields = {};
+
+  for (const [key, value] of Object.entries(updates)) {
+    if (value === null || value === '') {
+      unsetFields[key] = 1;
+    } else {
+      setFields[key] = value;
+    }
+  }
+
+  const updateQuery = {};
+  if (Object.keys(setFields).length) updateQuery.$set = setFields;
+  if (Object.keys(unsetFields).length) updateQuery.$unset = unsetFields;
+
+  const user = await User.findByIdAndUpdate(req.user._id, updateQuery, {
+    new: true,
+    runValidators: true
+  });
+
+  if (!user) {
+    throw new ApiError(404, 'User not found');
+  }
+
+  res.status(200).json(
+    new ApiResponse(200, serializePublicUser(user), 'Profile updated')
   );
 });

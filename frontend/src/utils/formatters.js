@@ -41,25 +41,42 @@ export function formatDateTime(value) {
   }).format(date);
 }
 
+export function formatStatusLabel(status) {
+  if (!status) return "--";
+  return String(status)
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
 export function getApiErrorMessage(error, fallback = "Unable to complete request.") {
   if (!error) return fallback;
   if (typeof error === "string") return error;
 
   const responseData = error?.response?.data;
-  if (responseData?.message) return responseData.message;
-  if (responseData?.error) return responseData.error;
   if (Array.isArray(responseData?.errors) && responseData.errors.length > 0) {
-    return responseData.errors
-      .map((item) => item?.message || item?.msg || String(item))
+    const details = responseData.errors
+      .map((item) => {
+        if (typeof item === "string") return item;
+        const field = item?.path ? `${item.path}: ` : "";
+        return `${field}${item?.message || item?.msg || String(item)}`;
+      })
       .join(", ");
+    if (responseData?.message) {
+      return `${responseData.message} (${details})`;
+    }
+    return details;
   }
 
+  if (responseData?.message) return responseData.message;
+  if (responseData?.error) return responseData.error;
+
   if (error?.code === "ERR_NETWORK") {
-    return "Unable to connect to EventSaarthi services right now. Please try again shortly.";
+    return "Unable to connect to EventSaarthi API server. Ensure the backend is running.";
   }
 
   const status = error?.response?.status;
-  if (status === 404 || status >= 500) {
+  if (status >= 500) {
     return fallback;
   }
 
@@ -76,23 +93,8 @@ export function cleanQueryParams(params = {}) {
 
 export function unwrapPayload(response) {
   const payload = response?.data;
-  if (payload && typeof payload === "object" && "data" in payload && !("items" in payload)) {
+  if (payload && typeof payload === "object" && "data" in payload) {
     return payload.data;
   }
   return payload;
-}
-
-export async function readOrEmptyOn404(requestPromise, fallback = []) {
-  try {
-    const response = await requestPromise;
-    return unwrapPayload(response);
-  } catch (error) {
-    if (
-      import.meta.env.DEV &&
-      (error?.response?.status === 404 || error?.code === "ERR_NETWORK")
-    ) {
-      return fallback;
-    }
-    throw error;
-  }
 }

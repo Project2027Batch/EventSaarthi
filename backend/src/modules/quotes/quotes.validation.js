@@ -8,6 +8,9 @@ const quoteItemSchema = z.object({
 }).strict();
 
 export const quoteIdParamsSchema = z.object({ id: objectIdSchema });
+export const quoteListQuerySchema = z.object({
+  enquiryId: objectIdSchema.optional()
+}).strict();
 
 export const quoteCreateSchema = z.object({
   enquiryId: objectIdSchema,

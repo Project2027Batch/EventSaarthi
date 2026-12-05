@@ -1,11 +1,14 @@
 import { STATUS_STYLES } from "../../constants/eventSaarthi";
+import { formatStatusLabel } from "../../utils/formatters";
 
 export default function StatusBadge({ status, className = "" }) {
-  const label = status || "Pending";
+  const raw = status || "Pending";
   const style =
-    STATUS_STYLES[label] ||
-    STATUS_STYLES[label.charAt(0).toUpperCase() + label.slice(1)] ||
+    STATUS_STYLES[raw] ||
+    STATUS_STYLES[raw.charAt(0).toUpperCase() + raw.slice(1)] ||
     "bg-slate-100 text-slate-700 border-slate-200";
+
+  const label = raw.includes("_") ? formatStatusLabel(raw) : raw;
 
   return (
     <span

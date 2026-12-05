@@ -26,12 +26,7 @@ export default function AdminUsersPage() {
     setError(null);
     try {
       const response = await adminService.getUsers(filters);
-      const list = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.users)
-          ? response.users
-          : [];
-      setUsers(list);
+      setUsers(Array.isArray(response?.users) ? response.users : []);
       setPagination(response?.pagination || null);
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to fetch user directory."));
@@ -46,11 +41,12 @@ export default function AdminUsersPage() {
 
   const handleUpdateUser = async (userId, patch) => {
     setBusyId(userId);
+    setError(null);
     try {
       await adminService.updateUserAccess(userId, patch);
       await loadUsers();
     } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to update user permissions."));
+      setError(getApiErrorMessage(err, "Unable to update user access."));
     } finally {
       setBusyId(null);
     }
@@ -63,34 +59,36 @@ export default function AdminUsersPage() {
       render: (row) => (
         <div>
           <p className="font-semibold text-slate-900">{row.name || "Unnamed User"}</p>
-          <p className="text-xs text-slate-500">{row.email || "--"}</p>
+          <p className="text-xs text-slate-500">{row.email}</p>
         </div>
       ),
     },
     {
       key: "role",
       label: "Role",
-      render: (row) => {
-        const id = row._id || row.id;
-        return (
-          <select
-            aria-label={`Role for ${row.email}`}
-            disabled={busyId === id}
-            value={row.role || USER_ROLES.USER}
-            onChange={(e) => handleUpdateUser(id, { role: e.target.value })}
-            className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 focus:border-indigo-600 focus:outline-none"
-          >
-            <option value={USER_ROLES.USER}>User</option>
-            <option value={USER_ROLES.VENDOR}>Vendor</option>
-            <option value={USER_ROLES.ADMIN}>Admin</option>
-          </select>
-        );
-      },
+      render: (row) => (
+        <select
+          aria-label={`Role for ${row.email}`}
+          disabled={busyId === row._id}
+          value={row.role}
+          onChange={(e) => handleUpdateUser(row._id, { role: e.target.value })}
+          className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 focus:border-slate-900 focus:outline-none"
+        >
+          <option value={USER_ROLES.USER}>Customer</option>
+          <option value={USER_ROLES.VENDOR}>Vendor</option>
+          <option value={USER_ROLES.ADMIN}>Admin</option>
+        </select>
+      ),
     },
     {
       key: "city",
-      label: "City",
-      render: (row) => row.city || "--",
+      label: "City / Phone",
+      render: (row) => (
+        <div className="text-xs text-slate-600">
+          <p>{row.city || "--"}</p>
+          <p className="text-slate-400">{row.phone || "--"}</p>
+        </div>
+      ),
     },
     {
       key: "createdAt",
@@ -100,19 +98,17 @@ export default function AdminUsersPage() {
     {
       key: "status",
       label: "Account Status",
-      render: (row) => <StatusBadge status={row.status || "Active"} />,
+      render: (row) => <StatusBadge status={row.isSuspended ? "Suspended" : "Active"} />,
     },
     {
       key: "actions",
       label: "Access Control",
-      render: (row) => {
-        const id = row._id || row.id;
-        const isSuspended = row.status === "Suspended";
-        return isSuspended ? (
+      render: (row) =>
+        row.isSuspended ? (
           <button
             type="button"
-            disabled={busyId === id}
-            onClick={() => handleUpdateUser(id, { status: "Active" })}
+            disabled={busyId === row._id}
+            onClick={() => handleUpdateUser(row._id, { isSuspended: false })}
             className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
             <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -121,24 +117,25 @@ export default function AdminUsersPage() {
         ) : (
           <button
             type="button"
-            disabled={busyId === id}
-            onClick={() => handleUpdateUser(id, { status: "Suspended" })}
+            disabled={busyId === row._id}
+            onClick={() => handleUpdateUser(row._id, { isSuspended: true })}
             className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
           >
             <Ban className="h-3.5 w-3.5" strokeWidth={1.75} />
             Suspend
           </button>
-        );
-      },
+        ),
     },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">User Directory</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          All Users & Access Control
+        </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Search registered platform accounts, manage role assignments, and enforce account status controls.
+          Search every registered Customer, Vendor, and Admin account, adjust roles, and suspend or restore access.
         </p>
       </div>
 
@@ -152,18 +149,18 @@ export default function AdminUsersPage() {
             type="text"
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))}
-            placeholder="Search by name or email..."
-            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-sm focus:border-indigo-600 focus:outline-none"
+            placeholder="Search name, email, or city..."
+            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-sm focus:border-slate-900 focus:outline-none"
           />
         </div>
 
         <select
           value={filters.role}
           onChange={(e) => setFilters((prev) => ({ ...prev, role: e.target.value, page: 1 }))}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
         >
           <option value="">All Roles</option>
-          <option value={USER_ROLES.USER}>User</option>
+          <option value={USER_ROLES.USER}>Customer</option>
           <option value={USER_ROLES.VENDOR}>Vendor</option>
           <option value={USER_ROLES.ADMIN}>Admin</option>
         </select>
@@ -171,11 +168,11 @@ export default function AdminUsersPage() {
         <select
           value={filters.status}
           onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value, page: 1 }))}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
         >
           <option value="">All Statuses</option>
-          <option value="Active">Active</option>
-          <option value="Suspended">Suspended</option>
+          <option value="active">Active</option>
+          <option value="suspended">Suspended</option>
         </select>
       </div>
 
@@ -188,8 +185,8 @@ export default function AdminUsersPage() {
         pagination={pagination}
         onPageChange={(page) => setFilters((prev) => ({ ...prev, page }))}
         emptyIcon={Users}
-        emptyTitle="No users found"
-        emptyDescription="Registered platform accounts matching your filters will appear here."
+        emptyTitle="No matching users found"
+        emptyDescription="Registered user accounts will appear here."
       />
     </div>
   );

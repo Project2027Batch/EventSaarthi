@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { VENDOR_SPECIALIZATION_LIST } from "../../constants/eventSaarthi";
+import { USER_ROLES, VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 import logo from "../../assets/Logo.svg";
 
 export default function Footer() {
@@ -14,7 +14,7 @@ export default function Footer() {
               <img src={logo} alt="EventSaarthi" className="h-9 w-auto" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-400">
-              Event discovery and vendor booking platform for hosts, photographers, planners, and coordinators.
+              Event discovery and vendor booking platform for hosts, photographers, caterers, venues, and multi-service event teams.
             </p>
           </div>
 
@@ -43,16 +43,16 @@ export default function Footer() {
 
           <div className="lg:col-span-3">
             <h3 className="text-xs font-semibold tracking-wider text-white uppercase">
-              Specializations
+              Vendor Types
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
-              {VENDOR_SPECIALIZATION_LIST.map((spec) => (
-                <li key={spec.key}>
+              {VENDOR_PROFESSION_LIST.slice(0, 5).map((prof) => (
+                <li key={prof.key}>
                   <Link
-                    to={`/vendors/${encodeURIComponent(spec.key)}`}
+                    to={`/vendors?profession=${encodeURIComponent(prof.key)}`}
                     className="transition hover:text-white"
                   >
-                    {spec.label}
+                    {prof.label}
                   </Link>
                 </li>
               ))}
@@ -65,12 +65,18 @@ export default function Footer() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
               <li>
-                <Link to="/register?role=user" className="transition hover:text-white">
-                  Create host account
+                <Link
+                  to={`/register?role=${USER_ROLES.USER}`}
+                  className="transition hover:text-white"
+                >
+                  Create customer account
                 </Link>
               </li>
               <li>
-                <Link to="/register?role=vendor" className="transition hover:text-white">
+                <Link
+                  to={`/register?role=${USER_ROLES.VENDOR}`}
+                  className="transition hover:text-white"
+                >
                   Register as vendor
                 </Link>
               </li>
@@ -89,7 +95,10 @@ export default function Footer() {
             <Link to="/vendors" className="transition hover:text-slate-300">
               Browse Vendors
             </Link>
-            <Link to="/register?role=vendor" className="transition hover:text-slate-300">
+            <Link
+              to={`/register?role=${USER_ROLES.VENDOR}`}
+              className="transition hover:text-slate-300"
+            >
               Partner With Us
             </Link>
             <Link to="/login" className="transition hover:text-slate-300">

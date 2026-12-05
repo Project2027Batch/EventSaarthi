@@ -4,8 +4,8 @@ import DataTable from "../../components/common/DataTable";
 import Modal from "../../components/common/Modal";
 import StatusBadge from "../../components/common/StatusBadge";
 import {
-  VENDOR_SPECIALIZATIONS,
-  VENDOR_SPECIALIZATION_LIST,
+  VENDOR_PROFESSION_LIST,
+  VENDOR_VERIFICATION_STATUSES,
 } from "../../constants/eventSaarthi";
 import { adminService } from "../../services/adminService";
 import { formatDate, getApiErrorMessage } from "../../utils/formatters";
@@ -13,9 +13,10 @@ import { formatDate, getApiErrorMessage } from "../../utils/formatters";
 export default function AdminVendorsPage() {
   const [filters, setFilters] = useState({
     search: "",
-    status: "",
-    specialization: "",
+    verificationStatus: "",
+    profession: "",
     page: 1,
+    limit: 15,
   });
   const [vendors, setVendors] = useState([]);
   const [pagination, setPagination] = useState(null);
@@ -31,15 +32,10 @@ export default function AdminVendorsPage() {
     setError(null);
     try {
       const response = await adminService.getVendors(filters);
-      const list = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.vendors)
-          ? response.vendors
-          : [];
-      setVendors(list);
+      setVendors(Array.isArray(response?.vendors) ? response.vendors : []);
       setPagination(response?.pagination || null);
     } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to fetch vendor verification queue."));
+      setError(getApiErrorMessage(err, "Unable to fetch vendor directory."));
     } finally {
       setLoading(false);
     }
@@ -49,15 +45,18 @@ export default function AdminVendorsPage() {
     loadVendors();
   }, [loadVendors]);
 
-  const handleModerate = async (vendorId, status) => {
+  const handleModerate = async (vendorId, verificationStatus) => {
     setModerating(true);
+    setError(null);
     try {
-      await adminService.moderateVendor(vendorId, status, reasonNote.trim());
+      await adminService.verifyVendor(vendorId, verificationStatus, reasonNote.trim());
       setInspectVendor(null);
       setReasonNote("");
       await loadVendors();
     } catch (err) {
-      setError(getApiErrorMessage(err, `Failed to update vendor status to ${status}.`));
+      setError(
+        getApiErrorMessage(err, `Failed to update vendor status to ${verificationStatus}.`),
+      );
     } finally {
       setModerating(false);
     }
@@ -66,76 +65,85 @@ export default function AdminVendorsPage() {
   const columns = [
     {
       key: "businessName",
-      label: "Vendor & Contact",
+      label: "Vendor & Owner",
       render: (row) => (
         <div>
-          <p className="font-semibold text-slate-900">
-            {row.businessName || row.name || "Vendor Account"}
+          <p className="font-semibold text-slate-900">{row.businessName}</p>
+          <p className="text-xs text-slate-500">
+            {row.userId?.name || "--"} ({row.userId?.email || "--"})
           </p>
-          <p className="text-xs text-slate-500">{row.email || "--"}</p>
         </div>
       ),
     },
     {
-      key: "specialization",
-      label: "Specialization",
-      render: (row) => {
-        const key = row.specialization || row.vendorCategory;
-        return VENDOR_SPECIALIZATIONS[key]?.label || key || "--";
-      },
+      key: "professions",
+      label: "Vendor Types",
+      render: (row) => (
+        <div className="flex flex-wrap gap-1">
+          {(row.professions || []).map((prof) => (
+            <span
+              key={prof}
+              className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+            >
+              {prof}
+            </span>
+          ))}
+        </div>
+      ),
     },
     {
       key: "city",
       label: "City",
-      render: (row) => row.city || "--",
+      render: (row) => row.location?.city || "--",
     },
     {
-      key: "createdAt",
-      label: "Registered",
-      render: (row) => formatDate(row.createdAt),
+      key: "packageCount",
+      label: "Packages",
+      render: (row) => row.packageCount ?? 0,
     },
     {
-      key: "status",
-      label: "Verification",
-      render: (row) => <StatusBadge status={row.status || row.verificationStatus || "Pending"} />,
+      key: "verificationStatus",
+      label: "Status",
+      render: (row) => <StatusBadge status={row.verificationStatus} />,
     },
     {
       key: "actions",
       label: "Governance",
-      render: (row) => {
-        const id = row._id || row.id;
-        return (
-          <div className="flex flex-wrap items-center gap-1.5">
+      render: (row) => (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setInspectVendor(row);
+              setReasonNote(row.verificationReason || "");
+            }}
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Inspect
+          </button>
+          {row.verificationStatus !== "Verified" ? (
             <button
               type="button"
-              onClick={() => {
-                setInspectVendor(row);
-                setReasonNote("");
-              }}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Inspect
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModerate(id, "Approved")}
+              onClick={() => handleModerate(row._id, "Verified")}
               className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
             >
               <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Approve
+              Verify
             </button>
+          ) : null}
+          {row.verificationStatus !== "Suspended" ? (
             <button
               type="button"
-              onClick={() => handleModerate(id, "Suspended")}
+              onClick={() => handleModerate(row._id, "Suspended")}
               className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
             >
               <Ban className="h-3.5 w-3.5" strokeWidth={1.75} />
               Suspend
             </button>
-          </div>
-        );
-      },
+          ) : null}
+        </div>
+      ),
     },
   ];
 
@@ -143,10 +151,10 @@ export default function AdminVendorsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Vendor Governance & Verification
+          All Vendors & Verification Control
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Audit incoming vendor registrations, inspect specialization documents, and approve or suspend accounts.
+          Inspect vendor profiles, compliance documents, multi-profession assignments, and control verification status.
         </p>
       </div>
 
@@ -160,34 +168,37 @@ export default function AdminVendorsPage() {
             type="text"
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))}
-            placeholder="Search vendor name or email..."
-            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-sm focus:border-indigo-600 focus:outline-none"
+            placeholder="Search business, city, or owner..."
+            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-sm focus:border-slate-900 focus:outline-none"
           />
         </div>
 
         <select
-          value={filters.status}
-          onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value, page: 1 }))}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+          value={filters.verificationStatus}
+          onChange={(e) =>
+            setFilters((prev) => ({ ...prev, verificationStatus: e.target.value, page: 1 }))
+          }
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
         >
           <option value="">All Verification States</option>
-          <option value="Pending">Pending</option>
-          <option value="Approved">Approved</option>
-          <option value="Suspended">Suspended</option>
-          <option value="Rejected">Rejected</option>
+          {VENDOR_VERIFICATION_STATUSES.map((st) => (
+            <option key={st} value={st}>
+              {st}
+            </option>
+          ))}
         </select>
 
         <select
-          value={filters.specialization}
+          value={filters.profession}
           onChange={(e) =>
-            setFilters((prev) => ({ ...prev, specialization: e.target.value, page: 1 }))
+            setFilters((prev) => ({ ...prev, profession: e.target.value, page: 1 }))
           }
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
         >
-          <option value="">All Specializations</option>
-          {VENDOR_SPECIALIZATION_LIST.map((spec) => (
-            <option key={spec.key} value={spec.key}>
-              {spec.label}
+          <option value="">All Vendor Types</option>
+          {VENDOR_PROFESSION_LIST.map((prof) => (
+            <option key={prof.key} value={prof.key}>
+              {prof.label}
             </option>
           ))}
         </select>
@@ -203,52 +214,61 @@ export default function AdminVendorsPage() {
         onPageChange={(page) => setFilters((prev) => ({ ...prev, page }))}
         emptyIcon={UserCheck}
         emptyTitle="No vendor records match your filter"
-        emptyDescription="Vendor registrations requiring governance review will appear here once submitted."
+        emptyDescription="Vendor profiles will appear here once registered."
       />
 
       <Modal
         isOpen={Boolean(inspectVendor)}
         onClose={() => setInspectVendor(null)}
-        title={inspectVendor?.businessName || inspectVendor?.name || "Vendor Verification Review"}
-        subtitle={
-          VENDOR_SPECIALIZATIONS[
-            inspectVendor?.specialization || inspectVendor?.vendorCategory
-          ]?.label || "Vendor Details"
-        }
+        title={inspectVendor?.businessName || "Vendor Inspection"}
+        subtitle={(inspectVendor?.professions || []).join(" • ")}
+        size="lg"
       >
         <div className="space-y-4 text-sm">
           <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div>
-              <p className="text-xs text-slate-500">Contact Name</p>
-              <p className="font-semibold text-slate-900">{inspectVendor?.name || "--"}</p>
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Status</p>
-              <StatusBadge
-                status={inspectVendor?.status || inspectVendor?.verificationStatus || "Pending"}
-              />
-            </div>
-            <div>
-              <p className="text-xs text-slate-500">Registration Number</p>
-              <p className="font-medium text-slate-900">
-                {inspectVendor?.verification?.registrationNumber || "Not submitted"}
+              <p className="text-xs text-slate-500">Owner</p>
+              <p className="font-semibold text-slate-900">
+                {inspectVendor?.userId?.name || "--"} ({inspectVendor?.userId?.email || "--"})
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Document Link</p>
-              {inspectVendor?.verification?.documentUrl ? (
-                <a
-                  href={inspectVendor.verification.documentUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium text-indigo-600 hover:underline"
-                >
-                  Open Compliance Doc
-                </a>
-              ) : (
-                <span className="text-slate-500">Not submitted</span>
-              )}
+              <p className="text-xs text-slate-500">Current Status</p>
+              <StatusBadge status={inspectVendor?.verificationStatus} />
             </div>
+            <div>
+              <p className="text-xs text-slate-500">Location</p>
+              <p className="font-medium text-slate-900">
+                {inspectVendor?.location?.address}, {inspectVendor?.location?.city}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Created</p>
+              <p className="font-medium text-slate-900">{formatDate(inspectVendor?.createdAt)}</p>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold text-slate-700">Submitted Documents</p>
+            {Array.isArray(inspectVendor?.documents) && inspectVendor.documents.length > 0 ? (
+              <ul className="mt-2 space-y-1.5">
+                {inspectVendor.documents.map((doc, idx) => (
+                  <li key={idx} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs">
+                    <span className="font-medium text-slate-700">{doc.type}</span>
+                    <a
+                      href={doc.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-indigo-600 hover:underline"
+                    >
+                      Open Document
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-xs text-slate-500">No documents uploaded.</p>
+            )}
           </div>
 
           <div>
@@ -260,7 +280,7 @@ export default function AdminVendorsPage() {
               value={reasonNote}
               onChange={(e) => setReasonNote(e.target.value)}
               placeholder="Optional note for approval, suspension, or rejection..."
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
             />
           </div>
 
@@ -268,29 +288,29 @@ export default function AdminVendorsPage() {
             <button
               type="button"
               disabled={moderating}
-              onClick={() => handleModerate(inspectVendor._id || inspectVendor.id, "Rejected")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+              onClick={() => handleModerate(inspectVendor._id, "Rejected")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
             >
-              <XCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <XCircle className="h-3.5 w-3.5" />
               Reject
             </button>
             <button
               type="button"
               disabled={moderating}
-              onClick={() => handleModerate(inspectVendor._id || inspectVendor.id, "Suspended")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+              onClick={() => handleModerate(inspectVendor._id, "Suspended")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100"
             >
-              <Ban className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <Ban className="h-3.5 w-3.5" />
               Suspend
             </button>
             <button
               type="button"
               disabled={moderating}
-              onClick={() => handleModerate(inspectVendor._id || inspectVendor.id, "Approved")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              onClick={() => handleModerate(inspectVendor._id, "Verified")}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
             >
-              <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Approve Vendor
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Verify Vendor
             </button>
           </div>
         </div>

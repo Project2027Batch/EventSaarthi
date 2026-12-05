@@ -5,11 +5,13 @@ import { pathToFileURL } from 'node:url';
 import '../config/loadEnv.js';
 import { connectDB } from '../config/db.js';
 import { User } from '../modules/auth/user.model.js';
+import { CustomerProfile } from '../database/models/customer.model.js';
+import { AdminProfile, AdminAuditLog } from '../database/models/admin.model.js';
 import { Category } from '../modules/catalog/category.model.js';
 import { Service } from '../modules/catalog/service.model.js';
 import { Vendor } from '../modules/vendors/vendor.model.js';
 import { Package } from '../modules/vendors/package.model.js';
-import { workspaceModels } from '../modules/workspaces/workspace.model.js';
+import { Workspace, workspaceModels } from '../modules/workspaces/workspace.model.js';
 
 const TEST_PASSWORD = 'Password123!';
 
@@ -88,9 +90,9 @@ const userData = [
 const vendorData = [
   {
     userKey: 'vendor',
-    businessName: 'Himalayan Frames',
-    about: 'Wedding and pre-wedding photography with a candid storytelling style.',
-    profession: 'Photographer',
+    businessName: 'Himalayan Frames & Events',
+    about: 'Wedding photography, candid storytelling, and curated floral stage styling.',
+    professions: ['Photographer', 'Decorator'],
     location: {
       city: 'Chandigarh',
       state: 'Chandigarh',
@@ -106,13 +108,24 @@ const vendorData = [
     ],
     packages: [
       { serviceSlug: 'wedding-photography', title: 'Wedding Story', description: 'Candid coverage for your wedding day.', price: 85000, duration: '8 hours', deliverables: ['Two photographers', 'Edited digital gallery', 'Highlight film'] },
-      { serviceSlug: 'pre-wedding-shoot', title: 'Pre-Wedding Session', description: 'A relaxed couple portrait session at one location.', price: 30000, duration: '4 hours', deliverables: ['One photographer', '40 edited images', 'Online gallery'] }
+      { serviceSlug: 'pre-wedding-shoot', title: 'Pre-Wedding Session', description: 'A relaxed couple portrait session at one location.', price: 30000, duration: '4 hours', deliverables: ['One photographer', '40 edited images', 'Online gallery'] },
+      { serviceSlug: 'stage-decoration', title: 'Himalayan Floral Stage', description: 'Minimal botanical stage styling for evening receptions.', price: 55000, duration: 'Event day', deliverables: ['Backdrop installation', 'Fresh florals', 'Ambient uplighting'] }
     ],
-    workspace: {
-      equipment: ['Full-frame cameras', 'Prime lenses', 'Drone'],
-      deliverablesList: ['Edited photographs', 'Online gallery', 'Highlight film'],
-      shootCalendar: []
-    }
+    workspaces: [
+      {
+        professionType: 'Photographer',
+        equipment: ['Full-frame cameras', 'Prime lenses', 'Drone'],
+        deliverablesList: ['Edited photographs', 'Online gallery', 'Highlight film'],
+        shootCalendar: []
+      },
+      {
+        professionType: 'Decorator',
+        themes: [
+          { name: 'Botanical Minimal', basePrice: 55000, images: ['https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80'] }
+        ],
+        materialsInventory: ['Timber arches', 'Warm string lights', 'Seasonal florals']
+      }
+    ]
   },
   {
     userKey: 'vendorDelhi',
@@ -211,6 +224,9 @@ async function clearSeedCollections() {
   await Package.deleteMany({});
   await Workspace.deleteMany({});
   await Vendor.deleteMany({});
+  await CustomerProfile.deleteMany({});
+  await AdminProfile.deleteMany({});
+  await AdminAuditLog.deleteMany({});
   await Service.deleteMany({});
   await Category.deleteMany({});
   await User.deleteMany({});
@@ -240,11 +256,11 @@ async function createSeedData() {
   const userByKey = new Map(userData.map((user, index) => [user.key, users[index]]));
 
   const vendors = await Vendor.insertMany(vendorData.map((vendor) => {
-    const { userKey, profession, packages, workspace, ...profile } = vendor;
+    const { userKey, profession, professions, packages, workspace, workspaces, ...profile } = vendor;
     return {
       ...profile,
       userId: userByKey.get(userKey)._id,
-      professions: [profession],
+      professions: professions || [profession],
       verificationStatus: 'Verified',
       logoUrl: profile.portfolio[0].url,
       coverImageUrl: profile.portfolio[1].url,
@@ -257,22 +273,78 @@ async function createSeedData() {
   }));
   const vendorByUserKey = new Map(vendorData.map((vendor, index) => [vendor.userKey, vendors[index]]));
 
-  await Package.insertMany(vendorData.flatMap((vendor) => vendor.packages.map((vendorPackage) => ({
+  const packageDocs = await Package.insertMany(vendorData.flatMap((vendor) => vendor.packages.map((vendorPackage) => ({
     ...vendorPackage,
     vendorId: vendorByUserKey.get(vendor.userKey)._id,
     serviceId: serviceBySlug.get(vendorPackage.serviceSlug)._id
   }))));
 
-  await Promise.all(vendorData.map((vendor) => {
+  const workspaceCreates = vendorData.flatMap((vendor) => {
+    const vendorId = vendorByUserKey.get(vendor.userKey)._id;
+    if (Array.isArray(vendor.workspaces)) {
+      return vendor.workspaces.map(({ professionType, ...wsData }) =>
+        workspaceModels[professionType].create({
+          vendorId,
+          professionType,
+          ...wsData
+        })
+      );
+    }
     const workspaceModel = workspaceModels[vendor.profession];
-    return workspaceModel.create({
-      vendorId: vendorByUserKey.get(vendor.userKey)._id,
-      professionType: vendor.profession,
-      ...vendor.workspace
-    });
-  }));
+    return [
+      workspaceModel.create({
+        vendorId,
+        professionType: vendor.profession,
+        ...vendor.workspace
+      })
+    ];
+  });
 
-  return { categories, services, users, vendors };
+  await Promise.all(workspaceCreates);
+
+  const adminUser = userByKey.get('admin');
+  const customerUser = userByKey.get('customer');
+  await CustomerProfile.create({
+    userId: customerUser._id,
+    preferredCities: ['Delhi', 'Chandigarh'],
+    preferredEventTypes: ['Wedding', 'Birthday'],
+    eventPlans: [
+      {
+        title: 'Winter Wedding Celebration',
+        eventType: 'Wedding',
+        eventDate: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
+        city: 'Delhi',
+        guestCount: 250,
+        budget: 500000,
+        notes: 'Looking for candid photography and floral stage decor.'
+      }
+    ]
+  });
+
+  await AdminProfile.create({
+    userId: adminUser._id,
+    department: 'Platform Governance',
+    lastLoginAt: new Date()
+  });
+
+  await AdminAuditLog.create(
+    vendors.map((vendor) => ({
+      adminUserId: adminUser._id,
+      action: 'VENDOR_VERIFIED',
+      targetType: 'VENDOR',
+      targetId: vendor._id,
+      details: { verificationStatus: 'Verified', reason: 'Initial platform verification' }
+    }))
+  );
+
+  return {
+    categories,
+    services,
+    users,
+    vendors,
+    packageCount: packageDocs.length,
+    workspaceCount: workspaceCreates.length
+  };
 }
 
 function getSafeErrorMessage(error) {
@@ -295,8 +367,8 @@ async function runSeed() {
   try {
     await connectDB();
     connected = true;
-    const { categories, services, users, vendors } = await createSeedData();
-    console.log(`Seed complete: ${users.length} users, ${categories.length} categories, ${services.length} services, ${vendors.length} vendors, ${vendorData.length * 2} packages, ${vendorData.length} workspaces.`);
+    const { categories, services, users, vendors, packageCount, workspaceCount } = await createSeedData();
+    console.log(`Seed complete: ${users.length} users, ${categories.length} categories, ${services.length} services, ${vendors.length} vendors, ${packageCount} packages, ${workspaceCount} workspaces.`);
     console.log(`Test credentials (password for all accounts: ${TEST_PASSWORD})`);
     console.log(`Admin: ${userData[0].email}`);
     console.log(`Customer: ${userData[1].email}`);

@@ -1,7 +1,13 @@
 export const USER_ROLES = {
-  USER: "user",
-  VENDOR: "vendor",
-  ADMIN: "admin",
+  USER: "CUSTOMER",
+  VENDOR: "VENDOR",
+  ADMIN: "ADMIN",
+};
+
+export const ROLE_LABELS = {
+  [USER_ROLES.USER]: "Customer",
+  [USER_ROLES.VENDOR]: "Vendor",
+  [USER_ROLES.ADMIN]: "Admin",
 };
 
 export const ROLE_DASHBOARD_HOME = {
@@ -10,216 +16,133 @@ export const ROLE_DASHBOARD_HOME = {
   [USER_ROLES.ADMIN]: "/dashboard/admin",
 };
 
-export const VENDOR_SPECIALIZATIONS = {
-  photographer_videographer: {
-    key: "photographer_videographer",
-    label: "Photographer & Videographer",
-    shortLabel: "Photo & Video",
+export const VENDOR_PROFESSIONS = {
+  Photographer: {
+    key: "Photographer",
+    label: "Photographer",
+    shortLabel: "Photographer",
     description:
-      "Commercial, wedding, and event coverage with deliverable packages, equipment specs, and shoot schedules.",
+      "Wedding, portrait, and event coverage with deliverable kits, gear lists, and shoot calendars.",
     workspaceTitle: "Studio & Shoot Workspace",
     workspaceSubtitle:
-      "Manage portfolio galleries, deliverable package builders, and confirmed shoot schedules.",
-    serviceFields: [
-      {
-        name: "coverageHours",
-        label: "Coverage Duration (Hours)",
-        type: "number",
-        placeholder: "8",
-        required: true,
-      },
-      {
-        name: "editedPhotosCount",
-        label: "Edited Photos Deliverable",
-        type: "number",
-        placeholder: "250",
-        required: false,
-      },
-      {
-        name: "videoDeliverable",
-        label: "Video Deliverable Spec",
-        type: "text",
-        placeholder: "4K Highlight Reel + Full Documentary",
-        required: false,
-      },
-      {
-        name: "equipmentSummary",
-        label: "Camera & Lighting Gear",
-        type: "text",
-        placeholder: "Dual Full-Frame Mirrorless, Gimbal, Drone",
-        required: false,
-      },
-      {
-        name: "droneIncluded",
-        label: "Aerial Drone Coverage Included",
-        type: "checkbox",
-      },
-    ],
+      "Manage camera gear, client deliverable checklists, and confirmed shoot calendar entries.",
   },
-  birthday_party: {
-    key: "birthday_party",
-    label: "Birthday Party Vendor",
-    shortLabel: "Birthday & Decor",
+  Caterer: {
+    key: "Caterer",
+    label: "Caterer",
+    shortLabel: "Caterer",
     description:
-      "Themed celebrations, guest-tier packages, decor installations, entertainment add-ons, and venue setup.",
-    workspaceTitle: "Theme & Party Configurator",
+      "Custom regional and multi-cuisine menus, per-plate pricing tiers, and hospitality staff.",
+    workspaceTitle: "Catering & Menu Desk",
     workspaceSubtitle:
-      "Configure theme packages, guest-count tiers, add-on checklists, and venue setup timelines.",
-    serviceFields: [
-      {
-        name: "themeStyle",
-        label: "Theme Concept",
-        type: "text",
-        placeholder: "Minimalist Botanical / Cosmic / Custom Backdrop",
-        required: true,
-      },
-      {
-        name: "minGuests",
-        label: "Minimum Guest Capacity",
-        type: "number",
-        placeholder: "25",
-        required: true,
-      },
-      {
-        name: "maxGuests",
-        label: "Maximum Guest Capacity",
-        type: "number",
-        placeholder: "150",
-        required: true,
-      },
-      {
-        name: "setupLeadHours",
-        label: "Venue Setup Lead Time (Hours)",
-        type: "number",
-        placeholder: "4",
-        required: false,
-      },
-      {
-        name: "entertainmentIncluded",
-        label: "Includes Entertainment / Host Add-ons",
-        type: "checkbox",
-      },
-    ],
+      "Configure per-plate pricing ranges, curated veg/non-veg menu items, and service staff capacity.",
   },
-  event_organizer: {
-    key: "event_organizer",
-    label: "Event Organizer (Full-Service)",
-    shortLabel: "Full-Service Organizer",
+  Decorator: {
+    key: "Decorator",
+    label: "Decorator",
+    shortLabel: "Decorator",
     description:
-      "End-to-end event production, multi-vendor coordination, milestone tracking, and bespoke quotations.",
-    workspaceTitle: "Production & Proposal Command",
+      "Bespoke floral themes, stage installations, mandap concepts, and decor inventory.",
+    workspaceTitle: "Theme & Decor Configurator",
     workspaceSubtitle:
-      "Coordinate multi-vendor tasks, track event milestones, and issue custom client quotations.",
-    serviceFields: [
-      {
-        name: "eventScale",
-        label: "Target Event Scale",
-        type: "text",
-        placeholder: "Corporate Summit / Multi-Day Wedding / Gala",
-        required: true,
-      },
-      {
-        name: "vendorStreamsCount",
-        label: "Coordinated Vendor Streams",
-        type: "number",
-        placeholder: "6",
-        required: false,
-      },
-      {
-        name: "planningLeadDays",
-        label: "Minimum Planning Lead Time (Days)",
-        type: "number",
-        placeholder: "30",
-        required: false,
-      },
-      {
-        name: "onSiteTeamSize",
-        label: "On-Site Production Crew Size",
-        type: "number",
-        placeholder: "5",
-        required: false,
-      },
-      {
-        name: "customQuotationRequired",
-        label: "Requires Custom Quotation After Consultation",
-        type: "checkbox",
-      },
-    ],
+      "Maintain signature decor themes with base pricing, reference galleries, and materials inventory.",
   },
-  event_guider: {
-    key: "event_guider",
-    label: "Event Guider / Coordinator",
-    shortLabel: "Guider & Logistics",
+  Venue: {
+    key: "Venue",
+    label: "Venue",
+    shortLabel: "Venue",
     description:
-      "On-ground flow management, consultation sessions, guest routing, and hourly or day-rate coordination.",
-    workspaceTitle: "Consultation & Logistics Desk",
+      "Banquet halls, outdoor lawns, and celebration spaces with capacity and facility details.",
+    workspaceTitle: "Venue & Hall Operations",
     workspaceSubtitle:
-      "Manage consultation time slots, crowd routing itineraries, and hourly or day-rate bookings.",
-    serviceFields: [
-      {
-        name: "rateModel",
-        label: "Rate Structure",
-        type: "select",
-        options: [
-          { value: "hourly", label: "Hourly Rate" },
-          { value: "daily", label: "Full-Day Rate" },
-          { value: "session", label: "Consultation Session" },
-        ],
-        required: true,
-      },
-      {
-        name: "sessionDurationHours",
-        label: "Minimum Engagement (Hours)",
-        type: "number",
-        placeholder: "4",
-        required: true,
-      },
-      {
-        name: "crowdCapacityHandled",
-        label: "Max Crowd / Guest Volume Managed",
-        type: "number",
-        placeholder: "500",
-        required: false,
-      },
-      {
-        name: "languagesSpoken",
-        label: "Coordination Languages",
-        type: "text",
-        placeholder: "English, Hindi",
-        required: false,
-      },
-      {
-        name: "preEventWalkthrough",
-        label: "Includes Pre-Event Venue Walkthrough",
-        type: "checkbox",
-      },
-    ],
+      "Configure available event halls, guest capacities, day rates, and on-site venue facilities.",
+  },
+  "Makeup Artist": {
+    key: "Makeup Artist",
+    label: "Makeup Artist",
+    shortLabel: "Makeup Artist",
+    description:
+      "Bridal, party, and editorial styling with luxury kit brands and trial sessions.",
+    workspaceTitle: "Beauty & Styling Studio",
+    workspaceSubtitle:
+      "Showcase makeup specialties, kit brands, session rates, and trial session availability.",
+  },
+  Transportation: {
+    key: "Transportation",
+    label: "Transportation",
+    shortLabel: "Transportation",
+    description:
+      "Guest shuttles, luxury bridal cars, and fleet logistics across event cities.",
+    workspaceTitle: "Fleet & Logistics Desk",
+    workspaceSubtitle:
+      "Manage vehicle fleet models, passenger capacities, day pricing, and operating service areas.",
+  },
+  DJ: {
+    key: "DJ",
+    label: "DJ",
+    shortLabel: "DJ",
+    description:
+      "Live DJ sets, concert sound rigs, lighting production, and curated music genres.",
+    workspaceTitle: "Audio & Entertainment Console",
+    workspaceSubtitle:
+      "List music genres, sound & lighting equipment, and standard performance durations.",
   },
 };
 
-export const VENDOR_SPECIALIZATION_LIST = Object.values(VENDOR_SPECIALIZATIONS);
+export const VENDOR_PROFESSION_LIST = Object.values(VENDOR_PROFESSIONS);
+
+export const VENDOR_VERIFICATION_STATUSES = [
+  "Draft",
+  "Pending",
+  "Under Review",
+  "Verified",
+  "Rejected",
+  "Suspended",
+];
+
+export const ENQUIRY_STATUSES = ["OPEN", "QUOTED", "CLOSED"];
+
+export const QUOTE_STATUSES = ["QUOTE_SENT", "NEGOTIATION", "ACCEPTED", "REJECTED"];
 
 export const BOOKING_STATUSES = [
-  "Pending",
-  "Confirmed",
-  "In Progress",
-  "Completed",
-  "Cancelled",
+  "PAYMENT_PENDING",
+  "CONFIRMED",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "CANCELLATION_REQUESTED",
+  "CANCELLED",
+  "REFUND_PENDING",
+  "REFUNDED",
 ];
 
 export const STATUS_STYLES = {
+  Draft: "bg-slate-100 text-slate-600 border-slate-200",
   Pending: "bg-amber-50 text-amber-700 border-amber-200",
-  Confirmed: "bg-blue-50 text-blue-700 border-blue-200",
-  "In Progress": "bg-indigo-50 text-indigo-700 border-indigo-200",
-  Completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Cancelled: "bg-slate-100 text-slate-600 border-slate-200",
-  Approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  "Under Review": "bg-blue-50 text-blue-700 border-blue-200",
   Verified: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  Rejected: "bg-rose-50 text-rose-700 border-rose-200",
+  Suspended: "bg-rose-50 text-rose-700 border-rose-200",
+
+  OPEN: "bg-blue-50 text-blue-700 border-blue-200",
+  QUOTED: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  CLOSED: "bg-slate-100 text-slate-600 border-slate-200",
+
+  QUOTE_SENT: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  NEGOTIATION: "bg-amber-50 text-amber-700 border-amber-200",
+  ACCEPTED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  REJECTED: "bg-rose-50 text-rose-700 border-rose-200",
+
+  PAYMENT_PENDING: "bg-amber-50 text-amber-700 border-amber-200",
+  CONFIRMED: "bg-blue-50 text-blue-700 border-blue-200",
+  IN_PROGRESS: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  COMPLETED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  CANCELLATION_REQUESTED: "bg-orange-50 text-orange-700 border-orange-200",
+  CANCELLED: "bg-slate-100 text-slate-600 border-slate-200",
+  REFUND_PENDING: "bg-amber-50 text-amber-700 border-amber-200",
+  REFUNDED: "bg-slate-100 text-slate-700 border-slate-200",
+
   Active: "bg-emerald-50 text-emerald-700 border-emerald-200",
   Paused: "bg-slate-100 text-slate-600 border-slate-200",
-  Suspended: "bg-rose-50 text-rose-700 border-rose-200",
-  Rejected: "bg-rose-50 text-rose-700 border-rose-200",
-  Flagged: "bg-rose-50 text-rose-700 border-rose-200",
-  Disputed: "bg-amber-50 text-amber-700 border-amber-200",
   Unverified: "bg-slate-100 text-slate-600 border-slate-200",
+  "Not Created": "bg-slate-100 text-slate-600 border-slate-200",
 };

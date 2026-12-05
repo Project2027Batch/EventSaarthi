@@ -44,22 +44,27 @@ export const listEnquiries = asyncHandler(async (req, res) => {
     filter = { vendorId: vendor._id };
   }
 
-  const enquiries = await Enquiry.find(filter).sort({ createdAt: -1 });
+  const enquiries = await Enquiry.find(filter)
+    .populate('vendorId', 'businessName professions location.city verificationStatus')
+    .populate('customerId', 'name email phone')
+    .sort({ createdAt: -1 });
   res.status(200).json(new ApiResponse(200, enquiries, 'Enquiries retrieved'));
 });
 
 export const getEnquiry = asyncHandler(async (req, res) => {
-  const enquiry = await Enquiry.findById(req.validated.params.id);
+  const enquiry = await Enquiry.findById(req.validated.params.id)
+    .populate('vendorId', 'businessName professions location.city verificationStatus')
+    .populate('customerId', 'name email phone');
   if (!enquiry) {
     throw new ApiError(404, 'Enquiry not found');
   }
 
   const isCustomer = req.user.role === 'CUSTOMER'
-    && enquiry.customerId.equals(req.user._id);
+    && enquiry.customerId._id.equals(req.user._id);
   const vendor = req.user.role === 'VENDOR'
     ? await Vendor.findOne({ userId: req.user._id }).select('_id')
     : null;
-  const isVendor = vendor && enquiry.vendorId.equals(vendor._id);
+  const isVendor = vendor && enquiry.vendorId._id.equals(vendor._id);
 
   if (!isCustomer && !isVendor) {
     throw new ApiError(403, 'You are not allowed to view this enquiry');

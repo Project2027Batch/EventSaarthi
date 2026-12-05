@@ -6,7 +6,15 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      "/api": "http://localhost:5001",
+      "/api": {
+        target: "http://localhost:5001",
+        changeOrigin: true,
+      },
+      "/socket.io": {
+        target: "http://localhost:5001",
+        ws: true,
+        changeOrigin: true,
+      },
     },
   },
 });

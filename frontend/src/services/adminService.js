@@ -1,31 +1,37 @@
 import api from "./api";
-import { cleanQueryParams, readOrEmptyOn404, unwrapPayload } from "../utils/formatters";
+import { cleanQueryParams, unwrapPayload } from "../utils/formatters";
 
 export const adminService = {
   async getAnalytics() {
-    return readOrEmptyOn404(api.get("/admin/analytics"), {});
+    const response = await api.get("/admin/analytics");
+    return unwrapPayload(response);
   },
 
   async getVendors(params = {}) {
-    return readOrEmptyOn404(
-      api.get("/admin/vendors", { params: cleanQueryParams(params) }),
-      [],
-    );
+    const response = await api.get("/admin/vendors", {
+      params: cleanQueryParams(params),
+    });
+    return unwrapPayload(response);
   },
 
-  async moderateVendor(vendorId, status, reason = "") {
-    const response = await api.patch(`/admin/vendors/${vendorId}/status`, {
-      status,
-      reason,
+  async getPendingVendors() {
+    const response = await api.get("/admin/vendors/pending");
+    return unwrapPayload(response);
+  },
+
+  async verifyVendor(vendorId, verificationStatus, reason) {
+    const response = await api.patch(`/admin/vendors/${vendorId}/verify`, {
+      verificationStatus,
+      ...(reason ? { reason } : {}),
     });
     return unwrapPayload(response);
   },
 
   async getUsers(params = {}) {
-    return readOrEmptyOn404(
-      api.get("/admin/users", { params: cleanQueryParams(params) }),
-      [],
-    );
+    const response = await api.get("/admin/users", {
+      params: cleanQueryParams(params),
+    });
+    return unwrapPayload(response);
   },
 
   async updateUserAccess(userId, payload) {
@@ -34,26 +40,36 @@ export const adminService = {
   },
 
   async getAllBookings(params = {}) {
-    return readOrEmptyOn404(
-      api.get("/admin/bookings", { params: cleanQueryParams(params) }),
-      [],
-    );
-  },
-
-  async resolveBookingDispute(bookingId, payload) {
-    const response = await api.patch(`/admin/bookings/${bookingId}/resolve`, payload);
+    const response = await api.get("/admin/bookings", {
+      params: cleanQueryParams(params),
+    });
     return unwrapPayload(response);
   },
 
-  async getAllServices(params = {}) {
-    return readOrEmptyOn404(
-      api.get("/admin/services", { params: cleanQueryParams(params) }),
-      [],
-    );
+  async updateBookingStatus(bookingId, status, cancellationReason) {
+    const response = await api.patch(`/bookings/${bookingId}/status`, {
+      status,
+      ...(cancellationReason ? { cancellationReason } : {}),
+    });
+    return unwrapPayload(response);
   },
 
-  async moderateService(serviceId, payload) {
-    const response = await api.patch(`/admin/services/${serviceId}/moderate`, payload);
+  async getAllPackages(params = {}) {
+    const response = await api.get("/admin/packages", {
+      params: cleanQueryParams(params),
+    });
+    return unwrapPayload(response);
+  },
+
+  async deletePackage(packageId) {
+    const response = await api.delete(`/admin/packages/${packageId}`);
+    return unwrapPayload(response);
+  },
+
+  async getAuditLogs(params = {}) {
+    const response = await api.get("/admin/audit-logs", {
+      params: cleanQueryParams(params),
+    });
     return unwrapPayload(response);
   },
 };

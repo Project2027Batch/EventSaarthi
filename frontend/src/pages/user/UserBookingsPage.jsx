@@ -1,89 +1,192 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardList, FileText, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  ClipboardList,
+  CreditCard,
+  MessageSquare,
+  Star,
+  XCircle,
+} from "lucide-react";
 import DataTable from "../../components/common/DataTable";
+import EmptyState from "../../components/common/EmptyState";
+import ErrorState from "../../components/common/ErrorState";
 import Modal from "../../components/common/Modal";
 import StatusBadge from "../../components/common/StatusBadge";
-import { BOOKING_STATUSES } from "../../constants/eventSaarthi";
 import { userService } from "../../services/userService";
 import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
 
 export default function UserBookingsPage() {
-  const [statusFilter, setStatusFilter] = useState("");
+  const [activeTab, setActiveTab] = useState("bookings");
+  const [enquiries, setEnquiries] = useState([]);
+  const [quotes, setQuotes] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [feedback, setFeedback] = useState("");
+  const [busyId, setBusyId] = useState(null);
 
-  const [invoiceBooking, setInvoiceBooking] = useState(null);
-  const [invoiceData, setInvoiceData] = useState(null);
-  const [invoiceLoading, setInvoiceLoading] = useState(false);
+  const [negotiateTarget, setNegotiateTarget] = useState(null);
+  const [negotiateMsg, setNegotiateMsg] = useState("");
 
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelReason, setCancelReason] = useState("");
-  const [cancelling, setCancelling] = useState(false);
 
-  const loadBookings = useCallback(async () => {
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: "" });
+
+  const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await userService.getMyBookings({ status: statusFilter });
-      const list = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.bookings)
-          ? response.bookings
-          : [];
-      setBookings(list);
+      const [enqRes, quoteRes, bookRes] = await Promise.all([
+        userService.getEnquiries(),
+        userService.getQuotes(),
+        userService.getBookings(),
+      ]);
+      setEnquiries(Array.isArray(enqRes) ? enqRes : []);
+      setQuotes(Array.isArray(quoteRes) ? quoteRes : []);
+      setBookings(Array.isArray(bookRes) ? bookRes : []);
     } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to fetch bookings."));
+      setError(getApiErrorMessage(err, "Unable to load your enquiries, quotes, and bookings."));
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, []);
 
   useEffect(() => {
-    loadBookings();
-  }, [loadBookings]);
+    loadAll();
+  }, [loadAll]);
 
-  const handleOpenInvoice = async (booking) => {
-    setInvoiceBooking(booking);
-    setInvoiceData(null);
-    setInvoiceLoading(true);
+  const handleAcceptQuote = async (quoteId) => {
+    setBusyId(quoteId);
+    setFeedback("");
     try {
-      const data = await userService.getBookingInvoice(booking._id || booking.id);
-      setInvoiceData(data?.invoice || data);
-    } catch {
-      setInvoiceData(booking);
+      await userService.acceptQuote(quoteId);
+      setFeedback("Quote accepted! Complete payment under Bookings to confirm your date.");
+      setActiveTab("bookings");
+      await loadAll();
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to accept quote."));
     } finally {
-      setInvoiceLoading(false);
+      setBusyId(null);
+    }
+  };
+
+  const handleRejectQuote = async (quoteId) => {
+    setBusyId(quoteId);
+    try {
+      await userService.rejectQuote(quoteId);
+      await loadAll();
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to reject quote."));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleNegotiateSubmit = async (e) => {
+    e.preventDefault();
+    if (!negotiateTarget || !negotiateMsg.trim()) return;
+    setBusyId(negotiateTarget._id);
+    try {
+      await userService.negotiateQuote(negotiateTarget._id, negotiateMsg.trim());
+      setNegotiateTarget(null);
+      setNegotiateMsg("");
+      await loadAll();
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to submit negotiation request."));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handlePayBooking = async (booking) => {
+    setBusyId(booking._id);
+    setFeedback("");
+    try {
+      const order = await userService.createPaymentOrder(booking._id);
+
+      if (order.mode === "mock" && order.mockVerification) {
+        await userService.verifyPayment({
+          razorpay_order_id: order.gatewayOrderId,
+          razorpay_payment_id: order.mockVerification.razorpay_payment_id,
+          razorpay_signature: order.mockVerification.razorpay_signature,
+        });
+        setFeedback("Payment verified (test mode) and booking confirmed!");
+        await loadAll();
+        return;
+      }
+
+      if (order.mode === "razorpay" && window.Razorpay) {
+        const checkout = new window.Razorpay({
+          key: order.keyId,
+          amount: order.amount,
+          currency: order.currency,
+          order_id: order.gatewayOrderId,
+          handler: async (razorpayResult) => {
+            await userService.verifyPayment(razorpayResult);
+            setFeedback("Payment verified and booking confirmed!");
+            await loadAll();
+          },
+        });
+        checkout.open();
+      } else {
+        setError("Razorpay Checkout script is not loaded.");
+      }
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to process booking payment."));
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleCancelBooking = async () => {
-    if (!cancelTarget) return;
-    setCancelling(true);
+    if (!cancelTarget || !cancelReason.trim()) return;
+    setBusyId(cancelTarget._id);
     try {
-      await userService.cancelBooking(cancelTarget._id || cancelTarget.id, cancelReason);
+      await userService.cancelBooking(cancelTarget._id, cancelReason.trim());
       setCancelTarget(null);
       setCancelReason("");
-      await loadBookings();
+      await loadAll();
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to cancel booking."));
     } finally {
-      setCancelling(false);
+      setBusyId(null);
     }
   };
 
-  const columns = [
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    if (!reviewTarget || !reviewForm.comment.trim()) return;
+    setBusyId(reviewTarget._id);
+    try {
+      await userService.submitReview({
+        bookingId: reviewTarget._id,
+        rating: Number(reviewForm.rating),
+        comment: reviewForm.comment.trim(),
+      });
+      setReviewTarget(null);
+      setReviewForm({ rating: 5, comment: "" });
+      setFeedback("Thank you! Your vendor review has been published.");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to submit review."));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const bookingColumns = [
     {
-      key: "service",
-      label: "Service & Vendor",
+      key: "vendor",
+      label: "Vendor",
       render: (row) => (
         <div>
           <p className="font-semibold text-slate-900">
-            {row.serviceTitle || row.service?.title || "Booked Service"}
+            {row.vendorId?.businessName || "Vendor"}
           </p>
           <p className="text-xs text-slate-500">
-            {row.vendorName || row.vendor?.businessName || "--"}
+            {(row.vendorId?.professions || []).join(", ") || "--"}
           </p>
         </div>
       ),
@@ -94,11 +197,11 @@ export default function UserBookingsPage() {
       render: (row) => formatDate(row.eventDate),
     },
     {
-      key: "amount",
+      key: "totalAmount",
       label: "Amount",
       render: (row) => (
         <span className="font-semibold text-slate-900">
-          {formatCurrency(row.totalAmount || row.price)}
+          {formatCurrency(row.totalAmount)}
         </span>
       ),
     },
@@ -111,24 +214,56 @@ export default function UserBookingsPage() {
       key: "actions",
       label: "Actions",
       render: (row) => {
-        const canCancel = ["Pending", "Confirmed"].includes(row.status);
+        const canPay = row.status === "PAYMENT_PENDING";
+        const canCancel = ["PAYMENT_PENDING", "CONFIRMED", "IN_PROGRESS"].includes(row.status);
+        const canReview = row.status === "COMPLETED";
+
         return (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenInvoice(row)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          <div className="flex flex-wrap items-center gap-1.5">
+            {canPay ? (
+              <button
+                type="button"
+                disabled={busyId === row._id}
+                onClick={() => handlePayBooking(row)}
+                className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <CreditCard className="h-3.5 w-3.5" />
+                Pay Now
+              </button>
+            ) : null}
+
+            <Link
+              to="/dashboard/user/messages"
+              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
-              <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Receipt
-            </button>
+              <MessageSquare className="h-3.5 w-3.5" />
+              Chat
+            </Link>
+
+            {canReview ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setReviewTarget(row);
+                  setReviewForm({ rating: 5, comment: "" });
+                }}
+                className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+              >
+                <Star className="h-3.5 w-3.5" />
+                Review
+              </button>
+            ) : null}
+
             {canCancel ? (
               <button
                 type="button"
-                onClick={() => setCancelTarget(row)}
-                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                onClick={() => {
+                  setCancelTarget(row);
+                  setCancelReason("");
+                }}
+                className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
               >
-                <XCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <XCircle className="h-3.5 w-3.5" />
                 Cancel
               </button>
             ) : null}
@@ -140,159 +275,307 @@ export default function UserBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            My Bookings & Status Tracker
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Monitor booking lifecycle states, review itemized receipts, and manage cancellations.
-          </p>
-        </div>
-
-        <Link
-          to="/dashboard/user/marketplace"
-          className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-        >
-          Book Another Service
-        </Link>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          Enquiries, Quotes & Bookings
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Follow your entire event workflow from initial enquiry to quote negotiation, payment, and review.
+        </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setStatusFilter("")}
-          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-            statusFilter === ""
-              ? "border-slate-900 bg-slate-900 text-white"
-              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          All States
-        </button>
-        {BOOKING_STATUSES.map((status) => (
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        {[
+          { key: "bookings", label: `Bookings (${bookings.length})` },
+          { key: "quotes", label: `Quotes (${quotes.length})` },
+          { key: "enquiries", label: `Enquiries (${enquiries.length})` },
+        ].map((tab) => (
           <button
-            key={status}
+            key={tab.key}
             type="button"
-            onClick={() => setStatusFilter(status)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-              statusFilter === status
-                ? "border-slate-900 bg-slate-900 text-white"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+            onClick={() => setActiveTab(tab.key)}
+            className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
+              activeTab === tab.key
+                ? "bg-slate-950 text-white"
+                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
             }`}
           >
-            {status}
+            {tab.label}
           </button>
         ))}
       </div>
 
-      <DataTable
-        columns={columns}
-        data={bookings}
-        loading={loading}
-        error={error}
-        onRetry={loadBookings}
-        emptyIcon={ClipboardList}
-        emptyTitle="No bookings found yet"
-        emptyDescription="When you request a vendor package from the marketplace, its booking record will appear here."
-        emptyAction={
-          <Link
-            to="/dashboard/user/marketplace"
-            className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-          >
-            Browse Marketplace
-          </Link>
-        }
-      />
+      {feedback ? (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{feedback}</span>
+        </div>
+      ) : null}
+
+      {error ? <ErrorState message={error} onRetry={loadAll} /> : null}
+
+      {activeTab === "bookings" ? (
+        <DataTable
+          columns={bookingColumns}
+          data={bookings}
+          loading={loading}
+          emptyIcon={ClipboardList}
+          emptyTitle="No bookings yet"
+          emptyDescription="Accept a vendor quote to create a booking."
+        />
+      ) : null}
+
+      {activeTab === "quotes" ? (
+        quotes.length === 0 ? (
+          <EmptyState
+            title="No quotes received yet"
+            description="Once vendors respond to your enquiries, their itemized quotes will appear here."
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {quotes.map((quote) => {
+              const actionable = ["QUOTE_SENT", "NEGOTIATION"].includes(quote.status);
+              return (
+                <div
+                  key={quote._id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-base font-semibold text-slate-950">
+                          {quote.vendorId?.businessName || "Vendor Quote"}
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          {quote.enquiryId?.eventType || "Event"} •{" "}
+                          {formatDate(quote.enquiryId?.eventDate)}
+                        </p>
+                      </div>
+                      <StatusBadge status={quote.status} />
+                    </div>
+
+                    <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-1">
+                      {(quote.items || []).map((item, idx) => (
+                        <li key={idx} className="flex items-center justify-between py-2 text-xs">
+                          <span className="font-medium text-slate-700">{item.title}</span>
+                          <span className="font-semibold text-slate-900">
+                            {formatCurrency(item.price)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {quote.customerRequest ? (
+                      <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        Your note: {quote.customerRequest}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <div>
+                      <p className="text-[11px] text-slate-400">Total Quotation</p>
+                      <p className="text-base font-bold text-slate-950">
+                        {formatCurrency(quote.totalAmount)}
+                      </p>
+                    </div>
+
+                    {actionable ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNegotiateTarget(quote);
+                            setNegotiateMsg("");
+                          }}
+                          className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Negotiate
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === quote._id}
+                          onClick={() => handleRejectQuote(quote._id)}
+                          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                        >
+                          Reject
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === quote._id}
+                          onClick={() => handleAcceptQuote(quote._id)}
+                          className="rounded-lg bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                        >
+                          Accept & Book
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : null}
+
+      {activeTab === "enquiries" ? (
+        enquiries.length === 0 ? (
+          <EmptyState
+            title="No enquiries sent yet"
+            description="Browse the vendor marketplace to submit your first event enquiry."
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {enquiries.map((enq) => (
+              <div key={enq._id} className="rounded-2xl border border-slate-200 bg-white p-5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-semibold text-slate-900">
+                      {enq.vendorId?.businessName || "Vendor"}
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      {enq.eventType} • {formatDate(enq.eventDate)} • {enq.guestCount} guests
+                    </p>
+                  </div>
+                  <StatusBadge status={enq.status} />
+                </div>
+                <p className="mt-2 text-xs text-slate-600">
+                  {enq.location?.address}, {enq.location?.city}, {enq.location?.state}
+                </p>
+                {Array.isArray(enq.serviceRequirements) && enq.serviceRequirements.length > 0 ? (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {enq.serviceRequirements.map((req) => (
+                      <span
+                        key={req}
+                        className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700"
+                      >
+                        {req}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        )
+      ) : null}
 
       <Modal
-        isOpen={Boolean(invoiceBooking)}
-        onClose={() => setInvoiceBooking(null)}
-        title="Booking Receipt & Summary"
-        subtitle={`Reference ID: ${invoiceBooking?._id || invoiceBooking?.id || "--"}`}
+        isOpen={Boolean(negotiateTarget)}
+        onClose={() => setNegotiateTarget(null)}
+        title="Negotiate Quote"
+        subtitle="Send a counter-request or scope adjustment message to the vendor"
       >
-        {invoiceLoading ? (
-          <p className="py-6 text-center text-sm text-slate-500">Loading receipt details...</p>
-        ) : (
-          <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div>
-                <p className="text-xs text-slate-500">Vendor</p>
-                <p className="font-semibold text-slate-900">
-                  {invoiceData?.vendorName ||
-                    invoiceData?.vendor?.businessName ||
-                    invoiceBooking?.vendorName ||
-                    "--"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Status</p>
-                <StatusBadge status={invoiceData?.status || invoiceBooking?.status} />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Service Package</p>
-                <p className="font-medium text-slate-900">
-                  {invoiceData?.serviceTitle ||
-                    invoiceData?.service?.title ||
-                    invoiceBooking?.serviceTitle ||
-                    "--"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Event Date</p>
-                <p className="font-medium text-slate-900">
-                  {formatDate(invoiceData?.eventDate || invoiceBooking?.eventDate)}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-              <span className="font-semibold text-slate-700">Total Amount</span>
-              <span className="text-lg font-bold text-slate-900">
-                {formatCurrency(
-                  invoiceData?.totalAmount ||
-                    invoiceData?.price ||
-                    invoiceBooking?.totalAmount ||
-                    invoiceBooking?.price,
-                )}
-              </span>
-            </div>
+        <form onSubmit={handleNegotiateSubmit} className="space-y-4">
+          <textarea
+            rows={3}
+            required
+            value={negotiateMsg}
+            onChange={(e) => setNegotiateMsg(e.target.value)}
+            placeholder="E.g., Could you include a drone highlight reel within ₹45,000?"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setNegotiateTarget(null)}
+              className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
+            >
+              Send Request
+            </button>
           </div>
-        )}
+        </form>
       </Modal>
 
       <Modal
         isOpen={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
-        title="Cancel Booking Request"
-        subtitle="Provide a cancellation note for the assigned vendor."
+        title="Cancel Booking"
+        subtitle={cancelTarget?.vendorId?.businessName || ""}
       >
         <div className="space-y-4">
           <textarea
             rows={3}
+            required
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
-            placeholder="Reason for cancellation (optional)..."
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+            placeholder="Reason for cancellation (required)..."
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setCancelTarget(null)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
             >
               Keep Booking
             </button>
             <button
               type="button"
-              disabled={cancelling}
+              disabled={!cancelReason.trim() || busyId === cancelTarget?._id}
               onClick={handleCancelBooking}
-              className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+              className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
             >
-              {cancelling ? "Cancelling..." : "Confirm Cancellation"}
+              Confirm Cancellation
             </button>
           </div>
         </div>
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(reviewTarget)}
+        onClose={() => setReviewTarget(null)}
+        title={`Review ${reviewTarget?.vendorId?.businessName || "Vendor"}`}
+        subtitle="Share your experience after event completion"
+      >
+        <form onSubmit={handleSubmitReview} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">Rating (1-5)</label>
+            <select
+              value={reviewForm.rating}
+              onChange={(e) => setReviewForm((prev) => ({ ...prev, rating: Number(e.target.value) }))}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              {[5, 4, 3, 2, 1].map((n) => (
+                <option key={n} value={n}>
+                  {n} Star{n > 1 ? "s" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">Comment</label>
+            <textarea
+              rows={3}
+              required
+              value={reviewForm.comment}
+              onChange={(e) => setReviewForm((prev) => ({ ...prev, comment: e.target.value }))}
+              placeholder="Write about punctuality, quality, and professionalism..."
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setReviewTarget(null)}
+              className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
+            >
+              Submit Review
+            </button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

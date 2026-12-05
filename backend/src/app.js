@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { resolveCorsOrigin } from './config/cors.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
 import vendorsRoutes from './modules/vendors/vendors.routes.js';
@@ -24,7 +25,7 @@ const app = express();
 
 app.use(helmet());
 app.use(cors({
-  origin: process.env.CLIENT_ORIGIN || true
+  origin: resolveCorsOrigin()
 }));
 app.use(express.json({
   limit: '100kb',

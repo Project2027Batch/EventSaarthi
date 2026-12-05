@@ -1,99 +1,150 @@
 import { useCallback, useEffect, useState } from "react";
-import { Briefcase, ClipboardList, Flag, Gavel, ShieldAlert } from "lucide-react";
+import { ClipboardList, FileText, Gavel, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import DataTable from "../../components/common/DataTable";
 import Modal from "../../components/common/Modal";
 import StatusBadge from "../../components/common/StatusBadge";
-import { BOOKING_STATUSES } from "../../constants/eventSaarthi";
 import { adminService } from "../../services/adminService";
-import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
+import { catalogService } from "../../services/catalogService";
+import { formatCurrency, formatDate, formatDateTime, getApiErrorMessage } from "../../utils/formatters";
+
+const ADMIN_BOOKING_TRANSITIONS = {
+  PAYMENT_PENDING: ["CANCELLED"],
+  CONFIRMED: ["IN_PROGRESS", "CANCELLATION_REQUESTED"],
+  IN_PROGRESS: ["COMPLETED", "CANCELLATION_REQUESTED"],
+  CANCELLATION_REQUESTED: ["CANCELLED", "REFUND_PENDING"],
+  CANCELLED: ["REFUND_PENDING"],
+};
 
 export default function AdminOversightPage() {
   const [activeTab, setActiveTab] = useState("bookings");
   const [bookings, setBookings] = useState([]);
+  const [packages, setPackages] = useState([]);
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const [disputeTarget, setDisputeTarget] = useState(null);
-  const [resolutionForm, setResolutionForm] = useState({ status: "Completed", note: "" });
+  const [nextStatus, setNextStatus] = useState("");
+  const [cancelReason, setCancelReason] = useState("");
   const [resolving, setResolving] = useState(false);
 
-  const loadOversightData = useCallback(async () => {
+  const [newCategory, setNewCategory] = useState({ name: "", slug: "", description: "" });
+  const [newService, setNewService] = useState({ name: "", slug: "", categoryId: "" });
+
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       if (activeTab === "bookings") {
         const res = await adminService.getAllBookings();
-        const list = Array.isArray(res) ? res : Array.isArray(res?.bookings) ? res.bookings : [];
-        setBookings(list);
+        setBookings(Array.isArray(res?.bookings) ? res.bookings : []);
+      } else if (activeTab === "packages") {
+        const res = await adminService.getAllPackages();
+        setPackages(Array.isArray(res?.packages) ? res.packages : []);
+      } else if (activeTab === "audit") {
+        const res = await adminService.getAuditLogs();
+        setAuditLogs(Array.isArray(res?.logs) ? res.logs : []);
       } else {
-        const res = await adminService.getAllServices();
-        const list = Array.isArray(res) ? res : Array.isArray(res?.services) ? res.services : [];
-        setServices(list);
+        const [cats, svcs] = await Promise.all([
+          catalogService.getCategories(),
+          catalogService.getServices(),
+        ]);
+        const catList = Array.isArray(cats) ? cats : [];
+        setCategories(catList);
+        setServices(Array.isArray(svcs) ? svcs : []);
+        if (catList[0] && !newService.categoryId) {
+          setNewService((prev) => ({ ...prev, categoryId: catList[0]._id }));
+        }
       }
     } catch (err) {
-      setError(getApiErrorMessage(err, `Unable to fetch platform ${activeTab} oversight data.`));
+      setError(getApiErrorMessage(err, `Unable to fetch ${activeTab} oversight data.`));
     } finally {
       setLoading(false);
     }
-  }, [activeTab]);
+  }, [activeTab, newService.categoryId]);
 
   useEffect(() => {
-    loadOversightData();
-  }, [loadOversightData]);
+    loadData();
+  }, [loadData]);
 
-  const handleResolveBooking = async (e) => {
+  const handleUpdateBookingStatus = async (e) => {
     e.preventDefault();
-    if (!disputeTarget) return;
+    if (!disputeTarget || !nextStatus) return;
     setResolving(true);
     try {
-      await adminService.resolveBookingDispute(
-        disputeTarget._id || disputeTarget.id,
-        resolutionForm,
+      await adminService.updateBookingStatus(
+        disputeTarget._id,
+        nextStatus,
+        cancelReason.trim() || undefined,
       );
       setDisputeTarget(null);
-      setResolutionForm({ status: "Completed", note: "" });
-      await loadOversightData();
+      setNextStatus("");
+      setCancelReason("");
+      await loadData();
     } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to apply booking resolution."));
+      setError(getApiErrorMessage(err, "Unable to update booking status."));
     } finally {
       setResolving(false);
     }
   };
 
-  const handleModerateService = async (service) => {
-    const id = service._id || service.id;
-    const nextFlagged = !service.isFlagged;
+  const handleDeletePackage = async (packageId) => {
     try {
-      await adminService.moderateService(id, {
-        isFlagged: nextFlagged,
-        status: nextFlagged ? "Flagged" : "Active",
-      });
-      await loadOversightData();
+      await adminService.deletePackage(packageId);
+      await loadData();
     } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to update service moderation state."));
+      setError(getApiErrorMessage(err, "Unable to remove package."));
+    }
+  };
+
+  const handleCreateCategory = async (e) => {
+    e.preventDefault();
+    if (!newCategory.name.trim() || !newCategory.slug.trim()) return;
+    try {
+      await catalogService.createCategory({
+        name: newCategory.name.trim(),
+        slug: newCategory.slug.trim().toLowerCase(),
+        ...(newCategory.description.trim()
+          ? { description: newCategory.description.trim() }
+          : {}),
+      });
+      setNewCategory({ name: "", slug: "", description: "" });
+      await loadData();
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to create category."));
+    }
+  };
+
+  const handleCreateService = async (e) => {
+    e.preventDefault();
+    if (!newService.name.trim() || !newService.slug.trim() || !newService.categoryId) return;
+    try {
+      await catalogService.createService({
+        name: newService.name.trim(),
+        slug: newService.slug.trim().toLowerCase(),
+        categoryId: newService.categoryId,
+      });
+      setNewService((prev) => ({ ...prev, name: "", slug: "" }));
+      await loadData();
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Unable to create service."));
     }
   };
 
   const bookingColumns = [
     {
       key: "parties",
-      label: "Client & Vendor",
+      label: "Customer & Vendor",
       render: (row) => (
         <div>
-          <p className="font-semibold text-slate-900">
-            {row.clientName || row.user?.name || "Client"}
-          </p>
+          <p className="font-semibold text-slate-900">{row.customerId?.name || "Customer"}</p>
           <p className="text-xs text-slate-500">
-            Vendor: {row.vendorName || row.vendor?.businessName || "--"}
+            Vendor: {row.vendorId?.businessName || "--"}
           </p>
         </div>
       ),
-    },
-    {
-      key: "service",
-      label: "Package",
-      render: (row) => row.serviceTitle || row.service?.title || "--",
     },
     {
       key: "eventDate",
@@ -101,11 +152,11 @@ export default function AdminOversightPage() {
       render: (row) => formatDate(row.eventDate),
     },
     {
-      key: "amount",
+      key: "totalAmount",
       label: "Amount",
       render: (row) => (
         <span className="font-semibold text-slate-900">
-          {formatCurrency(row.totalAmount || row.price)}
+          {formatCurrency(row.totalAmount)}
         </span>
       ),
     },
@@ -116,70 +167,66 @@ export default function AdminOversightPage() {
     },
     {
       key: "actions",
-      label: "Resolution",
-      render: (row) => (
-        <button
-          type="button"
-          onClick={() => {
-            setDisputeTarget(row);
-            setResolutionForm({ status: row.status || "Completed", note: "" });
-          }}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-        >
-          <Gavel className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Override / Resolve
-        </button>
-      ),
+      label: "Control",
+      render: (row) => {
+        const allowed = ADMIN_BOOKING_TRANSITIONS[row.status] || [];
+        return allowed.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setDisputeTarget(row);
+              setNextStatus(allowed[0]);
+              setCancelReason("");
+            }}
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Gavel className="h-3.5 w-3.5" />
+            Manage Status
+          </button>
+        ) : (
+          <span className="text-xs text-slate-400">Finalized</span>
+        );
+      },
     },
   ];
 
-  const serviceColumns = [
+  const packageColumns = [
     {
       key: "title",
-      label: "Service Package",
+      label: "Package",
       render: (row) => (
         <div>
           <p className="font-semibold text-slate-900">{row.title}</p>
-          <p className="text-xs text-slate-500">
-            {row.vendorName || row.vendor?.businessName || "--"}
-          </p>
+          <p className="text-xs text-slate-500">{row.serviceId?.name || "--"}</p>
         </div>
       ),
     },
     {
-      key: "city",
-      label: "City",
-      render: (row) => row.city || "--",
+      key: "vendor",
+      label: "Vendor",
+      render: (row) => (
+        <div>
+          <p className="font-medium text-slate-800">{row.vendorId?.businessName || "--"}</p>
+          <p className="text-xs text-slate-500">{row.vendorId?.location?.city || "--"}</p>
+        </div>
+      ),
     },
     {
       key: "price",
-      label: "Listed Price",
-      render: (row) => (
-        <span className="font-semibold text-slate-900">{formatCurrency(row.price)}</span>
-      ),
-    },
-    {
-      key: "status",
-      label: "Moderation State",
-      render: (row) => (
-        <StatusBadge status={row.isFlagged ? "Flagged" : row.isAvailable ? "Active" : "Paused"} />
-      ),
+      label: "Price",
+      render: (row) => formatCurrency(row.price),
     },
     {
       key: "actions",
-      label: "Policy Action",
+      label: "Moderation",
       render: (row) => (
         <button
           type="button"
-          onClick={() => handleModerateService(row)}
-          className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold ${
-            row.isFlagged
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-              : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-          }`}
+          onClick={() => handleDeletePackage(row._id)}
+          className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
         >
-          <Flag className="h-3.5 w-3.5" strokeWidth={1.75} />
-          {row.isFlagged ? "Clear Flag" : "Flag Policy Violation"}
+          <Trash2 className="h-3.5 w-3.5" />
+          Remove
         </button>
       ),
     },
@@ -189,38 +236,37 @@ export default function AdminOversightPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Master Booking & Service Oversight
+          Bookings, Packages & Catalog Oversight
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Audit platform-wide booking transactions, resolve disputes, and flag policy violations.
+          Monitor platform bookings, moderate vendor packages, and manage marketplace categories and services.
         </p>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab("bookings")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
-            activeTab === "bookings"
-              ? "bg-slate-900 text-white"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          <ClipboardList className="h-3.5 w-3.5" strokeWidth={1.75} />
-          All Platform Bookings
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("services")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
-            activeTab === "services"
-              ? "bg-slate-900 text-white"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          <Briefcase className="h-3.5 w-3.5" strokeWidth={1.75} />
-          All Listed Services
-        </button>
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        {[
+          { key: "bookings", label: "All Bookings", icon: ClipboardList },
+          { key: "packages", label: "Vendor Packages", icon: ShieldAlert },
+          { key: "catalog", label: "Categories & Services", icon: Plus },
+          { key: "audit", label: "Admin Audit Logs", icon: FileText },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                activeTab === tab.key
+                  ? "bg-slate-950 text-white"
+                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {activeTab === "bookings" ? (
@@ -229,80 +275,209 @@ export default function AdminOversightPage() {
           data={bookings}
           loading={loading}
           error={error}
-          onRetry={loadOversightData}
-          emptyIcon={ShieldAlert}
-          emptyTitle="No platform bookings recorded"
-          emptyDescription="Bookings across all users and vendors will appear here once transactions occur."
+          onRetry={loadData}
+          emptyIcon={ClipboardList}
+          emptyTitle="No platform bookings yet"
+          emptyDescription="Bookings will appear here as customers accept vendor quotes."
         />
-      ) : (
+      ) : null}
+
+      {activeTab === "packages" ? (
         <DataTable
-          columns={serviceColumns}
-          data={services}
+          columns={packageColumns}
+          data={packages}
           loading={loading}
           error={error}
-          onRetry={loadOversightData}
-          emptyIcon={Briefcase}
-          emptyTitle="No vendor services listed"
-          emptyDescription="Published vendor service packages will appear here for policy auditing."
+          onRetry={loadData}
+          emptyIcon={ShieldAlert}
+          emptyTitle="No vendor packages found"
+          emptyDescription="Vendor packages will appear here for moderation."
         />
-      )}
+      ) : null}
+
+      {activeTab === "catalog" ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="text-base font-semibold text-slate-900">
+              Categories ({categories.length})
+            </h2>
+            <form onSubmit={handleCreateCategory} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <input
+                type="text"
+                required
+                placeholder="Category name"
+                value={newCategory.name}
+                onChange={(e) => setNewCategory((p) => ({ ...p, name: e.target.value }))}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+              />
+              <input
+                type="text"
+                required
+                placeholder="slug (e.g. lighting)"
+                value={newCategory.slug}
+                onChange={(e) => setNewCategory((p) => ({ ...p, slug: e.target.value }))}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white"
+              >
+                Add Category
+              </button>
+            </form>
+            <ul className="divide-y divide-slate-100 text-xs">
+              {categories.map((cat) => (
+                <li key={cat._id} className="flex items-center justify-between py-2">
+                  <span>
+                    <strong>{cat.name}</strong> ({cat.slug})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="text-base font-semibold text-slate-900">
+              Services ({services.length})
+            </h2>
+            <form onSubmit={handleCreateService} className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+              <select
+                value={newService.categoryId}
+                onChange={(e) => setNewService((p) => ({ ...p, categoryId: e.target.value }))}
+                className="rounded-lg border border-slate-300 px-2.5 py-2 text-xs"
+              >
+                {categories.map((cat) => (
+                  <option key={cat._id} value={cat._id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                required
+                placeholder="Service name"
+                value={newService.name}
+                onChange={(e) => setNewService((p) => ({ ...p, name: e.target.value }))}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+              />
+              <input
+                type="text"
+                required
+                placeholder="slug"
+                value={newService.slug}
+                onChange={(e) => setNewService((p) => ({ ...p, slug: e.target.value }))}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white"
+              >
+                Add Service
+              </button>
+            </form>
+            <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto text-xs">
+              {services.map((svc) => (
+                <li key={svc._id} className="flex items-center justify-between py-2">
+                  <span>
+                    <strong>{svc.name}</strong> • {svc.categoryId?.name || "--"}
+                  </span>
+                  <span className="text-slate-400">{svc.slug}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+
+      {activeTab === "audit" ? (
+        <DataTable
+          columns={[
+            {
+              key: "action",
+              label: "Action",
+              render: (row) => (
+                <span className="font-semibold text-slate-900">{row.action}</span>
+              ),
+            },
+            {
+              key: "admin",
+              label: "Admin",
+              render: (row) => row.adminUserId?.email || "--",
+            },
+            {
+              key: "targetType",
+              label: "Target",
+              render: (row) => `${row.targetType} (${row.targetId})`,
+            },
+            {
+              key: "createdAt",
+              label: "Timestamp",
+              render: (row) => formatDateTime(row.createdAt),
+            },
+          ]}
+          data={auditLogs}
+          loading={loading}
+          error={error}
+          onRetry={loadData}
+          emptyIcon={FileText}
+          emptyTitle="No governance audit logs yet"
+          emptyDescription="Admin actions on vendors, users, and packages are logged here."
+        />
+      ) : null}
 
       <Modal
         isOpen={Boolean(disputeTarget)}
         onClose={() => setDisputeTarget(null)}
-        title="Resolve Booking Dispute / Override Status"
-        subtitle={`Booking Ref: ${disputeTarget?._id || disputeTarget?.id || "--"}`}
+        title="Admin Booking Transition"
+        subtitle={
+          disputeTarget
+            ? `${disputeTarget.customerId?.name || "Customer"} ↔ ${disputeTarget.vendorId?.businessName || "Vendor"}`
+            : ""
+        }
       >
-        <form onSubmit={handleResolveBooking} className="space-y-4">
+        <form onSubmit={handleUpdateBookingStatus} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              Target Booking Status
-            </label>
+            <label className="block text-xs font-semibold text-slate-700">Next Status</label>
             <select
-              value={resolutionForm.status}
-              onChange={(e) =>
-                setResolutionForm((prev) => ({ ...prev, status: e.target.value }))
-              }
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+              value={nextStatus}
+              onChange={(e) => setNextStatus(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             >
-              {BOOKING_STATUSES.map((st) => (
+              {(ADMIN_BOOKING_TRANSITIONS[disputeTarget?.status] || []).map((st) => (
                 <option key={st} value={st}>
                   {st}
                 </option>
               ))}
             </select>
           </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              Admin Resolution Notes
-            </label>
-            <textarea
-              rows={3}
-              required
-              value={resolutionForm.note}
-              onChange={(e) =>
-                setResolutionForm((prev) => ({ ...prev, note: e.target.value }))
-              }
-              placeholder="Document the resolution decision for audit logs..."
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
+          {nextStatus === "CANCELLATION_REQUESTED" ? (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Cancellation Reason (Required)
+              </label>
+              <textarea
+                rows={2}
+                required
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          ) : null}
+          <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setDisputeTarget(null)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={resolving}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
             >
-              {resolving ? "Applying..." : "Apply Resolution"}
+              {resolving ? "Updating..." : "Apply Status"}
             </button>
           </div>
         </form>

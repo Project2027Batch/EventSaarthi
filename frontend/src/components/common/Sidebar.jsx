@@ -5,55 +5,46 @@ import {
   ClipboardList,
   Layers,
   LayoutDashboard,
+  MessageSquare,
   ShieldAlert,
+  Store,
   UserCheck,
   UserCog,
   Users,
   X,
 } from "lucide-react";
-import {
-  USER_ROLES,
-  VENDOR_SPECIALIZATIONS,
-} from "../../constants/eventSaarthi";
+import { ROLE_LABELS, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import UserAvatar from "./UserAvatar";
 
-const VENDOR_WORKSPACE_LABELS = {
-  photographer_videographer: "Portfolio & Shoots",
-  birthday_party: "Themes & Setup",
-  event_organizer: "Proposals & Tasks",
-  event_guider: "Slots & Routing",
-};
-
-function buildNavItems(role, specializationKey) {
+function buildNavItems(role) {
   if (role === USER_ROLES.USER) {
     return [
       { to: "/dashboard/user", label: "Overview", icon: LayoutDashboard, end: true },
-      { to: "/dashboard/user/bookings", label: "My Bookings", icon: ClipboardList },
-      { to: "/dashboard/user/profile", label: "Profile", icon: UserCog },
+      { to: "/dashboard/user/marketplace", label: "Explore Vendors", icon: Store },
+      { to: "/dashboard/user/bookings", label: "Enquiries & Bookings", icon: ClipboardList },
+      { to: "/dashboard/user/messages", label: "Messages", icon: MessageSquare },
+      { to: "/dashboard/user/profile", label: "Profile & Favorites", icon: UserCog },
     ];
   }
 
   if (role === USER_ROLES.VENDOR) {
     return [
       { to: "/dashboard/vendor", label: "Overview", icon: LayoutDashboard, end: true },
-      { to: "/dashboard/vendor/services", label: "Services", icon: Briefcase },
-      { to: "/dashboard/vendor/bookings", label: "Bookings", icon: ClipboardList },
-      {
-        to: "/dashboard/vendor/workspace",
-        label: VENDOR_WORKSPACE_LABELS[specializationKey] || "Workspace",
-        icon: Layers,
-      },
-      { to: "/dashboard/vendor/calendar", label: "Availability", icon: CalendarDays },
+      { to: "/dashboard/vendor/workspace", label: "Multi-Type Workspaces", icon: Layers },
+      { to: "/dashboard/vendor/services", label: "Packages & Services", icon: Briefcase },
+      { to: "/dashboard/vendor/bookings", label: "Enquiries & Bookings", icon: ClipboardList },
+      { to: "/dashboard/vendor/messages", label: "Messages", icon: MessageSquare },
+      { to: "/dashboard/vendor/calendar", label: "Profile & Verification", icon: CalendarDays },
     ];
   }
 
   if (role === USER_ROLES.ADMIN) {
     return [
       { to: "/dashboard/admin", label: "Analytics", icon: LayoutDashboard, end: true },
-      { to: "/dashboard/admin/vendors", label: "Vendor Governance", icon: UserCheck },
-      { to: "/dashboard/admin/users", label: "Users", icon: Users },
-      { to: "/dashboard/admin/oversight", label: "Oversight", icon: ShieldAlert },
+      { to: "/dashboard/admin/vendors", label: "All Vendors", icon: UserCheck },
+      { to: "/dashboard/admin/users", label: "All Users", icon: Users },
+      { to: "/dashboard/admin/oversight", label: "Bookings & Catalog", icon: ShieldAlert },
     ];
   }
 
@@ -62,23 +53,23 @@ function buildNavItems(role, specializationKey) {
 
 export default function Sidebar({ isOpen, onClose }) {
   const { user } = useAuth();
-  const specializationKey = user?.specialization || user?.vendorCategory;
-  const specMeta = specializationKey ? VENDOR_SPECIALIZATIONS[specializationKey] : null;
-  const navItems = buildNavItems(user?.role, specializationKey);
+  const navItems = buildNavItems(user?.role);
 
   const navContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div>
-        {user?.role !== USER_ROLES.USER ? (
-          <div className="mb-5 px-2.5">
-            <p className="text-[11px] font-medium tracking-wider text-slate-400 uppercase">
-              {user?.role || "Workspace"} Portal
-            </p>
-            {specMeta ? (
-              <p className="mt-0.5 text-xs font-semibold text-slate-900">{specMeta.label}</p>
-            ) : null}
-          </div>
-        ) : null}
+        <div className="mb-5 px-2.5">
+          <p className="text-[11px] font-medium tracking-wider text-slate-400 uppercase">
+            {ROLE_LABELS[user?.role] || user?.role || "Workspace"} Portal
+          </p>
+          <p className="mt-0.5 text-xs font-semibold text-slate-900">
+            {user?.role === USER_ROLES.ADMIN
+              ? "Platform Governance"
+              : user?.role === USER_ROLES.VENDOR
+                ? "Multi-Profession Studio"
+                : "Event Planning Hub"}
+          </p>
+        </div>
 
         <nav className="space-y-1" aria-label="Dashboard navigation">
           {navItems.map((item) => {
@@ -116,7 +107,7 @@ export default function Sidebar({ isOpen, onClose }) {
         <UserAvatar user={user} size="md" />
         <div className="min-w-0 text-xs">
           <p className="truncate font-semibold text-slate-900">
-            {user?.businessName || user?.name || "EventSaarthi"}
+            {user?.name || "EventSaarthi"}
           </p>
           <p className="truncate text-[11px] text-slate-400">
             {user?.email || "Signed in"}

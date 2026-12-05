@@ -24,6 +24,9 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
   if (!user) {
     throw new ApiError(401, 'User no longer exists');
   }
+  if (user.isSuspended) {
+    throw new ApiError(403, 'This account has been suspended by an administrator');
+  }
 
   req.user = user;
   next();

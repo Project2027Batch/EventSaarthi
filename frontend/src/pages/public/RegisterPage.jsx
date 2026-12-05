@@ -2,23 +2,19 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowRight, Briefcase, Eye, EyeOff, User } from "lucide-react";
 import AuthSplitLayout from "../../components/common/AuthSplitLayout";
-import {
-  ROLE_DASHBOARD_HOME,
-  USER_ROLES,
-  VENDOR_SPECIALIZATION_LIST,
-} from "../../constants/eventSaarthi";
+import { ROLE_DASHBOARD_HOME, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import { getApiErrorMessage } from "../../utils/formatters";
 
 const ROLE_OPTIONS = [
-  { key: USER_ROLES.USER, label: "User", icon: User },
+  { key: USER_ROLES.USER, label: "Customer", icon: User },
   { key: USER_ROLES.VENDOR, label: "Vendor", icon: Briefcase },
 ];
 
 const REGISTER_HIGHLIGHTS = [
-  "Discover verified photographers, party vendors, organizers, and coordinators.",
-  "Create structured event briefs or publish tailored service packages.",
-  "Coordinate schedules, requirements, and bookings seamlessly.",
+  "Discover verified Photographers, Caterers, Decorators, Venues, Makeup Artists, DJs & Transport.",
+  "Send structured event enquiries, negotiate custom quotes, and pay securely.",
+  "Vendors can enable multiple vendor types inside one unified workspace.",
 ];
 
 export default function RegisterPage() {
@@ -31,8 +27,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [specialization, setSpecialization] = useState(VENDOR_SPECIALIZATION_LIST[0].key);
+  const [city, setCity] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -68,30 +63,20 @@ export default function RegisterPage() {
       return;
     }
 
-    if (role === USER_ROLES.VENDOR && !businessName.trim()) {
-      setErrorMessage("Business name is required for vendors.");
-      return;
-    }
-
     const payload = {
       role,
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      phone: phone ? `+91${phone}` : undefined,
+      ...(phone ? { phone: `+91${phone}` } : {}),
+      ...(city.trim() ? { city: city.trim() } : {}),
       password,
     };
-
-    if (role === USER_ROLES.VENDOR) {
-      payload.businessName = businessName.trim();
-      payload.specialization = specialization;
-      payload.vendorCategory = specialization;
-    }
 
     setSubmitting(true);
     try {
       const response = await register(payload);
       const createdUser = response?.user || response;
-      const hasToken = Boolean(response?.token || response?.accessToken);
+      const hasToken = Boolean(response?.accessToken);
 
       if (hasToken) {
         navigate(ROLE_DASHBOARD_HOME[createdUser?.role || role] || "/", { replace: true });
@@ -108,7 +93,7 @@ export default function RegisterPage() {
   return (
     <AuthSplitLayout
       panelTitle="Start planning events or offering your services."
-      panelSubtitle="Create a user or vendor account to unlock dedicated booking and portfolio tools."
+      panelSubtitle="Create a Customer or Vendor account to unlock dedicated booking, quote, and multi-profession tools."
       highlights={REGISTER_HIGHLIGHTS}
     >
       <div className="mx-auto w-full max-w-md">
@@ -116,7 +101,7 @@ export default function RegisterPage() {
           Create an account
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Join EventSaarthi as a user or vendor.
+          Join EventSaarthi as a Customer or Vendor.
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
@@ -141,10 +126,17 @@ export default function RegisterPage() {
           })}
         </div>
 
+        {role === USER_ROLES.VENDOR ? (
+          <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5 text-xs text-indigo-800">
+            After registering, you will set up your Vendor Profile and can choose{" "}
+            <span className="font-semibold">multiple vendor professions</span> (e.g., Photographer + Decorator + DJ) inside your dashboard.
+          </div>
+        ) : null}
+
         {errorMessage ? (
           <div
             role="alert"
-            className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-700"
+            className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-700"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
             <span>{errorMessage}</span>
@@ -184,69 +176,42 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="reg-phone" className="block text-xs font-medium text-slate-700">
-              Phone
-            </label>
-            <div className="mt-1.5 flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
-              <span className="border-r border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 select-none">
-                +91
-              </span>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="reg-phone" className="block text-xs font-medium text-slate-700">
+                Phone
+              </label>
+              <div className="mt-1.5 flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
+                <span className="border-r border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 select-none">
+                  +91
+                </span>
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  placeholder="10-digit mobile"
+                  className="w-full bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-city" className="block text-xs font-medium text-slate-700">
+                City (Optional)
+              </label>
               <input
-                id="reg-phone"
-                type="tel"
-                inputMode="numeric"
-                maxLength={10}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                placeholder="Enter 10-digit number"
-                className="w-full bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                id="reg-city"
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="Delhi, Mumbai..."
+                className="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 focus:outline-none"
               />
             </div>
           </div>
-
-          {role === USER_ROLES.VENDOR ? (
-            <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="reg-business"
-                  className="block text-xs font-medium text-slate-700"
-                >
-                  Business name
-                </label>
-                <input
-                  id="reg-business"
-                  type="text"
-                  required
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="Enter business name"
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="reg-specialization"
-                  className="block text-xs font-medium text-slate-700"
-                >
-                  Category
-                </label>
-                <select
-                  id="reg-specialization"
-                  value={specialization}
-                  onChange={(e) => setSpecialization(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-                >
-                  {VENDOR_SPECIALIZATION_LIST.map((spec) => (
-                    <option key={spec.key} value={spec.key}>
-                      {spec.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          ) : null}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
@@ -258,55 +223,41 @@ export default function RegisterPage() {
                   id="reg-password"
                   type={showPassword ? "text" : "password"}
                   required
-                  minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 characters"
-                  className="w-full rounded-lg border border-slate-200 py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 focus:outline-none"
+                  placeholder="Min. 8 characters"
+                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-9 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-700"
+                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400 hover:text-slate-700"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
-                  ) : (
-                    <Eye className="h-4 w-4" strokeWidth={1.75} />
-                  )}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor="reg-confirm-password"
-                className="block text-xs font-medium text-slate-700"
-              >
+              <label htmlFor="reg-confirm" className="block text-xs font-medium text-slate-700">
                 Confirm password
               </label>
               <div className="relative mt-1.5">
                 <input
-                  id="reg-confirm-password"
+                  id="reg-confirm"
                   type={showConfirmPassword ? "text" : "password"}
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Confirm password"
-                  className="w-full rounded-lg border border-slate-200 py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 focus:outline-none"
+                  placeholder="Repeat password"
+                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-9 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-700"
+                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400 hover:text-slate-700"
                 >
-                  {showConfirmPassword ? (
-                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
-                  ) : (
-                    <Eye className="h-4 w-4" strokeWidth={1.75} />
-                  )}
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -315,17 +266,17 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
           >
-            {submitting ? "Creating account..." : "Register"}
+            {submitting ? "Creating account..." : "Create account"}
             <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </form>
 
-        <p className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-500">
+        <p className="mt-6 text-center text-xs text-slate-500">
           Already have an account?{" "}
-          <Link to={`/login?role=${role}`} className="font-semibold text-slate-900 hover:underline">
-            Login
+          <Link to="/login" className="font-semibold text-slate-900 hover:underline">
+            Sign in
           </Link>
         </p>
       </div>

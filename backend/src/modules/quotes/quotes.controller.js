@@ -20,6 +20,31 @@ function calculateTotalAmount(items) {
   return totalPaise / 100;
 }
 
+export const listQuotes = asyncHandler(async (req, res) => {
+  let filter;
+  if (req.user.role === 'CUSTOMER') {
+    filter = { customerId: req.user._id };
+  } else {
+    const vendor = await Vendor.findOne({ userId: req.user._id }).select('_id');
+    if (!vendor) {
+      return res.status(200).json(new ApiResponse(200, [], 'Quotes retrieved'));
+    }
+    filter = { vendorId: vendor._id };
+  }
+
+  if (req.validated?.query?.enquiryId) {
+    filter.enquiryId = req.validated.query.enquiryId;
+  }
+
+  const quotes = await Quote.find(filter)
+    .populate('vendorId', 'businessName professions location.city')
+    .populate('customerId', 'name email phone')
+    .populate('enquiryId', 'eventType eventDate location guestCount status')
+    .sort({ createdAt: -1 });
+
+  res.status(200).json(new ApiResponse(200, quotes, 'Quotes retrieved'));
+});
+
 export const createQuote = asyncHandler(async (req, res) => {
   const { enquiryId, validUntil, ...quoteData } = req.validated.body;
   if (validUntil.getTime() <= Date.now()) {

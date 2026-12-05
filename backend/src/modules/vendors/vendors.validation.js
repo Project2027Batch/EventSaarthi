@@ -39,6 +39,10 @@ const availabilitySchema = z.object({
 }).strict();
 
 export const vendorIdParamsSchema = z.object({ id: objectIdSchema });
+export const vendorPackageParamsSchema = z.object({
+  id: objectIdSchema,
+  packageId: objectIdSchema
+});
 
 export const vendorCreateSchema = z.object({
   businessName: z.string().trim().min(1).max(150),
@@ -78,3 +82,15 @@ export const packageCreateSchema = z.object({
   duration: z.string().trim().min(1).max(100),
   deliverables: z.array(z.string().trim().min(1).max(300)).max(50).optional()
 }).strict();
+
+export const packagePatchSchema = z.object({
+  serviceId: objectIdSchema.optional(),
+  title: z.string().trim().min(1).max(150).optional(),
+  description: z.string().trim().max(3000).nullable().optional(),
+  price: z.number().finite().min(0).optional(),
+  duration: z.string().trim().min(1).max(100).optional(),
+  deliverables: z.array(z.string().trim().min(1).max(300)).max(50).optional()
+}).strict().refine(
+  (value) => Object.keys(value).length > 0,
+  'At least one package field is required'
+);
