@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { VENDOR_SPECIALIZATION_LIST } from "../../constants/eventSaarthi";
+import logo from "../../assets/Logo.svg";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -9,8 +10,8 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 pt-14 pb-16 sm:px-6 sm:pb-12 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Link to="/" className="inline-block text-base font-bold tracking-tight text-white">
-              EventSaarthi
+            <Link to="/" className="inline-block">
+              <img src={logo} alt="EventSaarthi" className="h-9 w-auto" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-400">
               Event discovery and vendor booking platform for hosts, photographers, planners, and coordinators.

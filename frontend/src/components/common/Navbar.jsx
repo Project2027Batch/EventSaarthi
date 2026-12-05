@@ -3,6 +3,7 @@ import { ArrowUpRight, LogOut, Menu } from "lucide-react";
 import { ROLE_DASHBOARD_HOME } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import UserAvatar from "./UserAvatar";
+import logo from "../../assets/Logo.svg";
 
 export default function Navbar({ onToggleSidebar, isDashboard = false }) {
   const { user, isAuthenticated, logout } = useAuth();
@@ -35,9 +36,7 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
           ) : null}
 
           <Link to="/" className="flex items-center">
-            <span className="text-lg font-bold tracking-tight text-slate-950">
-              EventSaarthi
-            </span>
+            <img src={logo} alt="EventSaarthi" className="h-9 w-auto" />
           </Link>
         </div>
 
