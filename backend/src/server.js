@@ -1,47 +1,29 @@
-import "dotenv/config";
-import express from "express";
-import mongoose from "mongoose";
+import './config/loadEnv.js';
+import { createServer } from 'node:http';
+import { Server } from 'socket.io';
+import app from './app.js';
+import { connectDB } from './config/db.js';
+import { configureMessageSocket } from './modules/messages/message.socket.js';
+import { setNotificationSocketServer } from './modules/notifications/notifications.service.js';
 
-const app = express();
-const port = Number(process.env.PORT) || 5001;
-
-app.use(express.json());
-
-app.get("/api/health", (_request, response) => {
-  const databaseStatus =
-    ["disconnected", "connected", "connecting", "disconnecting"][
-      mongoose.connection.readyState
-    ] ?? "unknown";
-
-  response.json({ message: "Backend connected", database: databaseStatus });
+const port = Number.parseInt(process.env.PORT || '5000', 10);
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+  cors: {
+    origin: process.env.CLIENT_ORIGIN || true,
+    methods: ['GET', 'POST']
+  }
 });
 
-function startServer() {
-  const mongoUri = process.env.MONGODB_URI;
+configureMessageSocket(io);
+setNotificationSocketServer(io);
 
-  const server = app.listen(port, () => {
-    console.log(`Capstone backend listening on http://localhost:${port}`);
-
-    if (!mongoUri) {
-      console.warn("MONGODB_URI is not set; starting without a database connection.");
-      return;
-    }
-
-    mongoose.connect(mongoUri).catch((error) => {
-      console.error("Failed to connect to MongoDB:", error);
-    });
+try {
+  await connectDB();
+  httpServer.listen(port, () => {
+    console.log(`EventSaarthi API listening on port ${port}`);
   });
-
-  server.on("error", (error) => {
-    if (error.code === "EADDRINUSE") {
-      console.error(
-        `Port ${port} is already in use. Set PORT to another available port.`,
-      );
-    } else {
-      console.error("Failed to start Capstone backend:", error);
-    }
-    process.exitCode = 1;
-  });
+} catch (error) {
+  console.error('Failed to start EventSaarthi API:', error);
+  process.exitCode = 1;
 }
-
-startServer();
