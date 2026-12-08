@@ -1,6 +1,22 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, ArrowRight, Briefcase, Eye, EyeOff, User } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  MapPin,
+  Smartphone,
+  Store,
+  User,
+} from "lucide-react";
+import authCustomerImage from "../../assets/auth-register-customer.jpg";
+import authVendorImage from "../../assets/auth-register-vendor.jpg";
 import AuthSplitLayout from "../../components/common/AuthSplitLayout";
 import {
   ROLE_DASHBOARD_HOME,
@@ -13,13 +29,7 @@ import { getApiErrorMessage } from "../../utils/formatters";
 
 const ROLE_OPTIONS = [
   { key: USER_ROLES.USER, label: "Customer", icon: User },
-  { key: USER_ROLES.VENDOR, label: "Vendor", icon: Briefcase },
-];
-
-const REGISTER_HIGHLIGHTS = [
-  "Customers can organize event plans, search verified vendors, negotiate quotes, and pay securely.",
-  "Vendors can choose one or multiple vendor types (Photographer, Caterer, Decorator, Venue, Makeup Artist, Transportation, DJ) at registration.",
-  "All registered accounts and vendor profiles appear live in the platform governance dashboard.",
+  { key: USER_ROLES.VENDOR, label: "Vendor", icon: Store },
 ];
 
 export default function RegisterPage() {
@@ -48,6 +58,8 @@ export default function RegisterPage() {
 
   const { register } = useAuth();
   const navigate = useNavigate();
+
+  const isVendor = role === USER_ROLES.VENDOR;
 
   const toggleProfession = (profKey) => {
     setProfessions((prev) => {
@@ -82,7 +94,7 @@ export default function RegisterPage() {
       return;
     }
 
-    if (role === USER_ROLES.VENDOR) {
+    if (isVendor) {
       if (!businessName.trim() || !city.trim() || !vendorState.trim() || !vendorAddress.trim()) {
         setErrorMessage(
           "Business name, city, state, and street address are required for vendors.",
@@ -105,7 +117,7 @@ export default function RegisterPage() {
       const response = await register(payload);
       const createdUser = response?.user || response;
 
-      if (role === USER_ROLES.VENDOR && response?.accessToken) {
+      if (isVendor && response?.accessToken) {
         await vendorService.createProfile({
           businessName: businessName.trim(),
           professions,
@@ -133,21 +145,46 @@ export default function RegisterPage() {
     }
   };
 
+  const inputClass =
+    "w-full rounded-lg border border-stone-200 bg-white py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none";
+
   return (
     <AuthSplitLayout
-      panelTitle="Create your Customer or Multi-Type Vendor account."
-      panelSubtitle="Dynamic onboarding connected directly to MongoDB Atlas."
-      highlights={REGISTER_HIGHLIGHTS}
+      panelImage={isVendor ? authVendorImage : authCustomerImage}
+      panelTitle={isVendor ? "Grow your event business." : "Your dream event starts here."}
+      panelSubtitle={
+        isVendor
+          ? "Register as a vendor to showcase services, get bookings, and manage workspaces."
+          : "Create your Customer account to discover, compare, and book verified event vendors."
+      }
+      panelCaption={
+        isVendor
+          ? "Dedicated platform for Photographers, Caterers, Decorators, Venues, DJs & Artists."
+          : "Unified event marketplace for hosts, planners, and families."
+      }
     >
       <div className="mx-auto w-full max-w-md">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+        <div className="flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 transition hover:text-stone-900"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Back
+          </Link>
+          <span className="text-[10px] font-semibold tracking-[0.2em] text-[#5D182D] uppercase lg:hidden">
+            EventSaarthi
+          </span>
+        </div>
+
+        <h1 className="mt-4 font-serif text-3xl font-bold tracking-tight text-stone-900">
           Create an account
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-stone-500">
           Choose Customer or Vendor to launch your dedicated workspace.
         </p>
 
-        <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+        <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50/70 p-1">
           {ROLE_OPTIONS.map((option) => {
             const Icon = option.icon;
             const selected = role === option.key;
@@ -156,10 +193,10 @@ export default function RegisterPage() {
                 key={option.key}
                 type="button"
                 onClick={() => setRole(option.key)}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition ${
+                className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                   selected
-                    ? "bg-white text-slate-950 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#5D182D] text-white shadow-xs"
+                    : "text-stone-600 hover:text-stone-900"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -180,114 +217,169 @@ export default function RegisterPage() {
         ) : null}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-3.5 ${isVendor ? "sm:grid-cols-2" : ""}`}>
             <div>
-              <label htmlFor="reg-name" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="reg-name" className="block text-xs font-semibold text-stone-700">
                 Full name
               </label>
-              <input
-                id="reg-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your full name"
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
+              <div className="relative mt-1">
+                <User
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                  strokeWidth={1.75}
+                />
+                <input
+                  id="reg-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your full name"
+                  className={`${inputClass} pr-3 pl-9`}
+                />
+              </div>
             </div>
 
             <div>
-              <label htmlFor="reg-email" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="reg-email" className="block text-xs font-semibold text-stone-700">
                 Email
               </label>
-              <input
-                id="reg-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
+              <div className="relative mt-1">
+                <Mail
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                  strokeWidth={1.75}
+                />
+                <input
+                  id="reg-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className={`${inputClass} pr-3 pl-9`}
+                />
+              </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <label htmlFor="reg-phone" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="reg-phone" className="block text-xs font-semibold text-stone-700">
                 Phone
               </label>
-              <div className="mt-1 flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <span className="border-r border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700">
+              <div className="mt-1 flex items-center overflow-hidden rounded-lg border border-stone-200 bg-white focus-within:border-[#5D182D] focus-within:ring-2 focus-within:ring-[#5D182D]/15">
+                <span className="border-r border-stone-200 bg-stone-50 px-2.5 py-2 text-xs font-semibold text-stone-600">
                   +91
                 </span>
-                <input
-                  id="reg-phone"
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                  placeholder="10-digit mobile"
-                  className="w-full bg-white px-2.5 py-2 text-sm text-slate-900 focus:outline-none"
-                />
+                <div className="relative flex-1">
+                  <Smartphone
+                    className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-stone-400"
+                    strokeWidth={1.75}
+                  />
+                  <input
+                    id="reg-phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                    placeholder="10-digit mobile"
+                    className="w-full bg-white py-2 pr-2.5 pl-8 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
 
             <div>
-              <label htmlFor="reg-city" className="block text-xs font-medium text-slate-700">
-                City {role === USER_ROLES.VENDOR ? "*" : "(Optional)"}
+              <label htmlFor="reg-city" className="block text-xs font-semibold text-stone-700">
+                City {isVendor ? "*" : "(Optional)"}
               </label>
-              <input
-                id="reg-city"
-                type="text"
-                required={role === USER_ROLES.VENDOR}
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Delhi, Mumbai..."
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-              />
+              <div className="relative mt-1">
+                <MapPin
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                  strokeWidth={1.75}
+                />
+                <input
+                  id="reg-city"
+                  name="city"
+                  type="text"
+                  required={isVendor}
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Delhi, Mumbai..."
+                  className={`${inputClass} pr-3 pl-9`}
+                />
+              </div>
             </div>
           </div>
 
-          {role === USER_ROLES.VENDOR ? (
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+          {isVendor ? (
+            <div className="space-y-3 rounded-xl border border-stone-200/90 bg-[#FAF8F5]/80 p-3.5">
+              <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
+                Business Information
+              </p>
+
               <div>
-                <label htmlFor="reg-business" className="block text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="reg-business"
+                  className="block text-xs font-semibold text-stone-700"
+                >
                   Business Name *
                 </label>
-                <input
-                  id="reg-business"
-                  type="text"
-                  required
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="Studio / Business Name"
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-                />
+                <div className="relative mt-1">
+                  <Store
+                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                    strokeWidth={1.75}
+                  />
+                  <input
+                    id="reg-business"
+                    name="businessName"
+                    type="text"
+                    required
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    placeholder="Studio / Business Name"
+                    className={`${inputClass} pr-3 pl-9`}
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <span className="block text-xs font-semibold text-stone-700">
                   Vendor Types (Select one or multiple) *
-                </label>
-                <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                </span>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {VENDOR_PROFESSION_LIST.map((prof) => {
                     const checked = professions.includes(prof.key);
                     return (
                       <label
                         key={prof.key}
-                        className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition select-none ${
                           checked
-                            ? "border-indigo-600 bg-indigo-50 text-indigo-900"
-                            : "border-slate-200 bg-white text-slate-700"
+                            ? "border-[#5D182D] bg-[#FBF5F7] text-[#5D182D]"
+                            : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleProfession(prof.key)}
+                          className="sr-only"
                         />
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border transition ${
+                            checked
+                              ? "border-[#5D182D] bg-[#5D182D] text-white"
+                              : "border-stone-300 bg-white"
+                          }`}
+                        >
+                          {checked ? <Check className="h-2.5 w-2.5" strokeWidth={2.5} /> : null}
+                        </span>
                         <span>{prof.label}</span>
                       </label>
                     );
@@ -297,32 +389,46 @@ export default function RegisterPage() {
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="reg-state" className="block text-xs font-medium text-slate-700">
+                  <label
+                    htmlFor="reg-state"
+                    className="block text-xs font-semibold text-stone-700"
+                  >
                     State *
                   </label>
                   <input
                     id="reg-state"
+                    name="vendorState"
                     type="text"
                     required
                     value={vendorState}
                     onChange={(e) => setVendorState(e.target.value)}
                     placeholder="Delhi"
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="reg-address" className="block text-xs font-medium text-slate-700">
+                  <label
+                    htmlFor="reg-address"
+                    className="block text-xs font-semibold text-stone-700"
+                  >
                     Address *
                   </label>
-                  <input
-                    id="reg-address"
-                    type="text"
-                    required
-                    value={vendorAddress}
-                    onChange={(e) => setVendorAddress(e.target.value)}
-                    placeholder="Street / Sector"
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-                  />
+                  <div className="relative mt-1">
+                    <Building2
+                      className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-stone-400"
+                      strokeWidth={1.75}
+                    />
+                    <input
+                      id="reg-address"
+                      name="vendorAddress"
+                      type="text"
+                      required
+                      value={vendorAddress}
+                      onChange={(e) => setVendorAddress(e.target.value)}
+                      placeholder="Street / Sector"
+                      className="w-full rounded-lg border border-stone-200 bg-white py-1.5 pr-3 pl-8 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -330,52 +436,70 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <label htmlFor="reg-password" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="reg-password" className="block text-xs font-semibold text-stone-700">
                 Password
               </label>
               <div className="relative mt-1">
+                <Lock
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                  strokeWidth={1.75}
+                />
                 <input
                   id="reg-password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 8 chars"
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-9 pl-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  className={`${inputClass} pr-9 pl-9`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400 hover:text-slate-700"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-stone-400 transition hover:text-stone-700"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+                  ) : (
+                    <Eye className="h-4 w-4" strokeWidth={1.75} />
+                  )}
                 </button>
               </div>
             </div>
 
             <div>
-              <label htmlFor="reg-confirm" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="reg-confirm" className="block text-xs font-semibold text-stone-700">
                 Confirm password
               </label>
               <div className="relative mt-1">
+                <Lock
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400"
+                  strokeWidth={1.75}
+                />
                 <input
                   id="reg-confirm"
+                  name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repeat password"
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-9 pl-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  className={`${inputClass} pr-9 pl-9`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400 hover:text-slate-700"
+                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-stone-400 transition hover:text-stone-700"
                 >
                   {showConfirmPassword ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-4 w-4" strokeWidth={1.75} />
                   )}
                 </button>
               </div>
@@ -385,16 +509,16 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#5D182D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4A1223] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? "Creating account..." : "Create account"}
+            <span>{submitting ? "Creating account..." : "Create account"}</span>
             <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-slate-500">
+        <p className="mt-5 text-center text-xs text-stone-500">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-slate-900 hover:underline">
+          <Link to="/login" className="font-semibold text-stone-900 hover:text-[#5D182D] hover:underline">
             Sign in
           </Link>
         </p>
