@@ -118,6 +118,9 @@ export default function VendorOverviewPage() {
   ];
 
   const displayTitle = profile?.businessName || user?.name || "Vendor Studio";
+  const selectedCategories = profile?.professions?.length
+    ? profile.professions
+    : user?.vendorCategories || [];
 
   return (
     <div className="space-y-6">
@@ -134,8 +137,8 @@ export default function VendorOverviewPage() {
               <StatusBadge status={overview?.verificationStatus || "Not Created"} />
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              {profile?.professions?.length ? (
-                profile.professions.map((prof) => (
+              {selectedCategories.length > 0 ? (
+                selectedCategories.map((prof) => (
                   <span
                     key={prof}
                     className="rounded-full bg-[#FAF0F0] px-2.5 py-0.5 text-xs font-medium text-[#8d5252]"
@@ -243,6 +246,7 @@ export default function VendorOverviewPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {VENDOR_PROFESSION_LIST.map((prof) => {
             const isEnabled = Boolean(profile?.professions?.includes(prof.key));
+            const isSelected = !isEnabled && Boolean(user?.vendorCategories?.includes(prof.key));
             return (
               <VendorCategoryCard
                 key={prof.key}
@@ -252,9 +256,9 @@ export default function VendorOverviewPage() {
                 imageUrl={mediaConfig?.banners?.[prof.key] || ""}
                 fallbackImage={VENDOR_BANNER_FALLBACKS[prof.key] || celebrationEventImage}
                 to={`/dashboard/vendor/workspace?type=${encodeURIComponent(prof.key)}`}
-                ctaLabel={isEnabled ? "Open Workspace →" : "Enable & Configure →"}
-                badgeText={isEnabled ? "Enabled" : "Available"}
-                badgeActive={isEnabled}
+                ctaLabel={isEnabled || isSelected ? "Open Workspace →" : "Enable & Configure →"}
+                badgeText={isEnabled ? "Enabled" : isSelected ? "Selected" : "Available"}
+                badgeActive={isEnabled || isSelected}
               />
             );
           })}

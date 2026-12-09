@@ -6,6 +6,9 @@ export const authService = {
     const response = await api.post("/auth/login", {
       email: credentials.email,
       password: credentials.password,
+      ...(Array.isArray(credentials.vendorCategories) && credentials.vendorCategories.length > 0
+        ? { vendorCategories: credentials.vendorCategories }
+        : {}),
     });
     return unwrapPayload(response);
   },

@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, LogIn, Mail } from "lu
 import authLoginImage from "../../assets/auth-login.webp";
 import authVendorImage from "../../assets/auth-register-vendor.webp";
 import AuthSplitLayout from "../../components/common/AuthSplitLayout";
+import VendorCategoryPicker from "../../components/common/VendorCategoryPicker";
 import { ROLE_DASHBOARD_HOME, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import { getApiErrorMessage } from "../../utils/formatters";
@@ -25,6 +26,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState(() => localStorage.getItem(REMEMBERED_EMAIL_KEY) || "");
   const [password, setPassword] = useState("");
+  const [vendorCategories, setVendorCategories] = useState([]);
   const [rememberMe, setRememberMe] = useState(() =>
     Boolean(localStorage.getItem(REMEMBERED_EMAIL_KEY)),
   );
@@ -32,6 +34,14 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
+
+  const toggleVendorCategory = (categoryKey) => {
+    setVendorCategories((prev) =>
+      prev.includes(categoryKey)
+        ? prev.filter((item) => item !== categoryKey)
+        : [...prev, categoryKey],
+    );
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -55,6 +65,7 @@ export default function LoginPage() {
       const signedInUser = await login({
         email: normalizedEmail,
         password,
+        ...(isBusinessPortal && vendorCategories.length > 0 ? { vendorCategories } : {}),
       });
 
       const dashboardPath = ROLE_DASHBOARD_HOME[signedInUser?.role] || "/";
@@ -149,6 +160,14 @@ export default function LoginPage() {
               />
             </div>
           </div>
+
+          {isBusinessPortal ? (
+            <VendorCategoryPicker
+              selectedCategories={vendorCategories}
+              onToggle={toggleVendorCategory}
+              hint="Optional"
+            />
+          ) : null}
 
           <div>
             <label htmlFor="login-password" className="block text-xs font-semibold text-stone-700">

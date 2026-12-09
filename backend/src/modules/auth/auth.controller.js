@@ -11,12 +11,20 @@ import { ApiResponse } from '../../utils/ApiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, phone, city, password, role } = req.validated.body;
+  const { name, email, phone, city, password, role, vendorCategories } = req.validated.body;
   const passwordHash = await bcrypt.hash(
     password,
     Number.parseInt(process.env.BCRYPT_SALT_ROUNDS || '12', 10)
   );
-  const user = await User.create({ name, email, phone, city, passwordHash, role });
+  const user = await User.create({
+    name,
+    email,
+    phone,
+    city,
+    passwordHash,
+    role,
+    ...(role === 'VENDOR' && vendorCategories?.length ? { vendorCategories } : {})
+  });
   if (user.role === 'CUSTOMER') {
     await ensureCustomerProfile(user._id);
   }
@@ -31,7 +39,7 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.validated.body;
+  const { email, password, vendorCategories } = req.validated.body;
   const user = await User.findOne({ email }).select('+passwordHash +refreshToken');
   const passwordMatches = user && await bcrypt.compare(password, user.passwordHash);
 
@@ -40,6 +48,10 @@ export const login = asyncHandler(async (req, res) => {
   }
   if (user.isSuspended) {
     throw new ApiError(403, 'This account has been suspended by an administrator');
+  }
+
+  if (user.role === 'VENDOR' && Array.isArray(vendorCategories) && vendorCategories.length > 0) {
+    user.vendorCategories = vendorCategories;
   }
 
   const issuedTokens = createAuthTokens(user._id);

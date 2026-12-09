@@ -22,7 +22,7 @@ export default function VendorCalendarVerificationPage() {
   const [form, setForm] = useState({
     businessName: "",
     phone: user?.phone || "",
-    professions: ["Photographer"],
+    professions: user?.vendorCategories?.length ? user.vendorCategories : ["Photographer"],
     city: "",
     state: "",
     address: "",
@@ -159,6 +159,7 @@ export default function VendorCalendarVerificationPage() {
       const updatedAccount = await authService.updateProfile({
         phone: form.phone.trim() || null,
         city: form.city.trim(),
+        vendorCategories: form.professions,
       });
       if (updatedAccount) {
         updateLocalUser(updatedAccount);

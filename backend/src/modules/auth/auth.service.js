@@ -30,6 +30,9 @@ export function serializePublicUser(user) {
     city: user.city,
     avatarUrl: user.avatarUrl,
     role: user.role,
+    ...(Array.isArray(user.vendorCategories) && user.vendorCategories.length > 0
+      ? { vendorCategories: user.vendorCategories }
+      : {}),
     isVerified: user.isVerified,
     isSuspended: Boolean(user.isSuspended)
   };

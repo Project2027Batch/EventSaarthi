@@ -14,6 +14,7 @@ import {
 import authCustomerImage from "../../assets/auth-register-customer.webp";
 import authVendorImage from "../../assets/auth-register-vendor.webp";
 import AuthSplitLayout from "../../components/common/AuthSplitLayout";
+import VendorCategoryPicker from "../../components/common/VendorCategoryPicker";
 import { ROLE_DASHBOARD_HOME, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import { getApiErrorMessage } from "../../utils/formatters";
@@ -32,6 +33,7 @@ export default function RegisterPage() {
   const [role, setRole] = useState(initialRole);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [vendorCategories, setVendorCategories] = useState(["Photographer"]);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -44,12 +46,25 @@ export default function RegisterPage() {
 
   const isVendor = role === USER_ROLES.VENDOR;
 
+  const toggleVendorCategory = (categoryKey) => {
+    setVendorCategories((prev) =>
+      prev.includes(categoryKey)
+        ? prev.filter((item) => item !== categoryKey)
+        : [...prev, categoryKey],
+    );
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setErrorMessage("");
 
     if (!name.trim() || !email.trim() || !password) {
       setErrorMessage("Please complete all required fields.");
+      return;
+    }
+
+    if (isVendor && vendorCategories.length === 0) {
+      setErrorMessage("Please select at least one vendor category.");
       return;
     }
 
@@ -70,6 +85,7 @@ export default function RegisterPage() {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
+        ...(isVendor ? { vendorCategories } : {}),
       });
       const createdUser = response?.user || response;
 
@@ -189,6 +205,13 @@ export default function RegisterPage() {
               />
             </div>
           </div>
+
+          {isVendor ? (
+            <VendorCategoryPicker
+              selectedCategories={vendorCategories}
+              onToggle={toggleVendorCategory}
+            />
+          ) : null}
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>

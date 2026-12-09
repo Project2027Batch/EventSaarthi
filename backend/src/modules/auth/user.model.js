@@ -40,6 +40,23 @@ const userSchema = new mongoose.Schema(
       default: 'CUSTOMER',
       required: true
     },
+    vendorCategories: {
+      type: [
+        {
+          type: String,
+          enum: [
+            'Photographer',
+            'Caterer',
+            'Decorator',
+            'Venue',
+            'Makeup Artist',
+            'Transportation',
+            'DJ'
+          ]
+        }
+      ],
+      default: undefined
+    },
     isVerified: {
       type: Boolean,
       default: false
