@@ -56,6 +56,8 @@ function configureTestEnvironment() {
     CLOUDINARY_API_KEY: 'integration-cloud-key',
     CLOUDINARY_API_SECRET: 'integration-cloud-secret',
     AWS_S3_BUCKET: '',
+    AWS_S3_BUCKET_DEV: '',
+    AWS_S3_BUCKET_PROD: '',
     CLIENT_ORIGIN: 'http://localhost:3000'
   });
 }
