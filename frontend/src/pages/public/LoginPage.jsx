@@ -49,11 +49,7 @@ export default function LoginPage() {
   }, [isAdminPortal]);
 
   const toggleVendorCategory = (categoryKey) => {
-    setVendorCategories((prev) =>
-      prev.includes(categoryKey)
-        ? prev.filter((item) => item !== categoryKey)
-        : [...prev, categoryKey],
-    );
+    setVendorCategories((prev) => (prev[0] === categoryKey ? [] : [categoryKey]));
   };
 
   const handleSubmit = async (event) => {
@@ -192,7 +188,7 @@ export default function LoginPage() {
             <VendorCategoryPicker
               selectedCategories={vendorCategories}
               onToggle={toggleVendorCategory}
-              hint="Optional"
+              hint="Select one (optional)"
             />
           ) : null}
 

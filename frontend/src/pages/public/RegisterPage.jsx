@@ -53,11 +53,7 @@ export default function RegisterPage() {
   const isVendor = role === USER_ROLES.VENDOR;
 
   const toggleVendorCategory = (categoryKey) => {
-    setVendorCategories((prev) =>
-      prev.includes(categoryKey)
-        ? prev.filter((item) => item !== categoryKey)
-        : [...prev, categoryKey],
-    );
+    setVendorCategories([categoryKey]);
   };
 
   const handleSubmit = async (event) => {

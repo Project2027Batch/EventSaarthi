@@ -4,7 +4,7 @@ import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 export default function VendorCategoryPicker({
   selectedCategories,
   onToggle,
-  hint = "Select one or more",
+  hint = "Select one",
 }) {
   return (
     <div>
