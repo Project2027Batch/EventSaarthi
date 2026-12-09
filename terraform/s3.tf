@@ -76,7 +76,8 @@ resource "aws_s3_bucket_policy" "dev_public_read" {
         Resource = [
           "${aws_s3_bucket.dev.arn}/vendors/*",
           "${aws_s3_bucket.dev.arn}/categories/*",
-          "${aws_s3_bucket.dev.arn}/uploads/*"
+          "${aws_s3_bucket.dev.arn}/uploads/*",
+          "${aws_s3_bucket.dev.arn}/showcase/*"
         ]
       }
     ]
@@ -161,7 +162,8 @@ resource "aws_s3_bucket_policy" "prod_public_read" {
         Resource = [
           "${aws_s3_bucket.prod.arn}/vendors/*",
           "${aws_s3_bucket.prod.arn}/categories/*",
-          "${aws_s3_bucket.prod.arn}/uploads/*"
+          "${aws_s3_bucket.prod.arn}/uploads/*",
+          "${aws_s3_bucket.prod.arn}/showcase/*"
         ]
       }
     ]
