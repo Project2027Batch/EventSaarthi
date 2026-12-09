@@ -20,9 +20,9 @@ function buildNavItems(role) {
   if (role === USER_ROLES.USER) {
     return [
       { to: "/dashboard/user", label: "Overview", icon: LayoutDashboard, end: true },
-      { to: "/dashboard/user/bookings", label: "Enquiries & Bookings", icon: ClipboardList },
-      { to: "/dashboard/user/messages", label: "Messages", icon: MessageSquare },
       { to: "/dashboard/user/profile", label: "Profile", icon: UserCog },
+      { to: "/dashboard/user/bookings", label: "Bookings", icon: ClipboardList },
+      { to: "/dashboard/user/messages", label: "Messages", icon: MessageSquare },
     ];
   }
 
