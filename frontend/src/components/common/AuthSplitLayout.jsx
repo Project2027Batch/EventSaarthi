@@ -1,62 +1,60 @@
-import { CheckCircle2 } from "lucide-react";
-import celebrationEventImage from "../../assets/event-celebration.jpg";
-import Navbar from "./Navbar";
+import heroEventImage from "../../assets/hero-event.jpg";
 
 export default function AuthSplitLayout({
   children,
+  panelEyebrow = "EVENTSAARTHI",
   panelTitle,
   panelSubtitle,
-  highlights = [],
+  panelCaption,
+  panelImage = heroEventImage,
+  panelImages = null,
 }) {
+  const hasCollage = Array.isArray(panelImages) && panelImages.length > 0;
+
   return (
-    <div className="min-h-screen bg-slate-50/70">
-      <Navbar />
-
-      <div className="mx-auto flex max-w-6xl items-center px-4 py-10 sm:px-6 lg:py-14">
-        <div className="grid w-full overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_20px_60px_-24px_rgba(15,23,42,0.12)] lg:grid-cols-12">
-          <div className="relative hidden flex-col justify-between overflow-hidden bg-slate-950 p-10 text-white lg:col-span-6 lg:flex lg:p-12">
-            <img
-              src={celebrationEventImage}
-              alt="Curated event venue lighting and table setup"
-              className="absolute inset-0 h-full w-full object-cover opacity-35"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-950/60" />
-
-            <div className="relative z-10">
-              <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">
-                EventSaarthi
-              </span>
-
-              <h2 className="mt-6 text-2xl font-semibold tracking-tight text-white sm:text-3xl sm:leading-snug">
-                {panelTitle}
-              </h2>
-              {panelSubtitle ? (
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {panelSubtitle}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="relative z-10 mt-10 space-y-4">
-              {highlights.map((item) => (
-                <div key={item} className="flex items-start gap-3">
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-white/85"
-                    strokeWidth={1.75}
+    <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4 py-6 text-stone-900 sm:px-6 lg:py-10">
+      <div className="grid w-full max-w-[1040px] overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-[0_24px_60px_-20px_rgba(28,25,23,0.14)] lg:grid-cols-12">
+        <div className="relative hidden min-h-[580px] flex-col justify-end overflow-hidden bg-[#180C10] p-8 text-white lg:col-span-6 lg:flex lg:p-10">
+          {hasCollage ? (
+            <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-0.5 bg-[#180C10]">
+              {panelImages.slice(0, 4).map((img, index) => (
+                <div key={index} className="relative h-full w-full overflow-hidden">
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    className="h-full w-full object-cover"
                   />
-                  <span className="text-sm leading-relaxed text-slate-200">{item}</span>
                 </div>
               ))}
-
-              <div className="border-t border-white/15 pt-5 text-xs text-slate-400">
-                Trusted workflows for event hosts, service vendors, and coordinators.
-              </div>
             </div>
-          </div>
+          ) : (
+            <img
+              src={panelImage}
+              alt="Curated Indian wedding and event celebration"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+          )}
 
-          <div className="flex flex-col justify-center bg-white p-7 sm:p-10 lg:col-span-6 lg:p-12">
-            {children}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#160A0E]/92 via-[#160A0E]/45 to-[#160A0E]/10" />
+
+          <div className="relative z-10 max-w-md">
+            <p className="text-[11px] font-semibold tracking-[0.22em] text-amber-200/90 uppercase">
+              {panelEyebrow}
+            </p>
+            <h2 className="mt-2 font-serif text-3xl leading-[1.15] font-semibold tracking-tight text-white">
+              {panelTitle}
+            </h2>
+            {panelSubtitle ? (
+              <p className="mt-3 text-sm leading-relaxed text-white/85">{panelSubtitle}</p>
+            ) : null}
+            {panelCaption ? (
+              <p className="mt-1.5 text-xs leading-relaxed text-white/70">{panelCaption}</p>
+            ) : null}
           </div>
+        </div>
+
+        <div className="flex flex-col justify-center bg-white p-6 sm:p-10 lg:col-span-6 lg:px-11 lg:py-10">
+          {children}
         </div>
       </div>
     </div>
