@@ -3,13 +3,12 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Calendar,
-  Camera,
+  CalendarCheck,
   CheckCircle2,
   ClipboardList,
-  MapPin,
+  FileText,
   MessageSquare,
   Pencil,
-  Phone,
   Plus,
   Store,
   Trash2,
@@ -184,67 +183,37 @@ export default function UserOverviewPage() {
     ? user.name.charAt(0).toUpperCase() + user.name.slice(1)
     : "Guest";
 
+  const metaLine = [user?.city, user?.phone, !user?.city && !user?.phone ? user?.email : null]
+    .filter(Boolean)
+    .join(" · ");
+
   const openPlanWithDefaults = () => {
     setPlanForm((prev) => ({ ...prev, city: prev.city || user?.city || "" }));
     setPlanModalOpen(true);
   };
 
   return (
-    <div className="space-y-6">
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+    <div className="mx-auto max-w-6xl space-y-6">
+      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setProfileModalOpen(true)}
-            title="Update profile photo & details"
-            className="group relative shrink-0 rounded-full focus:outline-none"
-          >
-            <UserAvatar user={user} size="xl" />
-            <span className="absolute -right-0.5 -bottom-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#ad6d6d] text-white shadow-xs transition group-hover:bg-[#965858]">
-              <Camera className="h-3 w-3" strokeWidth={2} />
-            </span>
-          </button>
-
+          <UserAvatar user={user} size="lg" />
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-              Hello, {displayName}
+            <h1 className="truncate text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+              Welcome back, {displayName}
             </h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <button
-                type="button"
-                onClick={() => setProfileModalOpen(true)}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 transition ${
-                  user?.city
-                    ? "bg-slate-100 text-slate-700 hover:bg-slate-200/80"
-                    : "bg-[#FAF0F0] font-medium text-[#8d5252] hover:bg-[#f4e2e2]"
-                }`}
-              >
-                <MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span>{user?.city || "Add city"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setProfileModalOpen(true)}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 transition ${
-                  user?.phone
-                    ? "bg-slate-100 text-slate-700 hover:bg-slate-200/80"
-                    : "bg-[#FAF0F0] font-medium text-[#8d5252] hover:bg-[#f4e2e2]"
-                }`}
-              >
-                <Phone className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span>{user?.phone || "Add phone"}</span>
-              </button>
-            </div>
+            {metaLine ? (
+              <p className="mt-0.5 truncate text-xs text-slate-500">{metaLine}</p>
+            ) : null}
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => setProfileModalOpen(true)}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#ad6d6d]/40 hover:bg-[#FAF0F0] hover:text-[#8d5252]"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#ad6d6d]/40 hover:bg-[#FAF0F0] hover:text-[#8d5252]"
         >
           <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
-          <span>Edit Profile &amp; Avatar</span>
+          <span>Edit Profile</span>
         </button>
       </section>
 
@@ -285,32 +254,35 @@ export default function UserOverviewPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Recent Quotes</h2>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-[#ad6d6d]" strokeWidth={1.75} />
+              <h2 className="text-sm font-semibold text-slate-900">Recent Quotes</h2>
+            </div>
             <Link
               to="/dashboard/user/bookings"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#8d5252] hover:underline"
             >
-              Manage
+              View all
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           {quotes.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-sm font-medium text-slate-800">No quotes yet</p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Quotes from your enquiries will appear here.
+            <div className="px-5 py-8 text-center">
+              <p className="text-sm font-medium text-slate-700">No quotes yet</p>
+              <p className="mt-1 text-xs text-slate-400">
+                Quotes received for your event enquiries will appear here.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+            <div className="divide-y divide-slate-100">
               {quotes.slice(0, 4).map((quote) => (
                 <div
                   key={quote._id}
-                  className="flex items-center justify-between gap-4 px-4 py-3.5"
+                  className="flex items-center justify-between gap-4 px-5 py-3.5"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-900">
@@ -333,9 +305,12 @@ export default function UserOverviewPage() {
           )}
         </section>
 
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Upcoming Bookings</h2>
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <CalendarCheck className="h-4 w-4 text-[#ad6d6d]" strokeWidth={1.75} />
+              <h2 className="text-sm font-semibold text-slate-900">Upcoming Bookings</h2>
+            </div>
             <Link
               to="/dashboard/user/bookings"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#8d5252] hover:underline"
@@ -346,18 +321,18 @@ export default function UserOverviewPage() {
           </div>
 
           {bookings.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-sm font-medium text-slate-800">No active bookings</p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Accepted quotes convert into confirmed bookings here.
+            <div className="px-5 py-8 text-center">
+              <p className="text-sm font-medium text-slate-700">No active bookings</p>
+              <p className="mt-1 text-xs text-slate-400">
+                Confirmed bookings and schedules will show up here.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+            <div className="divide-y divide-slate-100">
               {bookings.slice(0, 4).map((booking) => (
                 <div
                   key={booking._id}
-                  className="flex items-center justify-between gap-4 px-4 py-3.5"
+                  className="flex items-center justify-between gap-4 px-5 py-3.5"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-900">
@@ -380,77 +355,70 @@ export default function UserOverviewPage() {
         </section>
       </div>
 
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-900">
-            My Event Plans ({eventPlans.length})
-          </h2>
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-[#ad6d6d]" strokeWidth={1.75} />
+            <h2 className="text-sm font-semibold text-slate-900">
+              Event Plans ({eventPlans.length})
+            </h2>
+          </div>
           <button
             type="button"
             onClick={openPlanWithDefaults}
-            className="text-xs font-semibold text-[#8d5252] hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#ad6d6d] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#965858]"
           >
-            + Add Plan
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>New Plan</span>
           </button>
         </div>
 
-        {eventPlans.length === 0 ? (
-          <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-sm font-medium text-slate-800">No event plans yet</p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Keep your event date, city, guest count, and target budget organized.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={openPlanWithDefaults}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Create Plan</span>
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {eventPlans.map((plan) => (
-              <div
-                key={plan._id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-950">{plan.title}</h3>
-                      <p className="text-xs text-slate-500">
-                        {plan.eventType} • {formatDate(plan.eventDate)} • {plan.city}
-                      </p>
+        <div className="p-5">
+          {eventPlans.length === 0 ? (
+            <p className="py-3 text-center text-xs text-slate-500">
+              No event plans yet. Create one to keep your event date, city, guest count, and budget organized.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {eventPlans.map((plan) => (
+                <div
+                  key={plan._id}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-slate-50/40 p-4"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-950">{plan.title}</h3>
+                        <p className="text-xs text-slate-500">
+                          {plan.eventType} • {formatDate(plan.eventDate)} • {plan.city}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePlan(plan._id)}
+                        aria-label={`Delete ${plan.title}`}
+                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePlan(plan._id)}
-                      aria-label={`Delete ${plan.title}`}
-                      className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap gap-3 text-xs text-slate-600">
-                    {plan.guestCount ? <span>{plan.guestCount} guests</span> : null}
-                    {plan.budget ? (
-                      <span className="font-semibold text-slate-900">
-                        {formatCurrency(plan.budget)}
-                      </span>
+                    <div className="mt-2.5 flex flex-wrap gap-3 text-xs text-slate-600">
+                      {plan.guestCount ? <span>{plan.guestCount} guests</span> : null}
+                      {plan.budget ? (
+                        <span className="font-semibold text-slate-900">
+                          {formatCurrency(plan.budget)}
+                        </span>
+                      ) : null}
+                    </div>
+                    {plan.notes ? (
+                      <p className="mt-1.5 text-xs text-slate-500">{plan.notes}</p>
                     ) : null}
                   </div>
-                  {plan.notes ? (
-                    <p className="mt-1.5 text-xs text-slate-500">{plan.notes}</p>
-                  ) : null}
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       <Modal

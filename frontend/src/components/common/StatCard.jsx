@@ -11,7 +11,7 @@ export default function StatCard({
 }) {
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex items-center justify-between">
           <SkeletonBlock className="h-3.5 w-24" />
           <SkeletonBlock className="h-8 w-8 rounded-lg" />
@@ -45,7 +45,7 @@ export default function StatCard({
     return (
       <Link
         to={to}
-        className="block rounded-xl border border-slate-200 bg-white p-5 transition hover:border-[#ad6d6d]/40 hover:shadow-xs"
+        className="block rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-[#ad6d6d]/40 hover:shadow-xs"
       >
         {content}
       </Link>
@@ -53,7 +53,7 @@ export default function StatCard({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-slate-300">
       {content}
     </div>
   );
