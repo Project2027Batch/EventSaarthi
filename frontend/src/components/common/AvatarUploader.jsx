@@ -60,8 +60,8 @@ export default function AvatarUploader({ onAvatarChange }) {
         <div className="flex items-center gap-3">
           <UserAvatar user={user} size="lg" />
           <div>
-            <p className="text-xs font-semibold text-slate-900">Profile Avatar</p>
-            <p className="text-[11px] text-slate-500">JPG, PNG or WEBP · Shown across navbar &amp; dashboard</p>
+            <p className="text-xs font-semibold text-slate-900">Profile Photo</p>
+            <p className="text-[11px] text-slate-500">JPG, PNG or WEBP</p>
           </div>
         </div>
 

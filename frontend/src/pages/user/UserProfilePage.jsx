@@ -88,10 +88,10 @@ export default function UserProfilePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Account Profile & Favorite Vendors
+          Profile &amp; Favorites
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Update your contact information and manage shortlisted event vendors.
+          Manage your avatar, contact details, and saved vendors.
         </p>
       </div>
 
@@ -132,7 +132,7 @@ export default function UserProfilePage() {
                 required
                 value={profileForm.name}
                 onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#ad6d6d] focus:outline-none"
               />
             </div>
 
@@ -142,8 +142,8 @@ export default function UserProfilePage() {
                 type="tel"
                 value={profileForm.phone}
                 onChange={(e) => setProfileForm((prev) => ({ ...prev, phone: e.target.value }))}
-                placeholder="+91..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                placeholder="+91 9876543210"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#ad6d6d] focus:outline-none"
               />
             </div>
 
@@ -154,29 +154,14 @@ export default function UserProfilePage() {
                 value={profileForm.city}
                 onChange={(e) => setProfileForm((prev) => ({ ...prev, city: e.target.value }))}
                 placeholder="Delhi, Mumbai..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Avatar Image URL (Optional)
-              </label>
-              <input
-                type="url"
-                value={profileForm.avatarUrl}
-                onChange={(e) =>
-                  setProfileForm((prev) => ({ ...prev, avatarUrl: e.target.value }))
-                }
-                placeholder="https://..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#ad6d6d] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={savingProfile}
-              className="w-full rounded-lg bg-slate-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="w-full rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#965858] disabled:opacity-60"
             >
               {savingProfile ? "Saving Changes..." : "Save Profile"}
             </button>
@@ -188,9 +173,9 @@ export default function UserProfilePage() {
             <h2 className="text-base font-semibold text-slate-900">Favorite Vendors</h2>
             <Link
               to="/dashboard/user/marketplace"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-semibold text-[#8d5252] hover:underline"
             >
-              Browse Marketplace
+              Browse Marketplace →
             </Link>
           </div>
 

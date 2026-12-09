@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Bookmark,
   CheckCircle2,
@@ -22,11 +23,12 @@ import { userService } from "../../services/userService";
 import { formatCurrency, getApiErrorMessage } from "../../utils/formatters";
 
 export default function UserMarketplacePage() {
+  const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState({
-    keyword: "",
-    profession: "",
-    categoryId: "",
-    city: "",
+    keyword: searchParams.get("keyword") || "",
+    profession: searchParams.get("profession") || "",
+    categoryId: searchParams.get("categoryId") || "",
+    city: searchParams.get("city") || "",
     maxPrice: "",
     availableDate: "",
     sortBy: "rating",

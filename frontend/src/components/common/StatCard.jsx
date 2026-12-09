@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { SkeletonBlock } from "./LoadingSkeleton";
 
 export default function StatCard({
@@ -5,6 +6,7 @@ export default function StatCard({
   value,
   subtitle,
   icon: Icon,
+  to,
   loading = false,
 }) {
   if (loading) {
@@ -20,14 +22,14 @@ export default function StatCard({
     );
   }
 
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300">
+  const content = (
+    <>
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
           {label}
         </span>
         {Icon ? (
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200/80 bg-[#FAF8F5] text-[#8d5252]">
             <Icon className="h-4 w-4" strokeWidth={1.75} />
           </div>
         ) : null}
@@ -36,6 +38,23 @@ export default function StatCard({
         {value ?? "--"}
       </div>
       {subtitle ? <p className="mt-1 text-xs text-slate-500">{subtitle}</p> : null}
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        className="block rounded-xl border border-slate-200 bg-white p-5 transition hover:border-[#ad6d6d]/40 hover:shadow-xs"
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300">
+      {content}
     </div>
   );
 }

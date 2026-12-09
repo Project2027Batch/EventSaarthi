@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 function getInitials(user) {
   const source = user?.name || user?.businessName || user?.email || "ES";
   return source
@@ -12,18 +14,26 @@ const SIZE_CLASSES = {
   sm: "h-7 w-7 text-[11px]",
   md: "h-9 w-9 text-xs",
   lg: "h-12 w-12 text-sm",
+  xl: "h-14 w-14 text-base",
 };
 
 export default function UserAvatar({ user, size = "md", className = "" }) {
-  const avatarSrc = user?.avatarUrl || user?.avatar;
+  const avatarSrc = user?.avatarUrl || user?.avatar || "";
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [avatarSrc]);
+
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
 
-  if (avatarSrc) {
+  if (avatarSrc && !imgFailed) {
     return (
       <img
         src={avatarSrc}
         alt={user?.name || "User avatar"}
-        className={`shrink-0 rounded-full border border-slate-200 object-cover ${sizeClass} ${className}`}
+        onError={() => setImgFailed(true)}
+        className={`shrink-0 rounded-full border border-stone-200 object-cover ${sizeClass} ${className}`}
       />
     );
   }

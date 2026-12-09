@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   Briefcase,
   CalendarDays,
@@ -83,7 +83,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition ${
                     isActive
-                      ? "bg-slate-100 font-semibold text-slate-950"
+                      ? "bg-[#FAF0F0] font-semibold text-[#8d5252]"
                       : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`
                 }
@@ -91,7 +91,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 {({ isActive }) => (
                   <>
                     <Icon
-                      className={`h-4 w-4 shrink-0 ${isActive ? "text-slate-950" : "text-slate-400"}`}
+                      className={`h-4 w-4 shrink-0 ${isActive ? "text-[#ad6d6d]" : "text-slate-400"}`}
                       strokeWidth={1.75}
                     />
                     <span className="truncate">{item.label}</span>
@@ -103,17 +103,27 @@ export default function Sidebar({ isOpen, onClose }) {
         </nav>
       </div>
 
-      <div className="flex items-center gap-3 border-t border-slate-100 px-2 pt-4">
+      <Link
+        to={
+          user?.role === USER_ROLES.ADMIN
+            ? "/dashboard/admin"
+            : user?.role === USER_ROLES.VENDOR
+              ? "/dashboard/vendor/calendar"
+              : "/dashboard/user/profile"
+        }
+        onClick={onClose}
+        className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 transition hover:border-slate-200 hover:bg-slate-100/70"
+      >
         <UserAvatar user={user} size="md" />
         <div className="min-w-0 text-xs">
           <p className="truncate font-semibold text-slate-900">
             {user?.name || "EventSaarthi"}
           </p>
-          <p className="truncate text-[11px] text-slate-400">
+          <p className="truncate text-[11px] text-slate-500">
             {user?.email || "Signed in"}
           </p>
         </div>
-      </div>
+      </Link>
     </div>
   );
 
