@@ -10,6 +10,7 @@ import CallbackPopup from "../../components/common/CallbackPopup";
 import Footer from "../../components/common/Footer";
 import Navbar from "../../components/common/Navbar";
 import VendorCategoryCard from "../../components/common/VendorCategoryCard";
+import VerticalShowcaseSlideshow from "../../components/common/VerticalShowcaseSlideshow";
 import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 import { communicationService } from "../../services/communicationService";
 
@@ -226,6 +227,8 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <VerticalShowcaseSlideshow />
 
       <section id="about" className="scroll-mt-16 border-t border-slate-200/80 bg-white">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8">

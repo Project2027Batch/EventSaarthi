@@ -7,6 +7,7 @@ const ALLOWED_UPLOAD_FOLDERS = new Set([
   'vendors/documents',
   'vendors/themes',
   'vendors/covers',
+  'showcase',
   'uploads'
 ]);
 

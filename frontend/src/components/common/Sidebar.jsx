@@ -3,6 +3,7 @@ import {
   Briefcase,
   CalendarDays,
   ClipboardList,
+  Images,
   Layers,
   LayoutDashboard,
   MessageSquare,
@@ -43,6 +44,7 @@ function buildNavItems(role) {
       { to: "/dashboard/admin/vendors", label: "All Vendors", icon: UserCheck },
       { to: "/dashboard/admin/users", label: "All Users", icon: Users },
       { to: "/dashboard/admin/oversight", label: "Bookings & Catalog", icon: ShieldAlert },
+      { to: "/dashboard/admin/public-view", label: "Public View", icon: Images },
     ];
   }
 

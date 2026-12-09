@@ -6,6 +6,7 @@ import { USER_ROLES } from "./constants/eventSaarthi";
 import { AuthProvider, GuestOnlyRoute, ProtectedRoute } from "./context/AuthContext";
 import AdminOversightPage from "./pages/admin/AdminOversightPage";
 import AdminOverviewPage from "./pages/admin/AdminOverviewPage";
+import AdminPublicViewPage from "./pages/admin/AdminPublicViewPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminVendorsPage from "./pages/admin/AdminVendorsPage";
 import LandingPage from "./pages/public/LandingPage";
@@ -103,6 +104,7 @@ export default function App() {
               <Route path="vendors" element={<AdminVendorsPage />} />
               <Route path="users" element={<AdminUsersPage />} />
               <Route path="oversight" element={<AdminOversightPage />} />
+              <Route path="public-view" element={<AdminPublicViewPage />} />
             </Route>
           </Route>
 
