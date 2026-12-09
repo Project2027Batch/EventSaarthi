@@ -1,38 +1,28 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, LogIn, Mail } from "lucide-react";
 import authLoginImage from "../../assets/auth-login.jpg";
+import authVendorImage from "../../assets/auth-register-vendor.jpg";
 import AuthSplitLayout from "../../components/common/AuthSplitLayout";
-import { ROLE_DASHBOARD_HOME } from "../../constants/eventSaarthi";
+import { ROLE_DASHBOARD_HOME, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import { getApiErrorMessage } from "../../utils/formatters";
 
 const REMEMBERED_EMAIL_KEY = "eventsaarthi_remembered_email";
 
-function GoogleGlyph() {
-  return (
-    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-      />
-    </svg>
-  );
-}
-
 export default function LoginPage() {
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
+  const isBusinessPortal =
+    location.pathname === "/business-login" || searchParams.get("portal") === "business";
+
+  const registerHref = isBusinessPortal
+    ? `/register?role=${USER_ROLES.VENDOR}`
+    : `/register?role=${USER_ROLES.USER}`;
+
   const [email, setEmail] = useState(() => localStorage.getItem(REMEMBERED_EMAIL_KEY) || "");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(() =>
@@ -42,10 +32,6 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
-
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -87,38 +73,68 @@ export default function LoginPage() {
 
   return (
     <AuthSplitLayout
-      panelImage={authLoginImage}
-      panelTitle="Find. Compare. Book."
-      panelSubtitle="Unified authentication for Customers, Multi-Profession Vendors, and Platform Administrators."
+      panelImage={isBusinessPortal ? authVendorImage : authLoginImage}
+      panelTitle={isBusinessPortal ? "Business & Vendor Portal" : "Find. Compare. Book."}
+      panelSubtitle={
+        isBusinessPortal
+          ? "Sign in to manage your vendor services, bookings, quotes, or create a new vendor account."
+          : "Sign in to your account to manage enquiries and bookings, or create a new user account."
+      }
     >
       <div className="mx-auto w-full max-w-md">
         <div className="flex items-center justify-between">
           <Link
-            to="/vendors"
+            to="/"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 transition hover:text-stone-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Back to Marketplace
+            Back to Home
           </Link>
-          <span className="text-[10px] font-semibold tracking-[0.2em] text-[#5D182D] uppercase lg:hidden">
-            EventSaarthi
+          <span className="text-[11px] font-semibold tracking-wider text-[#ad6d6d] uppercase">
+            {isBusinessPortal ? "Business Portal" : "Customer Portal"}
           </span>
         </div>
 
         <h1 className="mt-5 font-serif text-3xl font-bold tracking-tight text-stone-900">
-          Welcome Back
+          {isBusinessPortal ? "Business Login" : "Login"}
         </h1>
         <p className="mt-1.5 text-sm text-stone-500">
-          Sign in to manage your events, quotes, bookings, or vendor workspace.
+          {isBusinessPortal
+            ? "Already a vendor partner? Sign in below or register your business."
+            : "Already have an account? Sign in below or create a new user account."}
         </p>
+
+        <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50/80 p-1">
+          <span className="rounded-lg bg-[#ad6d6d] px-3 py-2 text-center text-xs font-semibold text-white shadow-xs">
+            {isBusinessPortal ? "Vendor Login" : "Existing User"}
+          </span>
+          <Link
+            to={registerHref}
+            className="rounded-lg px-3 py-2 text-center text-xs font-semibold text-stone-600 transition hover:bg-white hover:text-stone-950"
+          >
+            {isBusinessPortal ? "Create Vendor Account" : "Create New Account"}
+          </Link>
+        </div>
 
         {errorMessage ? (
           <div
             role="alert"
-            className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-700"
+            className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-700"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
-            <span>{errorMessage}</span>
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span>{errorMessage}</span>
+            </div>
+            <div className="mt-2 pl-6">
+              <Link
+                to={registerHref}
+                className="font-semibold text-[#8d5252] underline underline-offset-2 hover:text-slate-950"
+              >
+                {isBusinessPortal
+                  ? "New vendor business? Create Vendor Account →"
+                  : "Don't have an account? Create New Account →"}
+              </Link>
+            </div>
           </div>
         ) : null}
 
@@ -127,7 +143,7 @@ export default function LoginPage() {
             role="status"
             className="mt-5 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-[#FAF8F5] px-3.5 py-3 text-xs font-medium text-stone-700"
           >
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5D182D]" strokeWidth={1.75} />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ad6d6d]" strokeWidth={1.75} />
             <span>{infoMessage}</span>
           </div>
         ) : null}
@@ -150,8 +166,8 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none"
+                placeholder={isBusinessPortal ? "vendor@yourbusiness.com" : "you@example.com"}
+                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/20 focus:outline-none"
               />
             </div>
           </div>
@@ -174,7 +190,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-10 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none"
+                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-10 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/20 focus:outline-none"
               />
               <button
                 type="button"
@@ -197,7 +213,7 @@ export default function LoginPage() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-stone-300 accent-[#5D182D]"
+                className="h-3.5 w-3.5 rounded border-stone-300 accent-[#ad6d6d]"
               />
               <span>Remember me</span>
             </label>
@@ -207,10 +223,10 @@ export default function LoginPage() {
               onClick={() => {
                 setErrorMessage("");
                 setInfoMessage(
-                  "Self-service password reset is not configured in this environment. Please contact your platform administrator.",
+                  "Contact support at eventshaarthi@gmail.com or +91 79030 63561 for password assistance.",
                 );
               }}
-              className="font-medium text-stone-600 transition hover:text-[#5D182D]"
+              className="font-medium text-stone-600 transition hover:text-[#8d5252]"
             >
               Forgot password?
             </button>
@@ -219,39 +235,53 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#5D182D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4A1223] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#995c5c] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogIn className="h-4 w-4" strokeWidth={1.75} />
-            <span>{submitting ? "Signing in..." : "Sign In"}</span>
+            <span>
+              {submitting
+                ? "Signing in..."
+                : isBusinessPortal
+                  ? "Sign In to Business Dashboard"
+                  : "Sign In"}
+            </span>
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-stone-200" />
-          <span className="text-[11px] font-medium text-stone-400">or sign in with</span>
-          <div className="h-px flex-1 bg-stone-200" />
+        <div className="mt-6 space-y-2 border-t border-stone-200 pt-5 text-center text-xs text-stone-500">
+          <p>
+            {isBusinessPortal ? "New business vendor? " : "New to EventSaarthi? "}
+            <Link
+              to={registerHref}
+              className="font-semibold text-stone-900 hover:text-[#8d5252] hover:underline"
+            >
+              {isBusinessPortal ? "Create new vendor account" : "Create new account"}
+            </Link>
+          </p>
+          <p>
+            {isBusinessPortal ? (
+              <>
+                Booking an event as a customer?{" "}
+                <Link
+                  to="/login"
+                  className="font-semibold text-[#8d5252] hover:underline"
+                >
+                  Customer Login
+                </Link>
+              </>
+            ) : (
+              <>
+                Event vendor or partner?{" "}
+                <Link
+                  to="/business-login"
+                  className="font-semibold text-[#8d5252] hover:underline"
+                >
+                  Business Login
+                </Link>
+              </>
+            )}
+          </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setErrorMessage("");
-            setInfoMessage(
-              "Google sign-in is not enabled in this local environment. Please sign in using your email and password.",
-            );
-          }}
-          className="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-stone-200 bg-white px-4 py-2.5 text-xs font-semibold text-stone-800 transition hover:bg-stone-50"
-        >
-          <GoogleGlyph />
-          <span>Continue with Google</span>
-        </button>
-
-        <p className="mt-6 text-center text-xs text-stone-500">
-          New to EventSaarthi?{" "}
-          <Link to="/register" className="font-semibold text-stone-900 hover:text-[#5D182D] hover:underline">
-            Create an account
-          </Link>
-        </p>
       </div>
     </AuthSplitLayout>
   );

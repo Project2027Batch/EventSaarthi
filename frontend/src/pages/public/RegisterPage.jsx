@@ -518,8 +518,11 @@ export default function RegisterPage() {
 
         <p className="mt-5 text-center text-xs text-stone-500">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-stone-900 hover:text-[#5D182D] hover:underline">
-            Sign in
+          <Link
+            to={isVendor ? "/business-login" : "/login"}
+            className="font-semibold text-stone-900 hover:text-[#8d5252] hover:underline"
+          >
+            {isVendor ? "Vendor Sign In" : "Sign in"}
           </Link>
         </p>
       </div>

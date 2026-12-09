@@ -71,6 +71,7 @@ export default function App() {
 
           <Route element={<GuestOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/business-login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
           </Route>
 

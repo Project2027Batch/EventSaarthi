@@ -108,10 +108,10 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
                 Login
               </Link>
               <Link
-                to="/register"
+                to="/business-login"
                 className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-slate-950 transition hover:bg-white/90"
               >
-                Register
+                Business Login
               </Link>
             </div>
           ) : null}
