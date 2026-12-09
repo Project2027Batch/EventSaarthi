@@ -15,7 +15,6 @@ const PROFESSION_BANNER_SLUGS = {
   Caterer: 'caterer',
   Decorator: 'decorator',
   Photographer: 'photographer',
-  'Makeup Artist': 'makeup-artist',
   Transportation: 'transportation',
   DJ: 'dj'
 };

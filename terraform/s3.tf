@@ -9,7 +9,6 @@ locals {
     "caterer"        = "${path.module}/../frontend/src/assets/vendor-birthday.jpg"
     "decorator"      = "${path.module}/../frontend/src/assets/event-celebration.jpg"
     "photographer"   = "${path.module}/../frontend/src/assets/vendor-photographer.jpg"
-    "makeup-artist"  = "${path.module}/../frontend/src/assets/vendor-guider.jpg"
     "dj"             = "${path.module}/../frontend/src/assets/event-celebration.jpg"
     "transportation" = "${path.module}/../frontend/src/assets/vendor-guider.jpg"
   }

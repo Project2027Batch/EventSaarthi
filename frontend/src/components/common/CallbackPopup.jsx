@@ -60,7 +60,7 @@ function getBotReply(rawMessage) {
     text.includes("decor")
   ) {
     return {
-      text: "Browse Photographers, Caterers, Decorators, Venues, Makeup Artists, DJs, and Transportation filtered by city.",
+      text: "Browse Photographers, Caterers, Decorators, Venues, DJs, and Transportation filtered by city.",
       linkTo: "/vendors",
       linkLabel: "Explore Vendors",
     };

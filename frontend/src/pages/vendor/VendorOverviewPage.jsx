@@ -33,7 +33,6 @@ const VENDOR_BANNER_FALLBACKS = {
   Caterer: vendorBirthdayImage,
   Decorator: celebrationEventImage,
   Photographer: vendorPhotographerImage,
-  "Makeup Artist": vendorGuiderImage,
   DJ: celebrationEventImage,
   Transportation: vendorGuiderImage,
 };
@@ -44,7 +43,6 @@ const DASHBOARD_SUMMARIES = {
   Decorator: "Themes, base pricing & materials",
   Photographer: "Camera gear, deliverables & shoots",
   DJ: "Genres, sound rigs & lighting",
-  "Makeup Artist": "Specialties, kit brands & trials",
   Transportation: "Vehicle fleet & service routes",
 };
 
@@ -177,7 +175,7 @@ export default function VendorOverviewPage() {
               Complete your Multi-Type Vendor Profile
             </h2>
             <p className="mt-1 text-xs text-indigo-800">
-              Select one or multiple vendor professions (Photographer, Caterer, Decorator, Venue, Makeup Artist, Transportation, DJ), add your location & verification document, and submit for admin approval.
+              Select one or multiple vendor professions (Photographer, Caterer, Decorator, Venue, Transportation, DJ), add your location & verification document, and submit for admin approval.
             </p>
           </div>
           <Link

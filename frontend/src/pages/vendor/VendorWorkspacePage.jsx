@@ -47,14 +47,6 @@ function defaultDraftForProfession(professionType, workspace) {
       newTheme: { name: "", basePrice: "", imageUrl: "" },
     };
   }
-  if (professionType === "Makeup Artist") {
-    return {
-      specialtiesText: (workspace?.specialties || []).join(", "),
-      kitBrandsText: (workspace?.kitBrands || []).join(", "),
-      sessionRate: String(workspace?.sessionRate ?? 15000),
-      trialAvailable: Boolean(workspace?.trialAvailable ?? true),
-    };
-  }
   if (professionType === "Transportation") {
     return {
       serviceAreasText: (workspace?.serviceAreas || []).join(", "),
@@ -170,14 +162,6 @@ export default function VendorWorkspacePage() {
           basePrice: Number(t.basePrice),
           images: Array.isArray(t.images) ? t.images : [],
         })),
-      };
-    }
-    if (activeProfession === "Makeup Artist") {
-      return {
-        specialties: splitCsv(draft.specialtiesText),
-        kitBrands: splitCsv(draft.kitBrandsText),
-        sessionRate: Number(draft.sessionRate || 0),
-        trialAvailable: Boolean(draft.trialAvailable),
       };
     }
     if (activeProfession === "Transportation") {
@@ -794,57 +778,6 @@ export default function VendorWorkspacePage() {
                       </ul>
                     ) : null}
                   </div>
-                </div>
-              ) : null}
-
-              {activeProfession === "Makeup Artist" ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Specialties (comma-separated)
-                    </label>
-                    <input
-                      type="text"
-                      value={draft.specialtiesText}
-                      onChange={(e) => setDraft((p) => ({ ...p, specialtiesText: e.target.value }))}
-                      placeholder="Bridal HD, Airbrush, Party Glam"
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Kit Brands (comma-separated)
-                    </label>
-                    <input
-                      type="text"
-                      value={draft.kitBrandsText}
-                      onChange={(e) => setDraft((p) => ({ ...p, kitBrandsText: e.target.value }))}
-                      placeholder="MAC, Charlotte Tilbury, Huda Beauty"
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Session Rate (INR)
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={draft.sessionRate}
-                      onChange={(e) => setDraft((p) => ({ ...p, sessionRate: e.target.value }))}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <label className="flex items-center gap-2 pt-6 text-xs font-semibold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={draft.trialAvailable}
-                      onChange={(e) =>
-                        setDraft((p) => ({ ...p, trialAvailable: e.target.checked }))
-                      }
-                    />
-                    Pre-event makeup trial available
-                  </label>
                 </div>
               ) : null}
 

@@ -17,7 +17,6 @@ const PROFESSION_IMAGES = {
   Caterer: vendorBirthdayImage,
   Decorator: celebrationEventImage,
   Venue: heroEventImage,
-  "Makeup Artist": vendorGuiderImage,
   Transportation: celebrationEventImage,
   DJ: vendorGuiderImage,
 };
@@ -28,7 +27,6 @@ const PROFESSION_TITLES = {
   Decorator: "Decoration",
   Photographer: "Photography & Videography",
   DJ: "Entertainment & DJ",
-  "Makeup Artist": "Makeup & Styling",
   Transportation: "Transportation & Fleet",
 };
 
@@ -38,7 +36,6 @@ const PROFESSION_SUMMARIES = {
   Decorator: "Stage, floral & venue styling",
   Photographer: "Weddings, events & portraits",
   DJ: "Music sets, sound & lighting",
-  "Makeup Artist": "Bridal & party styling",
   Transportation: "Guest shuttles & luxury cars",
 };
 
@@ -48,7 +45,6 @@ const DISPLAY_PROFESSION_ORDER = [
   "Decorator",
   "Photographer",
   "DJ",
-  "Makeup Artist",
   "Transportation",
 ];
 

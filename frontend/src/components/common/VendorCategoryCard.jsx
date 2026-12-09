@@ -4,7 +4,6 @@ import {
   Camera,
   Car,
   Music,
-  Palette,
   Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
@@ -15,7 +14,6 @@ const CATEGORY_ICONS = {
   Decorator: Sparkles,
   Photographer: Camera,
   DJ: Music,
-  "Makeup Artist": Palette,
   Transportation: Car,
 };
 

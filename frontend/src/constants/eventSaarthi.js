@@ -57,16 +57,6 @@ export const VENDOR_PROFESSIONS = {
     workspaceSubtitle:
       "Configure available event halls, guest capacities, day rates, and on-site venue facilities.",
   },
-  "Makeup Artist": {
-    key: "Makeup Artist",
-    label: "Makeup Artist",
-    shortLabel: "Makeup Artist",
-    description:
-      "Bridal, party, and editorial styling with luxury kit brands and trial sessions.",
-    workspaceTitle: "Beauty & Styling Studio",
-    workspaceSubtitle:
-      "Showcase makeup specialties, kit brands, session rates, and trial session availability.",
-  },
   Transportation: {
     key: "Transportation",
     label: "Transportation",
