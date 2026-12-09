@@ -15,8 +15,8 @@ import {
   Store,
   User,
 } from "lucide-react";
-import authCustomerImage from "../../assets/auth-register-customer.jpg";
-import authVendorImage from "../../assets/auth-register-vendor.jpg";
+import authCustomerImage from "../../assets/auth-register-customer.webp";
+import authVendorImage from "../../assets/auth-register-vendor.webp";
 import AuthSplitLayout from "../../components/common/AuthSplitLayout";
 import {
   ROLE_DASHBOARD_HOME,
@@ -146,7 +146,7 @@ export default function RegisterPage() {
   };
 
   const inputClass =
-    "w-full rounded-lg border border-stone-200 bg-white py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none";
+    "w-full rounded-lg border border-stone-200 bg-white py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none";
 
   return (
     <AuthSplitLayout
@@ -172,7 +172,7 @@ export default function RegisterPage() {
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
             Back
           </Link>
-          <span className="text-[10px] font-semibold tracking-[0.2em] text-[#5D182D] uppercase lg:hidden">
+          <span className="text-[10px] font-semibold tracking-[0.2em] text-[#ad6d6d] uppercase lg:hidden">
             EventSaarthi
           </span>
         </div>
@@ -195,7 +195,7 @@ export default function RegisterPage() {
                 onClick={() => setRole(option.key)}
                 className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                   selected
-                    ? "bg-[#5D182D] text-white shadow-xs"
+                    ? "bg-[#ad6d6d] text-white shadow-xs"
                     : "text-stone-600 hover:text-stone-900"
                 }`}
               >
@@ -270,7 +270,7 @@ export default function RegisterPage() {
               <label htmlFor="reg-phone" className="block text-xs font-semibold text-stone-700">
                 Phone
               </label>
-              <div className="mt-1 flex items-center overflow-hidden rounded-lg border border-stone-200 bg-white focus-within:border-[#5D182D] focus-within:ring-2 focus-within:ring-[#5D182D]/15">
+              <div className="mt-1 flex items-center overflow-hidden rounded-lg border border-stone-200 bg-white focus-within:border-[#ad6d6d] focus-within:ring-2 focus-within:ring-[#ad6d6d]/15">
                 <span className="border-r border-stone-200 bg-stone-50 px-2.5 py-2 text-xs font-semibold text-stone-600">
                   +91
                 </span>
@@ -360,7 +360,7 @@ export default function RegisterPage() {
                         key={prof.key}
                         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition select-none ${
                           checked
-                            ? "border-[#5D182D] bg-[#FBF5F7] text-[#5D182D]"
+                            ? "border-[#ad6d6d] bg-[#FAF0F0] text-[#ad6d6d]"
                             : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
                         }`}
                       >
@@ -374,7 +374,7 @@ export default function RegisterPage() {
                           aria-hidden="true"
                           className={`flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border transition ${
                             checked
-                              ? "border-[#5D182D] bg-[#5D182D] text-white"
+                              ? "border-[#ad6d6d] bg-[#ad6d6d] text-white"
                               : "border-stone-300 bg-white"
                           }`}
                         >
@@ -403,7 +403,7 @@ export default function RegisterPage() {
                     value={vendorState}
                     onChange={(e) => setVendorState(e.target.value)}
                     placeholder="Delhi"
-                    className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -426,7 +426,7 @@ export default function RegisterPage() {
                       value={vendorAddress}
                       onChange={(e) => setVendorAddress(e.target.value)}
                       placeholder="Street / Sector"
-                      className="w-full rounded-lg border border-stone-200 bg-white py-1.5 pr-3 pl-8 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none"
+                      className="w-full rounded-lg border border-stone-200 bg-white py-1.5 pr-3 pl-8 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -509,7 +509,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#5D182D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4A1223] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#965858] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span>{submitting ? "Creating account..." : "Create account"}</span>
             <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
@@ -518,7 +518,7 @@ export default function RegisterPage() {
 
         <p className="mt-5 text-center text-xs text-stone-500">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-stone-900 hover:text-[#5D182D] hover:underline">
+          <Link to="/login" className="font-semibold text-stone-900 hover:text-[#ad6d6d] hover:underline">
             Sign in
           </Link>
         </p>

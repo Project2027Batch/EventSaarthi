@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, LogIn, Mail } from "lucide-react";
-import authLoginImage from "../../assets/auth-login.jpg";
+import authLoginImage from "../../assets/auth-login.webp";
 import AuthSplitLayout from "../../components/common/AuthSplitLayout";
 import { ROLE_DASHBOARD_HOME } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
@@ -100,7 +100,7 @@ export default function LoginPage() {
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
             Back to Marketplace
           </Link>
-          <span className="text-[10px] font-semibold tracking-[0.2em] text-[#5D182D] uppercase lg:hidden">
+          <span className="text-[10px] font-semibold tracking-[0.2em] text-[#ad6d6d] uppercase lg:hidden">
             EventSaarthi
           </span>
         </div>
@@ -127,7 +127,7 @@ export default function LoginPage() {
             role="status"
             className="mt-5 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-[#FAF8F5] px-3.5 py-3 text-xs font-medium text-stone-700"
           >
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5D182D]" strokeWidth={1.75} />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ad6d6d]" strokeWidth={1.75} />
             <span>{infoMessage}</span>
           </div>
         ) : null}
@@ -151,7 +151,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none"
+                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-10 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#5D182D] focus:ring-2 focus:ring-[#5D182D]/15 focus:outline-none"
+                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-10 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
               <button
                 type="button"
@@ -197,7 +197,7 @@ export default function LoginPage() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-stone-300 accent-[#5D182D]"
+                className="h-3.5 w-3.5 rounded border-stone-300 accent-[#ad6d6d]"
               />
               <span>Remember me</span>
             </label>
@@ -210,7 +210,7 @@ export default function LoginPage() {
                   "Self-service password reset is not configured in this environment. Please contact your platform administrator.",
                 );
               }}
-              className="font-medium text-stone-600 transition hover:text-[#5D182D]"
+              className="font-medium text-stone-600 transition hover:text-[#ad6d6d]"
             >
               Forgot password?
             </button>
@@ -219,7 +219,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#5D182D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4A1223] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#965858] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogIn className="h-4 w-4" strokeWidth={1.75} />
             <span>{submitting ? "Signing in..." : "Sign In"}</span>
@@ -248,7 +248,7 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-xs text-stone-500">
           New to EventSaarthi?{" "}
-          <Link to="/register" className="font-semibold text-stone-900 hover:text-[#5D182D] hover:underline">
+          <Link to="/register" className="font-semibold text-stone-900 hover:text-[#ad6d6d] hover:underline">
             Create an account
           </Link>
         </p>

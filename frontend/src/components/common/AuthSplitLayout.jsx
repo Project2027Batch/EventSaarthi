@@ -1,4 +1,4 @@
-import heroEventImage from "../../assets/hero-event.jpg";
+import authLoginImage from "../../assets/auth-login.webp";
 
 export default function AuthSplitLayout({
   children,
@@ -6,7 +6,7 @@ export default function AuthSplitLayout({
   panelTitle,
   panelSubtitle,
   panelCaption,
-  panelImage = heroEventImage,
+  panelImage = authLoginImage,
   panelImages = null,
 }) {
   const hasCollage = Array.isArray(panelImages) && panelImages.length > 0;
