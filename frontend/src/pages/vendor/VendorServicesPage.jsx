@@ -195,7 +195,7 @@ export default function VendorServicesPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="text-base font-semibold text-slate-950">{pkg.title}</h3>
-                    <p className="text-xs font-medium text-indigo-600">
+                    <p className="text-xs font-medium text-[#8d5252]">
                       {pkg.serviceId?.name || "Service Package"}
                     </p>
                   </div>

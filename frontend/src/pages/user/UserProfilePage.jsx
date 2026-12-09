@@ -5,7 +5,6 @@ import AvatarUploader from "../../components/common/AvatarUploader";
 import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonCardGrid } from "../../components/common/LoadingSkeleton";
-import UserAvatar from "../../components/common/UserAvatar";
 import { useAuth } from "../../context/AuthContext";
 import { authService } from "../../services/authService";
 import { userService } from "../../services/userService";
@@ -97,15 +96,9 @@ export default function UserProfilePage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5">
-          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-            <UserAvatar user={{ ...user, avatarUrl: profileForm.avatarUrl }} size="lg" />
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">Personal Information</h2>
-              <p className="text-xs text-slate-500">{user?.email || "Account details"}</p>
-            </div>
-          </div>
-
           <AvatarUploader
+            title={user?.name || "Personal Information"}
+            subtitle={user?.email || "JPG, PNG or WEBP"}
             onAvatarChange={(nextUrl) =>
               setProfileForm((prev) => ({ ...prev, avatarUrl: nextUrl || "" }))
             }

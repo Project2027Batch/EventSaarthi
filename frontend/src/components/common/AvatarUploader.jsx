@@ -5,7 +5,11 @@ import { communicationService } from "../../services/communicationService";
 import { getApiErrorMessage } from "../../utils/formatters";
 import UserAvatar from "./UserAvatar";
 
-export default function AvatarUploader({ onAvatarChange }) {
+export default function AvatarUploader({
+  onAvatarChange,
+  title = "Profile Photo",
+  subtitle = "JPG, PNG or WEBP",
+}) {
   const { user, updateLocalUser } = useAuth();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
@@ -60,8 +64,8 @@ export default function AvatarUploader({ onAvatarChange }) {
         <div className="flex items-center gap-3">
           <UserAvatar user={user} size="lg" />
           <div>
-            <p className="text-xs font-semibold text-slate-900">Profile Photo</p>
-            <p className="text-[11px] text-slate-500">JPG, PNG or WEBP</p>
+            <p className="text-xs font-semibold text-slate-900">{title}</p>
+            <p className="text-[11px] text-slate-500">{subtitle}</p>
           </div>
         </div>
 

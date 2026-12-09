@@ -114,7 +114,7 @@ export default function AdminOverviewPage() {
           </h2>
           <Link
             to="/dashboard/admin/vendors"
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            className="text-xs font-semibold text-[#8d5252] hover:underline"
           >
             View All Vendors
           </Link>
@@ -157,7 +157,7 @@ export default function AdminOverviewPage() {
             <h2 className="text-base font-semibold text-slate-900">Recently Registered Users</h2>
             <Link
               to="/dashboard/admin/users"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-semibold text-[#8d5252] hover:underline"
             >
               All Users
             </Link>
@@ -189,7 +189,7 @@ export default function AdminOverviewPage() {
             <h2 className="text-base font-semibold text-slate-900">Recent Vendor Onboarding</h2>
             <Link
               to="/dashboard/admin/vendors"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-semibold text-[#8d5252] hover:underline"
             >
               All Vendors
             </Link>

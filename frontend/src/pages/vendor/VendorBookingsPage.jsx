@@ -190,7 +190,7 @@ export default function VendorBookingsPage() {
               type="button"
               disabled={busyId === row._id}
               onClick={() => handleAdvanceStatus(row._id, "IN_PROGRESS")}
-              className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md bg-[#ad6d6d] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#965858] disabled:opacity-50"
             >
               <PlayCircle className="h-3.5 w-3.5" />
               Start Event
@@ -396,7 +396,7 @@ export default function VendorBookingsPage() {
                 onClick={() =>
                   setQuoteItems((prev) => [...prev, { title: "", description: "", price: "" }])
                 }
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                className="text-xs font-semibold text-[#8d5252] hover:underline"
               >
                 + Add Item
               </button>

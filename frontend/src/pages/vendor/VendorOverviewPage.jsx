@@ -138,7 +138,7 @@ export default function VendorOverviewPage() {
                 profile.professions.map((prof) => (
                   <span
                     key={prof}
-                    className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700"
+                    className="rounded-full bg-[#FAF0F0] px-2.5 py-0.5 text-xs font-medium text-[#8d5252]"
                   >
                     {prof}
                   </span>
@@ -171,18 +171,18 @@ export default function VendorOverviewPage() {
       </div>
 
       {!loading && !profile ? (
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#ad6d6d]/25 bg-[#FAF0F0]/70 p-5 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-sm font-bold text-indigo-950">
+            <h2 className="text-sm font-bold text-slate-900">
               Complete your Multi-Type Vendor Profile
             </h2>
-            <p className="mt-1 text-xs text-indigo-800">
+            <p className="mt-1 text-xs text-slate-600">
               Select one or multiple vendor professions (Photographer, Caterer, Decorator, Venue, Transportation, DJ), add your location & verification document, and submit for admin approval.
             </p>
           </div>
           <Link
             to="/dashboard/vendor/calendar"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#965858]"
           >
             Create Profile Now
             <ArrowRight className="h-3.5 w-3.5" />
@@ -267,7 +267,7 @@ export default function VendorOverviewPage() {
             <h2 className="text-base font-semibold text-slate-900">Recent Bookings</h2>
             <Link
               to="/dashboard/vendor/bookings"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-semibold text-[#8d5252] hover:underline"
             >
               Open Pipeline
             </Link>
@@ -289,7 +289,7 @@ export default function VendorOverviewPage() {
             </h2>
             <Link
               to="/dashboard/vendor/workspace"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-semibold text-[#8d5252] hover:underline"
             >
               Open Workspaces
             </Link>
@@ -301,7 +301,7 @@ export default function VendorOverviewPage() {
               className="flex items-center justify-between px-4 py-3.5 transition hover:bg-slate-50"
             >
               <div className="flex items-center gap-3">
-                <Layers className="h-4 w-4 text-indigo-600" />
+                <Layers className="h-4 w-4 text-[#ad6d6d]" />
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
                     Profession Workspaces ({profile?.professions?.length || 0} active types)

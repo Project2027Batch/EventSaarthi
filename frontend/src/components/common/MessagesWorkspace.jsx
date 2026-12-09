@@ -252,7 +252,7 @@ export default function MessagesWorkspace() {
                         }`}
                       >
                         {!isMine && msg.senderId?.name ? (
-                          <p className="mb-0.5 text-[11px] font-semibold text-indigo-600">
+                          <p className="mb-0.5 text-[11px] font-semibold text-[#8d5252]">
                             {msg.senderId.name}
                           </p>
                         ) : null}

@@ -266,7 +266,7 @@ export default function VendorCalendarVerificationPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <ShieldCheck className="h-5 w-5 text-indigo-600" />
+              <ShieldCheck className="h-5 w-5 text-[#ad6d6d]" />
               <h2 className="text-base font-semibold text-slate-900">
                 Business Profile & Multi-Type Selection
               </h2>
@@ -299,7 +299,7 @@ export default function VendorCalendarVerificationPage() {
                       key={prof.key}
                       className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition ${
                         checked
-                          ? "border-indigo-600 bg-indigo-50 text-indigo-900"
+                          ? "border-[#ad6d6d] bg-[#FAF0F0] text-[#8d5252]"
                           : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                       }`}
                     >
@@ -466,7 +466,7 @@ export default function VendorCalendarVerificationPage() {
 
           <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <CalendarDays className="h-5 w-5 text-indigo-600" />
+              <CalendarDays className="h-5 w-5 text-[#ad6d6d]" />
               <h2 className="text-base font-semibold text-slate-900">Availability Calendar</h2>
             </div>
 

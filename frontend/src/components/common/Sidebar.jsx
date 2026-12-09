@@ -13,7 +13,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { ROLE_LABELS, USER_ROLES } from "../../constants/eventSaarthi";
+import { USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import UserAvatar from "./UserAvatar";
 
@@ -57,51 +57,36 @@ export default function Sidebar({ isOpen, onClose }) {
 
   const navContent = (
     <div className="flex h-full flex-col justify-between p-4">
-      <div>
-        <div className="mb-5 px-2.5">
-          <p className="text-[11px] font-medium tracking-wider text-slate-400 uppercase">
-            {ROLE_LABELS[user?.role] || user?.role || "Workspace"} Portal
-          </p>
-          <p className="mt-0.5 text-xs font-semibold text-slate-900">
-            {user?.role === USER_ROLES.ADMIN
-              ? "Platform Governance"
-              : user?.role === USER_ROLES.VENDOR
-                ? "Multi-Profession Studio"
-                : "Event Planning Hub"}
-          </p>
-        </div>
-
-        <nav className="space-y-1" aria-label="Dashboard navigation">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition ${
-                    isActive
-                      ? "bg-[#FAF0F0] font-semibold text-[#8d5252]"
-                      : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${isActive ? "text-[#ad6d6d]" : "text-slate-400"}`}
-                      strokeWidth={1.75}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
-        </nav>
-      </div>
+      <nav className="space-y-1 pt-1" aria-label="Dashboard navigation">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition ${
+                  isActive
+                    ? "bg-[#FAF0F0] font-semibold text-[#8d5252]"
+                    : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${isActive ? "text-[#ad6d6d]" : "text-slate-400"}`}
+                    strokeWidth={1.75}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
 
       <Link
         to={

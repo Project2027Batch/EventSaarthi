@@ -150,7 +150,7 @@ export default function UserMarketplacePage() {
             type="button"
             disabled={comparing}
             onClick={handleRunCompare}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#965858] disabled:opacity-60"
           >
             <GitCompare className="h-4 w-4" />
             Compare {compareIds.length} Vendors
@@ -282,7 +282,7 @@ export default function UserMarketplacePage() {
                     aria-label="Toggle favorite"
                     className={`absolute top-3 right-3 rounded-full p-2 shadow-sm transition ${
                       isSaved
-                        ? "bg-indigo-600 text-white"
+                        ? "bg-[#ad6d6d] text-white"
                         : "bg-white/95 text-slate-600 hover:text-slate-950"
                     }`}
                   >

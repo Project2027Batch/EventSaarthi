@@ -305,7 +305,7 @@ export default function AdminVendorsPage() {
                       href={doc.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold text-indigo-600 hover:underline"
+                      className="font-semibold text-[#8d5252] hover:underline"
                     >
                       Open Document
                     </a>
