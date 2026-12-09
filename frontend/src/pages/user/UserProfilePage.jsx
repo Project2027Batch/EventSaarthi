@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bookmark, CheckCircle2, MapPin, Trash2 } from "lucide-react";
+import AvatarUploader from "../../components/common/AvatarUploader";
 import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonCardGrid } from "../../components/common/LoadingSkeleton";
@@ -95,7 +96,7 @@ export default function UserProfilePage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5">
+        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5">
           <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
             <UserAvatar user={{ ...user, avatarUrl: profileForm.avatarUrl }} size="lg" />
             <div>
@@ -103,6 +104,12 @@ export default function UserProfilePage() {
               <p className="text-xs text-slate-500">{user?.email || "Account details"}</p>
             </div>
           </div>
+
+          <AvatarUploader
+            onAvatarChange={(nextUrl) =>
+              setProfileForm((prev) => ({ ...prev, avatarUrl: nextUrl || "" }))
+            }
+          />
 
           {profileStatus.message ? (
             <div

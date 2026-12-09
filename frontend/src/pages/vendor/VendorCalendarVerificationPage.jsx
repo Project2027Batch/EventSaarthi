@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, CheckCircle2, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import AvatarUploader from "../../components/common/AvatarUploader";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonTable } from "../../components/common/LoadingSkeleton";
 import StatusBadge from "../../components/common/StatusBadge";
@@ -257,6 +258,8 @@ export default function VendorCalendarVerificationPage() {
                 Business Profile & Multi-Type Selection
               </h2>
             </div>
+
+            <AvatarUploader />
 
             <div>
               <label className="block text-xs font-semibold text-slate-700">

@@ -139,7 +139,9 @@ export default function UserOverviewPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3.5">
-          <UserAvatar user={user} size="lg" />
+          <Link to="/dashboard/user/profile" title="Update profile & avatar" className="shrink-0">
+            <UserAvatar user={user} size="lg" />
+          </Link>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
               Hello, {displayName}
