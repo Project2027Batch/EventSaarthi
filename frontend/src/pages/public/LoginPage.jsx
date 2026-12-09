@@ -74,67 +74,45 @@ export default function LoginPage() {
   return (
     <AuthSplitLayout
       panelImage={isBusinessPortal ? authVendorImage : authLoginImage}
-      panelTitle={isBusinessPortal ? "Business & Vendor Portal" : "Find. Compare. Book."}
-      panelSubtitle={
-        isBusinessPortal
-          ? "Sign in to manage your vendor services, bookings, quotes, or create a new vendor account."
-          : "Sign in to your account to manage enquiries and bookings, or create a new user account."
-      }
+      panelTitle={isBusinessPortal ? "Partner Workspace." : "Welcome back."}
     >
-      <div className="mx-auto w-full max-w-md">
+      <div className="mx-auto w-full max-w-sm">
         <div className="flex items-center justify-between">
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 transition hover:text-stone-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Back to Home
+            Back
           </Link>
           <span className="text-[11px] font-semibold tracking-wider text-[#ad6d6d] uppercase">
-            {isBusinessPortal ? "Business Portal" : "Customer Portal"}
+            {isBusinessPortal ? "Business" : "Personal"}
           </span>
         </div>
 
-        <h1 className="mt-5 font-serif text-3xl font-bold tracking-tight text-stone-900">
-          {isBusinessPortal ? "Business Login" : "Login"}
+        <h1 className="mt-6 font-serif text-3xl font-bold tracking-tight text-stone-900">
+          {isBusinessPortal ? "Business Login" : "Sign in"}
         </h1>
-        <p className="mt-1.5 text-sm text-stone-500">
-          {isBusinessPortal
-            ? "Already a vendor partner? Sign in below or register your business."
-            : "Already have an account? Sign in below or create a new user account."}
-        </p>
 
         <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50/80 p-1">
           <span className="rounded-lg bg-[#ad6d6d] px-3 py-2 text-center text-xs font-semibold text-white shadow-xs">
-            {isBusinessPortal ? "Vendor Login" : "Existing User"}
+            Sign in
           </span>
           <Link
             to={registerHref}
             className="rounded-lg px-3 py-2 text-center text-xs font-semibold text-stone-600 transition hover:bg-white hover:text-stone-950"
           >
-            {isBusinessPortal ? "Create Vendor Account" : "Create New Account"}
+            Create account
           </Link>
         </div>
 
         {errorMessage ? (
           <div
             role="alert"
-            className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-700"
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-700"
           >
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>{errorMessage}</span>
-            </div>
-            <div className="mt-2 pl-6">
-              <Link
-                to={registerHref}
-                className="font-semibold text-[#8d5252] underline underline-offset-2 hover:text-slate-950"
-              >
-                {isBusinessPortal
-                  ? "New vendor business? Create Vendor Account →"
-                  : "Don't have an account? Create New Account →"}
-              </Link>
-            </div>
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
+            <span>{errorMessage}</span>
           </div>
         ) : null}
 
@@ -238,49 +216,20 @@ export default function LoginPage() {
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#965858] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogIn className="h-4 w-4" strokeWidth={1.75} />
-            <span>
-              {submitting
-                ? "Signing in..."
-                : isBusinessPortal
-                  ? "Sign In to Business Dashboard"
-                  : "Sign In"}
-            </span>
+            <span>{submitting ? "Signing in..." : "Sign In"}</span>
           </button>
         </form>
 
-        <div className="mt-6 space-y-2 border-t border-stone-200 pt-5 text-center text-xs text-stone-500">
-          <p>
-            {isBusinessPortal ? "New business vendor? " : "New to EventSaarthi? "}
-            <Link
-              to={registerHref}
-              className="font-semibold text-stone-900 hover:text-[#8d5252] hover:underline"
-            >
-              {isBusinessPortal ? "Create new vendor account" : "Create new account"}
+        <div className="mt-6 border-t border-stone-200 pt-5 text-center text-xs text-stone-500">
+          {isBusinessPortal ? (
+            <Link to="/login" className="font-semibold text-[#8d5252] hover:underline">
+              Customer Login →
             </Link>
-          </p>
-          <p>
-            {isBusinessPortal ? (
-              <>
-                Booking an event as a customer?{" "}
-                <Link
-                  to="/login"
-                  className="font-semibold text-[#8d5252] hover:underline"
-                >
-                  Customer Login
-                </Link>
-              </>
-            ) : (
-              <>
-                Event vendor or partner?{" "}
-                <Link
-                  to="/business-login"
-                  className="font-semibold text-[#8d5252] hover:underline"
-                >
-                  Business Login
-                </Link>
-              </>
-            )}
-          </p>
+          ) : (
+            <Link to="/business-login" className="font-semibold text-[#8d5252] hover:underline">
+              Business Login →
+            </Link>
+          )}
         </div>
       </div>
     </AuthSplitLayout>

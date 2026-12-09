@@ -35,20 +35,20 @@ export default function AuthSplitLayout({
             />
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#160A0E]/92 via-[#160A0E]/45 to-[#160A0E]/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#160A0E]/82 via-[#160A0E]/20 to-transparent" />
 
-          <div className="relative z-10 max-w-md">
+          <div className="relative z-10 max-w-sm">
             <p className="text-[11px] font-semibold tracking-[0.22em] text-amber-200/90 uppercase">
               {panelEyebrow}
             </p>
-            <h2 className="mt-2 font-serif text-3xl leading-[1.15] font-semibold tracking-tight text-white">
+            <h2 className="mt-1.5 font-serif text-3xl leading-[1.15] font-semibold tracking-tight text-white">
               {panelTitle}
             </h2>
             {panelSubtitle ? (
-              <p className="mt-3 text-sm leading-relaxed text-white/85">{panelSubtitle}</p>
+              <p className="mt-2.5 text-sm leading-relaxed text-white/85">{panelSubtitle}</p>
             ) : null}
             {panelCaption ? (
-              <p className="mt-1.5 text-xs leading-relaxed text-white/70">{panelCaption}</p>
+              <p className="mt-1 text-xs leading-relaxed text-white/70">{panelCaption}</p>
             ) : null}
           </div>
         </div>

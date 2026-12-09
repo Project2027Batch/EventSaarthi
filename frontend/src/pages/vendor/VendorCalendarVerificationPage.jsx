@@ -5,11 +5,14 @@ import ErrorState from "../../components/common/ErrorState";
 import { SkeletonTable } from "../../components/common/LoadingSkeleton";
 import StatusBadge from "../../components/common/StatusBadge";
 import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
+import { useAuth } from "../../context/AuthContext";
+import { authService } from "../../services/authService";
 import { communicationService } from "../../services/communicationService";
 import { vendorService } from "../../services/vendorService";
 import { formatDate, getApiErrorMessage } from "../../utils/formatters";
 
 export default function VendorCalendarVerificationPage() {
+  const { user, updateLocalUser } = useAuth();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -18,6 +21,7 @@ export default function VendorCalendarVerificationPage() {
 
   const [form, setForm] = useState({
     businessName: "",
+    phone: user?.phone || "",
     professions: ["Photographer"],
     city: "",
     state: "",
@@ -64,8 +68,9 @@ export default function VendorCalendarVerificationPage() {
       const data = await vendorService.getMyProfile();
       setProfile(data);
       if (data) {
-        setForm({
+        setForm((prev) => ({
           businessName: data.businessName || "",
+          phone: prev.phone || "",
           professions: data.professions?.length ? data.professions : ["Photographer"],
           city: data.location?.city || "",
           state: data.location?.state || "",
@@ -77,7 +82,7 @@ export default function VendorCalendarVerificationPage() {
           documentType: data.documents?.[0]?.type || "BUSINESS_LICENSE",
           documentUrl: data.documents?.[0]?.url || "",
           portfolioUrl: data.portfolio?.[0]?.url || "",
-        });
+        }));
       }
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to load vendor profile."));
@@ -151,6 +156,14 @@ export default function VendorCalendarVerificationPage() {
 
     setSaving(true);
     try {
+      const updatedAccount = await authService.updateProfile({
+        phone: form.phone.trim() || null,
+        city: form.city.trim(),
+      });
+      if (updatedAccount) {
+        updateLocalUser(updatedAccount);
+      }
+
       if (!profile) {
         const created = await vendorService.createProfile(payload);
         if (submitForVerification && created?._id) {
@@ -302,7 +315,17 @@ export default function VendorCalendarVerificationPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">Phone Number</label>
+                <input
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                  placeholder="+91 9876543210"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">City</label>
                 <input

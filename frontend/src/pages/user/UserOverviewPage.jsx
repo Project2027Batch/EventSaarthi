@@ -171,6 +171,27 @@ export default function UserOverviewPage() {
         </div>
       </div>
 
+      {!user?.phone || !user?.city ? (
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-stone-200 bg-[#FAF8F5] px-4 py-3.5 sm:flex-row sm:items-center">
+          <p className="text-xs font-medium text-stone-700">
+            Complete your profile by adding your{" "}
+            {!user?.phone && !user?.city
+              ? "phone number and city"
+              : !user?.phone
+                ? "phone number"
+                : "city"}{" "}
+            for faster vendor enquiries.
+          </p>
+          <Link
+            to="/dashboard/user/profile"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#ad6d6d] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#965858]"
+          >
+            <span>Complete Profile</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </Link>
+        </div>
+      ) : null}
+
       {error ? <ErrorState message={error} onRetry={loadDashboardData} /> : null}
 
       {loading ? (
