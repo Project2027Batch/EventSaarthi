@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, LogIn, Mail } from "lucide-react";
 import authLoginImage from "../../assets/auth-login.webp";
@@ -17,8 +17,11 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
+  const isAdminPortal =
+    location.pathname === "/admin-login" || searchParams.get("portal") === "admin";
   const isBusinessPortal =
-    location.pathname === "/business-login" || searchParams.get("portal") === "business";
+    !isAdminPortal &&
+    (location.pathname === "/business-login" || searchParams.get("portal") === "business");
 
   const registerHref = isBusinessPortal
     ? `/register?role=${USER_ROLES.VENDOR}`
@@ -34,6 +37,16 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
+
+  useEffect(() => {
+    setErrorMessage("");
+    setInfoMessage("");
+    if (isAdminPortal) {
+      setEmail("admin@eventsaarthi.com");
+    } else {
+      setEmail(localStorage.getItem(REMEMBERED_EMAIL_KEY) || "");
+    }
+  }, [isAdminPortal]);
 
   const toggleVendorCategory = (categoryKey) => {
     setVendorCategories((prev) =>
@@ -85,7 +98,13 @@ export default function LoginPage() {
   return (
     <AuthSplitLayout
       panelImage={isBusinessPortal ? authVendorImage : authLoginImage}
-      panelTitle={isBusinessPortal ? "Partner Workspace." : "Welcome back."}
+      panelTitle={
+        isAdminPortal
+          ? "Admin Console."
+          : isBusinessPortal
+            ? "Partner Workspace."
+            : "Welcome back."
+      }
     >
       <div className="mx-auto w-full max-w-sm">
         <div className="flex items-center justify-between">
@@ -97,25 +116,27 @@ export default function LoginPage() {
             Back
           </Link>
           <span className="text-[11px] font-semibold tracking-wider text-[#ad6d6d] uppercase">
-            {isBusinessPortal ? "Business" : "Personal"}
+            {isAdminPortal ? "Admin" : isBusinessPortal ? "Business" : "Personal"}
           </span>
         </div>
 
         <h1 className="mt-6 font-serif text-3xl font-bold tracking-tight text-stone-900">
-          {isBusinessPortal ? "Business Login" : "Sign in"}
+          {isAdminPortal ? "Admin Login" : isBusinessPortal ? "Business Login" : "Sign in"}
         </h1>
 
-        <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50/80 p-1">
-          <span className="rounded-lg bg-[#ad6d6d] px-3 py-2 text-center text-xs font-semibold text-white shadow-xs">
-            Sign in
-          </span>
-          <Link
-            to={registerHref}
-            className="rounded-lg px-3 py-2 text-center text-xs font-semibold text-stone-600 transition hover:bg-white hover:text-stone-950"
-          >
-            Create account
-          </Link>
-        </div>
+        {!isAdminPortal ? (
+          <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50/80 p-1">
+            <span className="rounded-lg bg-[#ad6d6d] px-3 py-2 text-center text-xs font-semibold text-white shadow-xs">
+              Sign in
+            </span>
+            <Link
+              to={registerHref}
+              className="rounded-lg px-3 py-2 text-center text-xs font-semibold text-stone-600 transition hover:bg-white hover:text-stone-950"
+            >
+              Create account
+            </Link>
+          </div>
+        ) : null}
 
         {errorMessage ? (
           <div
@@ -155,7 +176,13 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={isBusinessPortal ? "vendor@yourbusiness.com" : "you@example.com"}
+                placeholder={
+                  isAdminPortal
+                    ? "admin@eventsaarthi.com"
+                    : isBusinessPortal
+                      ? "vendor@yourbusiness.com"
+                      : "you@example.com"
+                }
                 className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
@@ -239,15 +266,37 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 border-t border-stone-200 pt-5 text-center text-xs text-stone-500">
-          {isBusinessPortal ? (
-            <Link to="/login" className="font-semibold text-[#8d5252] hover:underline">
-              Customer Login →
-            </Link>
+        <div className="mt-6 flex items-center justify-center gap-4 border-t border-stone-200 pt-5 text-xs text-stone-500">
+          {!isAdminPortal && !isBusinessPortal ? (
+            <>
+              <Link to="/business-login" className="font-semibold text-[#8d5252] hover:underline">
+                Business Login →
+              </Link>
+              <span className="text-stone-300">·</span>
+              <Link to="/admin-login" className="font-semibold text-[#8d5252] hover:underline">
+                Admin Login →
+              </Link>
+            </>
+          ) : isBusinessPortal ? (
+            <>
+              <Link to="/login" className="font-semibold text-[#8d5252] hover:underline">
+                Customer Login →
+              </Link>
+              <span className="text-stone-300">·</span>
+              <Link to="/admin-login" className="font-semibold text-[#8d5252] hover:underline">
+                Admin Login →
+              </Link>
+            </>
           ) : (
-            <Link to="/business-login" className="font-semibold text-[#8d5252] hover:underline">
-              Business Login →
-            </Link>
+            <>
+              <Link to="/login" className="font-semibold text-[#8d5252] hover:underline">
+                Customer Login →
+              </Link>
+              <span className="text-stone-300">·</span>
+              <Link to="/business-login" className="font-semibold text-[#8d5252] hover:underline">
+                Business Login →
+              </Link>
+            </>
           )}
         </div>
       </div>

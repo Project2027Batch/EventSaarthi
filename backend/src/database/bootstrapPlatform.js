@@ -80,9 +80,9 @@ export const DEFAULT_CATALOG = [
  * Ensures the single predefined platform administrator exists based on .env credentials.
  */
 export async function ensurePredefinedAdmin() {
-  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.ADMIN_PASSWORD;
-  const name = process.env.ADMIN_NAME?.trim() || 'Platform Admin';
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase() || 'admin@eventsaarthi.com';
+  const password = process.env.ADMIN_PASSWORD || 'Admin@12345';
+  const name = process.env.ADMIN_NAME?.trim() || 'EventSaarthi Admin';
 
   if (!email || !password) {
     return null;
