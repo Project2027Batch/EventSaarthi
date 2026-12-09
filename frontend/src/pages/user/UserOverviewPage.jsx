@@ -8,13 +8,12 @@ import {
   ClipboardList,
   MapPin,
   MessageSquare,
+  Pencil,
   Phone,
   Plus,
-  Star,
   Store,
   Trash2,
 } from "lucide-react";
-import celebrationEventImage from "../../assets/event-celebration.jpg";
 import AvatarUploader from "../../components/common/AvatarUploader";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonCardGrid } from "../../components/common/LoadingSkeleton";
@@ -22,7 +21,6 @@ import Modal from "../../components/common/Modal";
 import StatCard from "../../components/common/StatCard";
 import StatusBadge from "../../components/common/StatusBadge";
 import UserAvatar from "../../components/common/UserAvatar";
-import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import { authService } from "../../services/authService";
 import { userService } from "../../services/userService";
@@ -44,7 +42,6 @@ export default function UserOverviewPage() {
   const [enquiries, setEnquiries] = useState([]);
   const [quotes, setQuotes] = useState([]);
   const [bookings, setBookings] = useState([]);
-  const [recommendedVendors, setRecommendedVendors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -74,20 +71,16 @@ export default function UserOverviewPage() {
     setLoading(true);
     setError(null);
     try {
-      const [profileRes, enqRes, quoteRes, bookRes, vendorsRes] = await Promise.all([
+      const [profileRes, enqRes, quoteRes, bookRes] = await Promise.all([
         userService.getCustomerProfile().catch(() => null),
         userService.getEnquiries(),
         userService.getQuotes(),
         userService.getBookings(),
-        userService
-          .searchVendors({ verifiedOnly: true, sortBy: "rating", limit: 3 })
-          .catch(() => ({ vendors: [] })),
       ]);
       setCustomerProfile(profileRes);
       setEnquiries(Array.isArray(enqRes) ? enqRes : []);
       setQuotes(Array.isArray(quoteRes) ? quoteRes : []);
       setBookings(Array.isArray(bookRes) ? bookRes : []);
-      setRecommendedVendors(Array.isArray(vendorsRes?.vendors) ? vendorsRes.vendors.slice(0, 3) : []);
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to load your dashboard."));
     } finally {
@@ -203,7 +196,7 @@ export default function UserOverviewPage() {
           <button
             type="button"
             onClick={() => setProfileModalOpen(true)}
-            title="Update profile photo & contact details"
+            title="Update profile photo & details"
             className="group relative shrink-0 rounded-full focus:outline-none"
           >
             <UserAvatar user={user} size="xl" />
@@ -216,7 +209,7 @@ export default function UserOverviewPage() {
             <h1 className="truncate text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
               Hello, {displayName}
             </h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(true)}
@@ -241,34 +234,18 @@ export default function UserOverviewPage() {
                 <Phone className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>{user?.phone || "Add phone"}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setProfileModalOpen(true)}
-                className="font-medium text-slate-500 underline-offset-2 hover:text-[#8d5252] hover:underline"
-              >
-                Edit Profile &amp; Avatar
-              </button>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={openPlanWithDefaults}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
-          >
-            <Plus className="h-4 w-4" strokeWidth={1.75} />
-            <span>New Event Plan</span>
-          </button>
-          <Link
-            to="/dashboard/user/marketplace"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#965858]"
-          >
-            <Store className="h-4 w-4" strokeWidth={1.75} />
-            <span>Explore Vendors</span>
-          </Link>
-        </div>
+        <button
+          type="button"
+          onClick={() => setProfileModalOpen(true)}
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#ad6d6d]/40 hover:bg-[#FAF0F0] hover:text-[#8d5252]"
+        >
+          <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <span>Edit Profile &amp; Avatar</span>
+        </button>
       </section>
 
       {error ? <ErrorState message={error} onRetry={loadDashboardData} /> : null}
@@ -280,14 +257,14 @@ export default function UserOverviewPage() {
           <StatCard
             label="Enquiries Sent"
             value={metrics.totalEnquiries}
-            subtitle="Direct vendor requests"
+            subtitle="Direct requests"
             icon={Calendar}
             to="/dashboard/user/bookings"
           />
           <StatCard
             label="Pending Quotes"
             value={metrics.pendingQuotes}
-            subtitle="Awaiting your review"
+            subtitle="Awaiting review"
             icon={ClipboardList}
             to="/dashboard/user/bookings"
           />
@@ -308,278 +285,179 @@ export default function UserOverviewPage() {
         </div>
       )}
 
-      <section className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-semibold text-slate-500">Quick Browse:</span>
-        {VENDOR_PROFESSION_LIST.map((prof) => (
-          <Link
-            key={prof.key}
-            to={`/dashboard/user/marketplace?profession=${encodeURIComponent(prof.key)}`}
-            className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#ad6d6d]/50 hover:bg-[#FAF0F0] hover:text-[#8d5252]"
-          >
-            {prof.label}
-          </Link>
-        ))}
-      </section>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-slate-900">Recent Quotes</h2>
+            <Link
+              to="/dashboard/user/bookings"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#8d5252] hover:underline"
+            >
+              Manage
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-7">
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">
-                Top Verified Vendors
-              </h2>
-              <Link
-                to="/dashboard/user/marketplace"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#8d5252] hover:underline"
-              >
-                Browse all
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+          {quotes.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <p className="text-sm font-medium text-slate-800">No quotes yet</p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Quotes from your enquiries will appear here.
+              </p>
             </div>
-
-            {recommendedVendors.length === 0 ? (
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-xs text-slate-500">
-                  Discover photographers, caterers, venues, and decorators tailored to your event.
-                </p>
-                <Link
-                  to="/dashboard/user/marketplace"
-                  className="shrink-0 text-xs font-semibold text-[#8d5252] hover:underline"
+          ) : (
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+              {quotes.slice(0, 4).map((quote) => (
+                <div
+                  key={quote._id}
+                  className="flex items-center justify-between gap-4 px-4 py-3.5"
                 >
-                  Open Marketplace →
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                {recommendedVendors.map((vendor) => {
-                  const cover =
-                    vendor.coverImageUrl || vendor.portfolio?.[0]?.url || celebrationEventImage;
-                  return (
-                    <Link
-                      key={vendor._id}
-                      to={`/vendor/${vendor._id}`}
-                      className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-[#ad6d6d]/40 hover:shadow-xs"
-                    >
-                      <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
-                        <img
-                          src={cover}
-                          alt={vendor.businessName}
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = celebrationEventImage;
-                          }}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="p-3.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="truncate text-sm font-semibold text-slate-900">
-                            {vendor.businessName}
-                          </h3>
-                          {vendor.ratingAvg > 0 ? (
-                            <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-amber-600">
-                              <Star className="h-3 w-3 fill-current" />
-                              {Number(vendor.ratingAvg).toFixed(1)}
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-slate-500">
-                          {(vendor.professions || []).slice(0, 2).join(" • ") || "Event Service"}
-                        </p>
-                        <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                          <MapPin className="h-3 w-3 text-[#ad6d6d]" />
-                          <span>{vendor.location?.city || "India"}</span>
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">
-                My Event Plans ({eventPlans.length})
-              </h2>
-              <button
-                type="button"
-                onClick={openPlanWithDefaults}
-                className="text-xs font-semibold text-[#8d5252] hover:underline"
-              >
-                + Add Plan
-              </button>
-            </div>
-
-            {eventPlans.length === 0 ? (
-              <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">Start an event checklist</p>
-                  <p className="text-xs text-slate-500">
-                    Save your event date, city, guest count, and target budget in one place.
-                  </p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {quote.vendorId?.businessName || "Quote"}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {quote.enquiryId?.eventType || "Event"} • Valid until{" "}
+                      {formatDate(quote.validUntil)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-sm font-bold text-slate-900">
+                      {formatCurrency(quote.totalAmount)}
+                    </span>
+                    <StatusBadge status={quote.status} />
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={openPlanWithDefaults}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-slate-900">Upcoming Bookings</h2>
+            <Link
+              to="/dashboard/user/bookings"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#8d5252] hover:underline"
+            >
+              View all
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {bookings.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <p className="text-sm font-medium text-slate-800">No active bookings</p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Accepted quotes convert into confirmed bookings here.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+              {bookings.slice(0, 4).map((booking) => (
+                <div
+                  key={booking._id}
+                  className="flex items-center justify-between gap-4 px-4 py-3.5"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Create Plan</span>
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {eventPlans.map((plan) => (
-                  <div
-                    key={plan._id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="text-sm font-semibold text-slate-950">{plan.title}</h3>
-                          <p className="text-xs text-slate-500">
-                            {plan.eventType} • {formatDate(plan.eventDate)} • {plan.city}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePlan(plan._id)}
-                          aria-label={`Delete ${plan.title}`}
-                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      <div className="mt-2.5 flex flex-wrap gap-3 text-xs text-slate-600">
-                        {plan.guestCount ? <span>{plan.guestCount} guests</span> : null}
-                        {plan.budget ? (
-                          <span className="font-semibold text-slate-900">
-                            {formatCurrency(plan.budget)}
-                          </span>
-                        ) : null}
-                      </div>
-                      {plan.notes ? (
-                        <p className="mt-1.5 text-xs text-slate-500">{plan.notes}</p>
-                      ) : null}
-                    </div>
-                    <Link
-                      to={`/dashboard/user/marketplace?city=${encodeURIComponent(plan.city || "")}`}
-                      className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#8d5252] hover:underline"
-                    >
-                      Find vendors in {plan.city}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {booking.vendorId?.businessName || "Confirmed Booking"}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Event Date: {formatDate(booking.eventDate)}
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-
-        <div className="space-y-6 lg:col-span-5">
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">Recent Quotes</h2>
-              <Link
-                to="/dashboard/user/bookings"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#8d5252] hover:underline"
-              >
-                Manage
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-sm font-bold text-slate-900">
+                      {formatCurrency(booking.totalAmount)}
+                    </span>
+                    <StatusBadge status={booking.status} />
+                  </div>
+                </div>
+              ))}
             </div>
-
-            {quotes.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-sm font-medium text-slate-800">No quotes yet</p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Send an enquiry from any vendor profile to receive an itemized quote.
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-                {quotes.slice(0, 4).map((quote) => (
-                  <div
-                    key={quote._id}
-                    className="flex items-center justify-between gap-4 px-4 py-3.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {quote.vendorId?.businessName || "Vendor Quote"}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {quote.enquiryId?.eventType || "Event"} • Valid until{" "}
-                        {formatDate(quote.validUntil)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-bold text-slate-900">
-                        {formatCurrency(quote.totalAmount)}
-                      </span>
-                      <StatusBadge status={quote.status} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">Upcoming Bookings</h2>
-              <Link
-                to="/dashboard/user/bookings"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#8d5252] hover:underline"
-              >
-                View all
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            {bookings.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-sm font-medium text-slate-800">No active bookings</p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Accept a quote to confirm your booking and unlock direct chat.
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-                {bookings.slice(0, 4).map((booking) => (
-                  <div
-                    key={booking._id}
-                    className="flex items-center justify-between gap-4 px-4 py-3.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {booking.vendorId?.businessName || "Booked Vendor"}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Event Date: {formatDate(booking.eventDate)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-bold text-slate-900">
-                        {formatCurrency(booking.totalAmount)}
-                      </span>
-                      <StatusBadge status={booking.status} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
+          )}
+        </section>
       </div>
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-slate-900">
+            My Event Plans ({eventPlans.length})
+          </h2>
+          <button
+            type="button"
+            onClick={openPlanWithDefaults}
+            className="text-xs font-semibold text-[#8d5252] hover:underline"
+          >
+            + Add Plan
+          </button>
+        </div>
+
+        {eventPlans.length === 0 ? (
+          <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-medium text-slate-800">No event plans yet</p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Keep your event date, city, guest count, and target budget organized.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openPlanWithDefaults}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Create Plan</span>
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {eventPlans.map((plan) => (
+              <div
+                key={plan._id}
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-950">{plan.title}</h3>
+                      <p className="text-xs text-slate-500">
+                        {plan.eventType} • {formatDate(plan.eventDate)} • {plan.city}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePlan(plan._id)}
+                      aria-label={`Delete ${plan.title}`}
+                      className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-3 text-xs text-slate-600">
+                    {plan.guestCount ? <span>{plan.guestCount} guests</span> : null}
+                    {plan.budget ? (
+                      <span className="font-semibold text-slate-900">
+                        {formatCurrency(plan.budget)}
+                      </span>
+                    ) : null}
+                  </div>
+                  {plan.notes ? (
+                    <p className="mt-1.5 text-xs text-slate-500">{plan.notes}</p>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <Modal
         isOpen={planModalOpen}
         onClose={() => setPlanModalOpen(false)}
         title="Create Event Plan"
-        subtitle="Saved directly to your customer profile"
+        subtitle="Saved directly to your account"
       >
         <form onSubmit={handleCreatePlan} className="space-y-4">
           {planError ? (
