@@ -143,6 +143,8 @@ export const STATUS_STYLES = {
 
   Active: "bg-emerald-50 text-emerald-700 border-emerald-200",
   Paused: "bg-slate-100 text-slate-600 border-slate-200",
+  PENDING: "bg-amber-50 text-amber-700 border-amber-200",
+  CONTACTED: "bg-blue-50 text-blue-700 border-blue-200",
   Unverified: "bg-slate-100 text-slate-600 border-slate-200",
   "Not Created": "bg-slate-100 text-slate-600 border-slate-200",
 };

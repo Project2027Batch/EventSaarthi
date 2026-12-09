@@ -180,4 +180,33 @@ describe('dashboard and admin governance integration', () => {
     expect(planRes.status).toBe(201);
     expect(planRes.body.data).toHaveLength(1);
   });
+
+  it('captures public callback requests and lets admin manage their status', async () => {
+    const admin = await createAdminAndLogin('admin.callback@eventsaarthi.test');
+    const created = await request(app)
+      .post('/api/v1/callbacks')
+      .send({
+        name: 'Ananya Verma',
+        phone: '+919876543210',
+        eventType: 'Wedding',
+        city: 'Patna',
+        preferredTime: 'Afternoon (1 PM - 5 PM)',
+        notes: 'Need full planning consultation'
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.data.status).toBe('PENDING');
+
+    const listed = await request(app)
+      .get('/api/v1/admin/callbacks')
+      .set(bearer(admin.accessToken));
+    expect(listed.status).toBe(200);
+    expect(listed.body.data.callbacks).toHaveLength(1);
+
+    const updated = await request(app)
+      .patch(`/api/v1/admin/callbacks/${created.body.data._id}`)
+      .set(bearer(admin.accessToken))
+      .send({ status: 'CONTACTED', adminNote: 'Called at 2:30 PM' });
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.status).toBe('CONTACTED');
+  });
 });

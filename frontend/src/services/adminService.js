@@ -79,4 +79,16 @@ export const adminService = {
     });
     return unwrapPayload(response);
   },
+
+  async getCallbackRequests(params = {}) {
+    const response = await api.get("/admin/callbacks", {
+      params: cleanQueryParams(params),
+    });
+    return unwrapPayload(response);
+  },
+
+  async updateCallbackRequest(callbackId, payload) {
+    const response = await api.patch(`/admin/callbacks/${callbackId}`, payload);
+    return unwrapPayload(response);
+  },
 };

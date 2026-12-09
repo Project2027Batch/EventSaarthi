@@ -5,6 +5,12 @@ const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 export const vendorIdParamsSchema = z.object({ id: objectIdSchema });
 export const userIdParamsSchema = z.object({ id: objectIdSchema });
 export const packageIdParamsSchema = z.object({ id: objectIdSchema });
+export const callbackIdParamsSchema = z.object({ id: objectIdSchema });
+
+export const adminCallbackUpdateSchema = z.object({
+  status: z.enum(['PENDING', 'CONTACTED', 'COMPLETED', 'CLOSED']),
+  adminNote: z.string().trim().max(1000).optional()
+}).strict();
 
 export const verifyVendorSchema = z.object({
   verificationStatus: z.enum(['Verified', 'Rejected', 'Suspended', 'Under Review']),
