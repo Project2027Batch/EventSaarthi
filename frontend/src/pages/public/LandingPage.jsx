@@ -230,64 +230,6 @@ export default function LandingPage() {
 
       <VerticalShowcaseSlideshow />
 
-      <section id="about" className="scroll-mt-16 border-t border-slate-200/80 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-6">
-            <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-              <img
-                src={celebrationEventImage}
-                alt="Event celebration venue setup"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <p className="text-xs font-semibold tracking-wider text-[#ad6d6d] uppercase">
-              About EventSaarthi
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-              Simple event planning without the back-and-forth
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-600">
-              EventSaarthi brings verified photographers, caterers, decorators, and venues together
-              so families and teams can compare real profiles, request quotes, and manage bookings
-              in one place.
-            </p>
-
-            <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 sm:grid-cols-3">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-950">Verified Profiles</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Vendors reviewed before listing.
-                </p>
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-slate-950">Direct Quotes</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Clear itemized pricing from vendors.
-                </p>
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-slate-950">One Workspace</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Messages, bookings, and updates together.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-7">
-              <Link
-                to="/vendors"
-                className="inline-block rounded-lg bg-[#ad6d6d] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#995c5c]"
-              >
-                Explore Vendors
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <Footer />
       <CallbackPopup />
     </div>

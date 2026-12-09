@@ -60,7 +60,7 @@ export default function Footer() {
             </h3>
             <ul className="mt-3 space-y-2 text-xs text-white/85">
               <li>
-                <Link to="/#about" className="transition hover:text-white">
+                <Link to="/about" className="transition hover:text-white">
                   About
                 </Link>
               </li>
