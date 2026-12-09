@@ -140,7 +140,7 @@ export default function RegisterPage() {
       highlights={REGISTER_HIGHLIGHTS}
     >
       <div className="mx-auto w-full max-w-md">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--es-navy)]">
           Create an account
         </h1>
         <p className="mt-1 text-sm text-slate-500">
@@ -158,7 +158,7 @@ export default function RegisterPage() {
                 onClick={() => setRole(option.key)}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition ${
                   selected
-                    ? "bg-white text-slate-950 shadow-xs"
+                    ? "bg-white text-[var(--es-indigo)] shadow-xs ring-1 ring-[var(--es-gold)]/50"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -385,7 +385,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--es-indigo)] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-60"
           >
             {submitting ? "Creating account..." : "Create account"}
             <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
@@ -394,7 +394,7 @@ export default function RegisterPage() {
 
         <p className="mt-5 text-center text-xs text-slate-500">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-slate-900 hover:underline">
+          <Link to="/login" className="font-semibold text-[var(--es-indigo)] hover:text-[var(--es-indigo-hover)] hover:underline">
             Sign in
           </Link>
         </p>

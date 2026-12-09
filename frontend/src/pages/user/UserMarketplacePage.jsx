@@ -345,7 +345,7 @@ export default function UserMarketplacePage() {
                       <button
                         type="button"
                         onClick={() => setEnquiryVendor(vendor)}
-                        className="flex-1 rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="flex-1 rounded-lg bg-[var(--es-indigo)] px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
                       >
                         Send Enquiry
                       </button>
@@ -416,7 +416,7 @@ export default function UserMarketplacePage() {
                   setSelectedVendor(null);
                   setEnquiryVendor(target);
                 }}
-                className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
               >
                 Send Enquiry to {selectedVendor.businessName}
               </button>

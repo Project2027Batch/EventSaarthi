@@ -262,7 +262,7 @@ export default function VendorWorkspacePage() {
           action={
             <Link
               to="/dashboard/vendor/calendar"
-              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
             >
               Setup Vendor Profile
             </Link>
@@ -284,7 +284,7 @@ export default function VendorWorkspacePage() {
                   }}
                   className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                     selected
-                      ? "bg-slate-950 text-white"
+                      ? "bg-[var(--es-indigo)] text-white shadow-xs ring-1 ring-[var(--es-gold)]/45"
                       : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -292,7 +292,7 @@ export default function VendorWorkspacePage() {
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] ${
                       selected
-                        ? "bg-white/20 text-white"
+                        ? "bg-[var(--es-gold)]/25 text-amber-100"
                         : hasWs
                           ? "bg-emerald-50 text-emerald-700"
                           : "bg-amber-50 text-amber-700"
@@ -318,7 +318,7 @@ export default function VendorWorkspacePage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-60"
                 >
                   <Save className="h-3.5 w-3.5" />
                   {saving
@@ -410,7 +410,7 @@ export default function VendorWorkspacePage() {
                             newShoot: { date: "", clientName: "", notes: "" },
                           }));
                         }}
-                        className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white"
+                        className="rounded-lg bg-[var(--es-indigo)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--es-indigo-hover)]"
                       >
                         Add Shoot
                       </button>
@@ -537,7 +537,7 @@ export default function VendorWorkspacePage() {
                             newMenuItem: { name: "", category: "Starter", isVeg: true },
                           }));
                         }}
-                        className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white"
+                        className="rounded-lg bg-[var(--es-indigo)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--es-indigo-hover)]"
                       >
                         Add Dish
                       </button>
@@ -642,7 +642,7 @@ export default function VendorWorkspacePage() {
                             newHall: { name: "", capacity: "", pricePerDay: "" },
                           }));
                         }}
-                        className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white"
+                        className="rounded-lg bg-[var(--es-indigo)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--es-indigo-hover)]"
                       >
                         Add Hall
                       </button>
@@ -748,7 +748,7 @@ export default function VendorWorkspacePage() {
                             newTheme: { name: "", basePrice: "", imageUrl: "" },
                           }));
                         }}
-                        className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white"
+                        className="rounded-lg bg-[var(--es-indigo)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--es-indigo-hover)]"
                       >
                         Add Theme
                       </button>
@@ -923,7 +923,7 @@ export default function VendorWorkspacePage() {
                             },
                           }));
                         }}
-                        className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white"
+                        className="rounded-lg bg-[var(--es-indigo)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--es-indigo-hover)]"
                       >
                         Add Vehicle
                       </button>

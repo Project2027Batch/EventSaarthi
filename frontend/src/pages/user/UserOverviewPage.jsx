@@ -161,7 +161,7 @@ export default function UserOverviewPage() {
           </button>
           <Link
             to="/dashboard/user/marketplace"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--es-indigo)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
           >
             <Store className="h-4 w-4" strokeWidth={1.75} />
             Explore Vendors
@@ -462,7 +462,7 @@ export default function UserOverviewPage() {
             <button
               type="submit"
               disabled={savingPlan}
-              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-60"
             >
               {savingPlan ? "Saving..." : "Save Event Plan"}
             </button>

@@ -42,15 +42,15 @@ function ScrollToTop() {
 
 function NotFoundView() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
-      <p className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">404</p>
-      <h1 className="mt-2 text-2xl font-bold text-slate-900">Page not found</h1>
-      <p className="mt-1 text-sm text-slate-500">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--es-surface)] px-4 text-center">
+      <p className="text-xs font-semibold tracking-wider text-[var(--es-indigo)] uppercase">404</p>
+      <h1 className="mt-2 text-2xl font-bold text-[var(--es-navy)]">Page not found</h1>
+      <p className="mt-1 text-sm text-[var(--es-slate)]">
         The requested EventSaarthi route does not exist.
       </p>
       <Link
         to="/"
-        className="mt-5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+        className="mt-5 rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
       >
         Return Home
       </Link>

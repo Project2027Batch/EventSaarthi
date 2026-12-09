@@ -207,7 +207,7 @@ export default function EnquiryModal({
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-60"
           >
             {submitting ? "Sending..." : "Submit Enquiry"}
           </button>

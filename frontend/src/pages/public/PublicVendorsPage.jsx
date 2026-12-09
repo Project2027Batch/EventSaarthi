@@ -75,13 +75,13 @@ export default function PublicVendorsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/60 text-slate-900">
+    <div className="min-h-screen bg-[var(--es-surface)] text-[var(--es-navy)]">
       <Navbar />
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-950">
+            <h1 className="text-3xl font-bold tracking-tight text-[var(--es-navy)]">
               Verified Vendor Marketplace
             </h1>
             <p className="mt-1.5 text-sm text-slate-500">
@@ -173,7 +173,7 @@ export default function PublicVendorsPage() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
                 >
                   Reset Filters
                 </button>
@@ -231,7 +231,7 @@ export default function PublicVendorsPage() {
                             {Number(vendor.ratingAvg || 0).toFixed(1)} ({vendor.reviewCount || 0})
                           </span>
                           <span className="inline-flex items-center gap-1">
-                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                            <ShieldCheck className="h-3.5 w-3.5 text-[var(--es-gold)]" />
                             {vendor.experienceYears || 0}+ yrs
                           </span>
                         </div>

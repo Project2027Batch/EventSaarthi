@@ -31,7 +31,7 @@ export default function UserAvatar({ user, size = "md", className = "" }) {
   return (
     <div
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-slate-900 font-semibold text-white select-none ${sizeClass} ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-[var(--es-navy)] font-semibold text-white select-none ${sizeClass} ${className}`}
     >
       {getInitials(user)}
     </div>

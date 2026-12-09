@@ -373,7 +373,7 @@ export default function VendorCalendarVerificationPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => handleSaveProfile(true)}
-                  className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                  className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-60"
                 >
                   Save & Submit for Verification
                 </button>
@@ -403,7 +403,7 @@ export default function VendorCalendarVerificationPage() {
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--es-indigo)] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
                   >
                     <Plus className="h-4 w-4" />
                     Block Date

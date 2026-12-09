@@ -117,7 +117,7 @@ export default function PublicVendorPortfolioPage() {
                       {Number(vendor.ratingAvg || 0).toFixed(1)} ({vendor.reviewCount || 0} reviews)
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      <ShieldCheck className="h-3.5 w-3.5 text-[var(--es-gold)]" />
                       {vendor.experienceYears || 0} years experience
                     </span>
                   </div>
@@ -137,7 +137,7 @@ export default function PublicVendorPortfolioPage() {
                 <button
                   type="button"
                   onClick={handleOpenEnquiry}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-xs font-semibold text-white transition hover:bg-slate-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--es-indigo)] px-5 py-3 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
                 >
                   <CalendarCheck2 className="h-4 w-4" strokeWidth={1.75} />
                   Send Enquiry & Request Quote

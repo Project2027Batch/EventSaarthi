@@ -263,7 +263,7 @@ export default function AdminOversightPage() {
               onClick={() => setActiveTab(tab.key)}
               className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                 activeTab === tab.key
-                  ? "bg-slate-950 text-white"
+                  ? "bg-[var(--es-indigo)] text-white shadow-xs ring-1 ring-[var(--es-gold)]/45"
                   : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -371,7 +371,7 @@ export default function AdminOversightPage() {
               />
               <button
                 type="submit"
-                className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white"
+                className="rounded-lg bg-[var(--es-indigo)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--es-indigo-hover)]"
               >
                 Add Category
               </button>
@@ -421,7 +421,7 @@ export default function AdminOversightPage() {
               />
               <button
                 type="submit"
-                className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white"
+                className="rounded-lg bg-[var(--es-indigo)] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[var(--es-indigo-hover)]"
               >
                 Add Service
               </button>
@@ -526,7 +526,7 @@ export default function AdminOversightPage() {
             <button
               type="submit"
               disabled={resolving}
-              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--es-indigo-hover)]"
             >
               {resolving ? "Updating..." : "Apply Status"}
             </button>

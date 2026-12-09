@@ -7,7 +7,7 @@ export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50/70">
+    <div className="min-h-screen bg-[var(--es-surface)]">
       <Navbar isDashboard onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
       <div className="mx-auto flex max-w-[1600px]">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />

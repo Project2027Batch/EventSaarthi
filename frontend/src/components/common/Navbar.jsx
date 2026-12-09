@@ -77,13 +77,13 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
             aria-label="Primary navigation"
             className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex"
           >
-            <a href="/#categories" className="transition hover:text-slate-950">
+            <a href="/#categories" className="transition hover:text-[var(--es-indigo)]">
               Categories
             </a>
-            <Link to="/vendors" className="transition hover:text-slate-950">
+            <Link to="/vendors" className="transition hover:text-[var(--es-indigo)]">
               Marketplace
             </Link>
-            <a href="/#workflow" className="transition hover:text-slate-950">
+            <a href="/#workflow" className="transition hover:text-[var(--es-indigo)]">
               How it works
             </a>
           </nav>
@@ -100,7 +100,7 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
               </Link>
               <Link
                 to="/register"
-                className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+                className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
               >
                 Register
               </Link>
@@ -112,7 +112,7 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
               {!isDashboard ? (
                 <Link
                   to={dashboardHref}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--es-indigo)] px-3.5 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
                 >
                   Open Dashboard
                   <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />

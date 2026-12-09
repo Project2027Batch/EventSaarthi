@@ -131,7 +131,7 @@ export default function VendorOverviewPage() {
           </Link>
           <Link
             to="/dashboard/vendor/services"
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
           >
             <Plus className="h-4 w-4" strokeWidth={1.75} />
             Add Package

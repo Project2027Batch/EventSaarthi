@@ -247,7 +247,7 @@ export default function MessagesWorkspace() {
                       <div
                         className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm ${
                           isMine
-                            ? "bg-slate-950 text-white"
+                            ? "bg-[var(--es-indigo)] text-white"
                             : "border border-slate-200 bg-white text-slate-900"
                         }`}
                       >
@@ -287,7 +287,7 @@ export default function MessagesWorkspace() {
               <button
                 type="submit"
                 disabled={!socketConnected || sending || !messageInput.trim()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" strokeWidth={1.75} />
                 Send

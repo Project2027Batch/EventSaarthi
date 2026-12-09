@@ -169,7 +169,7 @@ export default function UserProfilePage() {
             <button
               type="submit"
               disabled={savingProfile}
-              className="w-full rounded-lg bg-slate-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="w-full rounded-lg bg-[var(--es-indigo)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-60"
             >
               {savingProfile ? "Saving Changes..." : "Save Profile"}
             </button>

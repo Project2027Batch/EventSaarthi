@@ -83,7 +83,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition ${
                     isActive
-                      ? "bg-slate-100 font-semibold text-slate-950"
+                      ? "bg-indigo-50/90 font-semibold text-[var(--es-indigo)] ring-1 ring-indigo-600/15"
                       : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`
                 }
@@ -91,10 +91,13 @@ export default function Sidebar({ isOpen, onClose }) {
                 {({ isActive }) => (
                   <>
                     <Icon
-                      className={`h-4 w-4 shrink-0 ${isActive ? "text-slate-950" : "text-slate-400"}`}
+                      className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--es-indigo)]" : "text-slate-400"}`}
                       strokeWidth={1.75}
                     />
-                    <span className="truncate">{item.label}</span>
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    {isActive ? (
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--es-gold)]" />
+                    ) : null}
                   </>
                 )}
               </NavLink>

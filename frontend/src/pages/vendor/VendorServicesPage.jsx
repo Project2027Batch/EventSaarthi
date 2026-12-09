@@ -143,7 +143,7 @@ export default function VendorServicesPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
           >
             <Plus className="h-4 w-4" strokeWidth={1.75} />
             Create Package
@@ -163,7 +163,7 @@ export default function VendorServicesPage() {
           action={
             <Link
               to="/dashboard/vendor/calendar"
-              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
             >
               Setup Vendor Profile
             </Link>
@@ -178,7 +178,7 @@ export default function VendorServicesPage() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
             >
               Create First Package
             </button>
@@ -348,7 +348,7 @@ export default function VendorServicesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-60"
             >
               {saving ? "Saving..." : editingPkg ? "Update Package" : "Publish Package"}
             </button>

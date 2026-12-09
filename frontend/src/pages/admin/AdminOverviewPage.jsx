@@ -60,7 +60,7 @@ export default function AdminOverviewPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/dashboard/admin/vendors"
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--es-indigo)] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
           >
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
             Manage All Vendors

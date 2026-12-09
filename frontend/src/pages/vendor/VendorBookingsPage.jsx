@@ -235,7 +235,7 @@ export default function VendorBookingsPage() {
             onClick={() => setActiveTab(tab.key)}
             className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
               activeTab === tab.key
-                ? "bg-slate-950 text-white"
+                ? "bg-[var(--es-indigo)] text-white shadow-xs ring-1 ring-[var(--es-gold)]/45"
                 : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
             }`}
           >
@@ -299,7 +299,7 @@ export default function VendorBookingsPage() {
                     <button
                       type="button"
                       onClick={() => openCreateQuote(enq)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--es-indigo)] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)]"
                     >
                       <Send className="h-3.5 w-3.5" />
                       Send Quote
@@ -479,7 +479,7 @@ export default function VendorBookingsPage() {
             <button
               type="submit"
               disabled={busyId === "quote-submit"}
-              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="rounded-lg bg-[var(--es-indigo)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:opacity-60"
             >
               {busyId === "quote-submit" ? "Sending..." : "Send Quotation"}
             </button>

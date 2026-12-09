@@ -60,7 +60,7 @@ export default function LoginPage() {
       highlights={LOGIN_HIGHLIGHTS}
     >
       <div className="mx-auto w-full max-w-md">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--es-navy)]">
           Sign in to EventSaarthi
         </h1>
         <p className="mt-1 text-sm text-slate-500">
@@ -90,7 +90,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--es-indigo)] focus:ring-2 focus:ring-[var(--es-indigo)]/15 focus:outline-none"
             />
           </div>
 
@@ -107,7 +107,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--es-indigo)] focus:ring-2 focus:ring-[var(--es-indigo)]/15 focus:outline-none"
               />
               <button
                 type="button"
@@ -127,7 +127,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--es-indigo)] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[var(--es-indigo-hover)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Signing in..." : "Sign in"}
             <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
@@ -136,7 +136,7 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-xs text-slate-500">
           Don&apos;t have an account?{" "}
-          <Link to="/register" className="font-semibold text-slate-900 hover:underline">
+          <Link to="/register" className="font-semibold text-[var(--es-indigo)] hover:text-[var(--es-indigo-hover)] hover:underline">
             Register as Customer or Vendor
           </Link>
         </p>

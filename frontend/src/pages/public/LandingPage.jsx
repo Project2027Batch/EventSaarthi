@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Briefcase, MapPin, Search } from "lucide-react";
+import { ArrowRight, Briefcase, Check, ChevronDown, MapPin, Search } from "lucide-react";
 import celebrationEventImage from "../../assets/event-celebration.jpg";
 import heroEventImage from "../../assets/hero-event.jpg";
 import vendorBirthdayImage from "../../assets/vendor-birthday.jpg";
@@ -48,7 +48,31 @@ export default function LandingPage() {
   const [searchCity, setSearchCity] = useState("");
   const [searchDate, setSearchDate] = useState("");
   const [searchProfession, setSearchProfession] = useState("");
+  const [professionOpen, setProfessionOpen] = useState(false);
   const [apiCategories, setApiCategories] = useState([]);
+  const professionDropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        professionDropdownRef.current &&
+        !professionDropdownRef.current.contains(event.target)
+      ) {
+        setProfessionOpen(false);
+      }
+    };
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setProfessionOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -62,6 +86,12 @@ export default function LandingPage() {
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
+
+  const selectedProfessionLabel = useMemo(() => {
+    if (!searchProfession) return "All vendor types";
+    const match = VENDOR_PROFESSION_LIST.find((prof) => prof.key === searchProfession);
+    return match ? match.label : "All vendor types";
+  }, [searchProfession]);
 
   const showcaseCards = useMemo(() => {
     return VENDOR_PROFESSION_LIST.slice(0, 4).map((prof) => ({
@@ -105,25 +135,80 @@ export default function LandingPage() {
 
           <form
             onSubmit={handleHeroSearch}
-            className="mx-auto mt-8 grid max-w-4xl grid-cols-1 divide-y divide-white/15 rounded-2xl border border-white/30 bg-slate-950/45 p-1.5 backdrop-blur-md md:grid-cols-12 md:divide-x md:divide-y-0"
+            className="mx-auto mt-8 grid max-w-4xl grid-cols-1 divide-y divide-white/15 rounded-2xl border border-white/25 bg-[var(--es-navy)]/55 p-1.5 shadow-2xl backdrop-blur-md md:grid-cols-12 md:divide-x md:divide-y-0"
           >
-            <div className="flex items-center gap-2.5 px-4 py-3 md:col-span-4">
-              <Briefcase className="h-4 w-4 shrink-0 text-white/70" strokeWidth={1.75} />
-              <select
+            <div ref={professionDropdownRef} className="relative flex items-center md:col-span-4">
+              <button
+                type="button"
                 aria-label="Vendor profession"
-                value={searchProfession}
-                onChange={(e) => setSearchProfession(e.target.value)}
-                className="w-full bg-transparent text-sm font-medium text-white focus:outline-none"
+                aria-haspopup="listbox"
+                aria-expanded={professionOpen}
+                onClick={() => setProfessionOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2.5 rounded-xl px-4 py-3 text-left text-sm font-medium text-white transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--es-indigo)]"
               >
-                <option value="" className="text-slate-900">
-                  All vendor types
-                </option>
-                {VENDOR_PROFESSION_LIST.map((prof) => (
-                  <option key={prof.key} value={prof.key} className="text-slate-900">
-                    {prof.label}
-                  </option>
-                ))}
-              </select>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Briefcase className="h-4 w-4 shrink-0 text-[var(--es-gold)]" strokeWidth={1.75} />
+                  <span className="truncate">{selectedProfessionLabel}</span>
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-white/70 transition-transform duration-200 ${
+                    professionOpen ? "rotate-180 text-white" : ""
+                  }`}
+                  strokeWidth={1.75}
+                />
+              </button>
+
+              {professionOpen ? (
+                <ul
+                  role="listbox"
+                  aria-label="Vendor profession options"
+                  className="absolute top-full left-0 z-30 mt-2.5 w-full min-w-[220px] overflow-hidden rounded-xl border border-white/20 bg-[#0F172A]/95 p-1.5 text-left shadow-2xl backdrop-blur-xl"
+                >
+                  <li role="option" aria-selected={searchProfession === ""}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchProfession("");
+                        setProfessionOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
+                        searchProfession === ""
+                          ? "bg-[var(--es-indigo)] font-medium text-white"
+                          : "text-slate-200 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      <span>All vendor types</span>
+                      {searchProfession === "" ? (
+                        <Check className="h-3.5 w-3.5 text-[var(--es-gold)]" strokeWidth={2.25} />
+                      ) : null}
+                    </button>
+                  </li>
+                  {VENDOR_PROFESSION_LIST.map((prof) => {
+                    const isSelected = searchProfession === prof.key;
+                    return (
+                      <li key={prof.key} role="option" aria-selected={isSelected}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchProfession(prof.key);
+                            setProfessionOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
+                            isSelected
+                              ? "bg-[var(--es-indigo)] font-medium text-white"
+                              : "text-slate-200 hover:bg-white/10 hover:text-white"
+                          }`}
+                        >
+                          <span>{prof.label}</span>
+                          {isSelected ? (
+                            <Check className="h-3.5 w-3.5 text-[var(--es-gold)]" strokeWidth={2.25} />
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
             </div>
 
             <div className="flex items-center gap-2.5 px-4 py-3 md:col-span-3">
@@ -151,7 +236,7 @@ export default function LandingPage() {
             <div className="p-1 md:col-span-2">
               <button
                 type="submit"
-                className="inline-flex h-full w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100"
+                className="inline-flex h-full w-full items-center justify-center gap-2 rounded-xl bg-[var(--es-indigo)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--es-indigo-hover)]"
               >
                 <Search className="h-4 w-4" strokeWidth={1.75} />
                 <span>Search</span>
@@ -164,16 +249,16 @@ export default function LandingPage() {
       <section id="categories" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-[var(--es-navy)] sm:text-3xl">
               Browse Vendor Disciplines
             </h2>
-            <p className="mt-1.5 text-sm text-slate-500">
+            <p className="mt-1.5 text-sm text-[var(--es-slate)]">
               Inspect verified vendor portfolios, multi-service packages, and availability.
             </p>
           </div>
           <Link
             to="/vendors"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800 transition hover:text-slate-950"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--es-indigo)] transition hover:text-[var(--es-indigo-hover)]"
           >
             View all vendors
             <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
@@ -196,14 +281,14 @@ export default function LandingPage() {
               </div>
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <h3 className="text-base font-semibold text-slate-950 group-hover:text-indigo-600">
+                  <h3 className="text-base font-semibold text-[var(--es-navy)] transition group-hover:text-[var(--es-indigo)]">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--es-slate)]">
                     {item.subtitle}
                   </p>
                 </div>
-                <div className="mt-5 flex items-center gap-1.5 border-t border-slate-100 pt-3.5 text-xs font-semibold text-slate-900 group-hover:text-indigo-600">
+                <div className="mt-5 flex items-center gap-1.5 border-t border-slate-100 pt-3.5 text-xs font-semibold text-[var(--es-navy)] transition group-hover:text-[var(--es-indigo)]">
                   <span>Explore vendors</span>
                   <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" strokeWidth={1.75} />
                 </div>
@@ -219,7 +304,7 @@ export default function LandingPage() {
               <Link
                 key={cat._id}
                 to={`/vendors?categoryId=${cat._id}`}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-white"
+                className="rounded-full border border-slate-200 bg-[var(--es-surface)] px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[var(--es-indigo)]/40 hover:bg-indigo-50/60 hover:text-[var(--es-indigo)]"
               >
                 {cat.name}
               </Link>
@@ -228,9 +313,9 @@ export default function LandingPage() {
         ) : null}
       </section>
 
-      <section id="workflow" className="border-t border-slate-200/80 bg-slate-50/70">
+      <section id="workflow" className="border-t border-slate-200/80 bg-[var(--es-surface)]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+          <h2 className="text-2xl font-bold tracking-tight text-[var(--es-navy)] sm:text-3xl">
             How it works
           </h2>
 
@@ -238,11 +323,14 @@ export default function LandingPage() {
             {WORKFLOW_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-slate-200/90 bg-white p-7"
+                className="rounded-2xl border border-slate-200/90 bg-white p-7 transition hover:border-indigo-200/80 hover:shadow-xs"
               >
-                <span className="text-xs font-semibold text-slate-400">{item.step}</span>
-                <h3 className="mt-3 text-base font-semibold text-slate-950">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--es-gold)]" />
+                  Step {item.step}
+                </span>
+                <h3 className="mt-3 text-base font-semibold text-[var(--es-navy)]">{item.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--es-slate)]">
                   {item.description}
                 </p>
               </div>
