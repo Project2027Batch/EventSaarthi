@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, LogIn, Mail } from "lucide-react";
-import authLoginImage from "../../assets/auth-login.jpg";
-import authVendorImage from "../../assets/auth-register-vendor.jpg";
+import authLoginImage from "../../assets/auth-login.webp";
+import authVendorImage from "../../assets/auth-register-vendor.webp";
 import AuthSplitLayout from "../../components/common/AuthSplitLayout";
 import { ROLE_DASHBOARD_HOME, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
@@ -167,7 +167,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={isBusinessPortal ? "vendor@yourbusiness.com" : "you@example.com"}
-                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/20 focus:outline-none"
+                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-10 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/20 focus:outline-none"
+                className="w-full rounded-lg border border-stone-200 bg-white py-2.5 pr-10 pl-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
               <button
                 type="button"
@@ -226,7 +226,7 @@ export default function LoginPage() {
                   "Contact support at eventshaarthi@gmail.com or +91 79030 63561 for password assistance.",
                 );
               }}
-              className="font-medium text-stone-600 transition hover:text-[#8d5252]"
+              className="font-medium text-stone-600 transition hover:text-[#ad6d6d]"
             >
               Forgot password?
             </button>
@@ -235,7 +235,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#995c5c] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#965858] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogIn className="h-4 w-4" strokeWidth={1.75} />
             <span>
