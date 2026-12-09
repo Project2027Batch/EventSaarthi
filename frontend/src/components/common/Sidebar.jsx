@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   MessageSquare,
   ShieldAlert,
-  Store,
   UserCheck,
   UserCog,
   Users,
@@ -21,10 +20,9 @@ function buildNavItems(role) {
   if (role === USER_ROLES.USER) {
     return [
       { to: "/dashboard/user", label: "Overview", icon: LayoutDashboard, end: true },
-      { to: "/dashboard/user/marketplace", label: "Explore Vendors", icon: Store },
       { to: "/dashboard/user/bookings", label: "Enquiries & Bookings", icon: ClipboardList },
       { to: "/dashboard/user/messages", label: "Messages", icon: MessageSquare },
-      { to: "/dashboard/user/profile", label: "Profile & Favorites", icon: UserCog },
+      { to: "/dashboard/user/profile", label: "Profile", icon: UserCog },
     ];
   }
 

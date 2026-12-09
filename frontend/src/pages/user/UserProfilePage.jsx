@@ -87,7 +87,7 @@ export default function UserProfilePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Profile &amp; Favorites
+          Profile
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           Manage your avatar, contact details, and saved vendors.
