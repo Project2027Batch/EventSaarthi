@@ -24,9 +24,15 @@ import { ApiResponse } from './utils/ApiResponse.js';
 
 const app = express();
 
-app.use(helmet());
+app.set('trust proxy', 1);
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' }
+  })
+);
 app.use(cors({
-  origin: resolveCorsOrigin()
+  origin: resolveCorsOrigin(),
+  credentials: true
 }));
 app.use(express.json({
   limit: '100kb',

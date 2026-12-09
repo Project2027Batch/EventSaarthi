@@ -1,15 +1,39 @@
+const LOOPBACK_ORIGIN_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const IPV4_ORIGIN_REGEX = /^https?:\/\/\d{1,3}(\.\d{1,3}){3}(:\d+)?$/;
+const EC2_HOSTNAME_REGEX =
+  /^https?:\/\/ec2-[\d-]+\.[a-z0-9-]+\.compute\.amazonaws\.com(:\d+)?$/i;
+
 /**
  * Resolves Express / Socket.IO CORS origin configuration from CLIENT_ORIGIN.
- * Supports comma-separated origins in .env or falls back to reflecting origin in development.
+ * Preserves explicit CLIENT_ORIGIN entries while permitting loopback and EC2 public IP origins.
  */
 export function resolveCorsOrigin() {
   const raw = process.env.CLIENT_ORIGIN?.trim();
   if (!raw) {
     return true;
   }
-  const origins = raw.split(',').map((item) => item.trim()).filter(Boolean);
+
+  const origins = raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
   if (origins.length === 0) {
     return true;
   }
-  return origins.length === 1 ? origins[0] : origins;
+
+  return (origin, callback) => {
+    if (
+      !origin ||
+      origins.includes(origin) ||
+      LOOPBACK_ORIGIN_REGEX.test(origin) ||
+      IPV4_ORIGIN_REGEX.test(origin) ||
+      EC2_HOSTNAME_REGEX.test(origin)
+    ) {
+      callback(null, true);
+      return;
+    }
+
+    callback(null, false);
+  };
 }

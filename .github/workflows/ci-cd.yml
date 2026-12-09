@@ -129,3 +129,43 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=docker-${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=docker-${{ matrix.service }}
+
+  deploy-ec2:
+    name: Deploy to AWS EC2
+    needs: [docker-build-push]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy production stack via SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "Skipping EC2 deployment because EC2_HOST or EC2_SSH_KEY secret is not configured yet."
+            exit 0
+          fi
+
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "ubuntu@${EC2_HOST}" '
+            set -euo pipefail
+            if [ ! -d "$HOME/eventsaarthi/.git" ]; then
+              git clone -b main https://github.com/Project2027Batch/EventSaarthi.git "$HOME/eventsaarthi"
+            else
+              cd "$HOME/eventsaarthi"
+              git fetch origin main
+              git checkout main
+              git pull --ff-only origin main
+            fi
+            cd "$HOME/eventsaarthi"
+            docker compose up -d --build --remove-orphans
+            sleep 5
+            curl -fsS http://127.0.0.1/health
+            curl -fsS -o /dev/null http://127.0.0.1/
+          '
+
+          rm -f ~/.ssh/deploy_key
