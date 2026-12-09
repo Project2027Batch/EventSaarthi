@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bookmark, CheckCircle2, MapPin, Trash2 } from "lucide-react";
 import AvatarUploader from "../../components/common/AvatarUploader";
-import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonCardGrid } from "../../components/common/LoadingSkeleton";
 import { useAuth } from "../../context/AuthContext";
@@ -86,15 +85,13 @@ export default function UserProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Profile
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Profile</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Manage your avatar, contact details, and saved vendors.
+          Manage your photo, contact number, and city.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5">
           <AvatarUploader
             title={user?.name || "Personal Information"}
@@ -162,26 +159,24 @@ export default function UserProfilePage() {
         </section>
 
         <section className="space-y-4 lg:col-span-7">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Favorite Vendors</h2>
-            <Link
-              to="/dashboard/user/marketplace"
-              className="text-xs font-semibold text-[#8d5252] hover:underline"
-            >
-              Browse Marketplace →
-            </Link>
-          </div>
+          <h2 className="text-base font-semibold text-slate-900">Saved Vendors</h2>
 
           {savedError ? <ErrorState message={savedError} onRetry={loadSavedVendors} /> : null}
 
           {loadingSaved ? (
             <SkeletonCardGrid count={2} columns="sm:grid-cols-2" />
           ) : savedVendors.length === 0 ? (
-            <EmptyState
-              icon={Bookmark}
-              title="No favorite vendors yet"
-              description="Bookmark vendors in the marketplace to quickly compare and enquire later."
-            />
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-stone-200/80 bg-[#FAF8F5] text-[#8d5252]">
+                <Bookmark className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-slate-800">No saved vendors yet</p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Bookmarked vendors will appear here for quick reference.
+                </p>
+              </div>
+            </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {savedVendors.map((vendor) => (
