@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import celebrationEventImage from "../../assets/event-celebration.jpg";
 import heroEventImage from "../../assets/hero-event.jpg";
@@ -8,7 +8,9 @@ import vendorPhotographerImage from "../../assets/vendor-photographer.jpg";
 import CallbackPopup from "../../components/common/CallbackPopup";
 import Footer from "../../components/common/Footer";
 import Navbar from "../../components/common/Navbar";
+import VendorCategoryCard from "../../components/common/VendorCategoryCard";
 import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
+import { communicationService } from "../../services/communicationService";
 
 const PROFESSION_IMAGES = {
   Photographer: vendorPhotographerImage,
@@ -20,12 +22,35 @@ const PROFESSION_IMAGES = {
   DJ: vendorGuiderImage,
 };
 
+const PROFESSION_TITLES = {
+  Venue: "Venue Services",
+  Caterer: "Catering & Food",
+  Decorator: "Decoration",
+  Photographer: "Photography & Videography",
+  DJ: "Entertainment & DJ",
+  "Makeup Artist": "Makeup & Styling",
+  Transportation: "Transportation & Fleet",
+};
+
 const PROFESSION_SUMMARIES = {
-  Photographer: "Weddings, events & portraits",
+  Venue: "Banquets, lawns & event halls",
   Caterer: "Menus, dining & service staff",
   Decorator: "Stage, floral & venue styling",
-  Venue: "Banquets, lawns & event halls",
+  Photographer: "Weddings, events & portraits",
+  DJ: "Music sets, sound & lighting",
+  "Makeup Artist": "Bridal & party styling",
+  Transportation: "Guest shuttles & luxury cars",
 };
+
+const DISPLAY_PROFESSION_ORDER = [
+  "Venue",
+  "Caterer",
+  "Decorator",
+  "Photographer",
+  "DJ",
+  "Makeup Artist",
+  "Transportation",
+];
 
 const WORKFLOW_STEPS = [
   {
@@ -50,16 +75,34 @@ export default function LandingPage() {
 
   const [searchCity, setSearchCity] = useState("");
   const [searchProfession, setSearchProfession] = useState("");
+  const [s3Banners, setS3Banners] = useState({});
+
+  useEffect(() => {
+    communicationService
+      .getMediaConfig()
+      .then((cfg) => {
+        if (cfg?.banners && typeof cfg.banners === "object") {
+          setS3Banners(cfg.banners);
+        }
+      })
+      .catch(() => {
+        // Keep bundled fallback images when offline or unconfigured
+      });
+  }, []);
 
   const showcaseCards = useMemo(() => {
-    return VENDOR_PROFESSION_LIST.slice(0, 4).map((prof) => ({
+    const ordered = [...VENDOR_PROFESSION_LIST].sort(
+      (a, b) =>
+        DISPLAY_PROFESSION_ORDER.indexOf(a.key) - DISPLAY_PROFESSION_ORDER.indexOf(b.key),
+    );
+    return ordered.map((prof) => ({
       key: prof.key,
-      title: prof.label,
+      title: PROFESSION_TITLES[prof.key] || prof.label,
       subtitle: PROFESSION_SUMMARIES[prof.key] || prof.shortLabel,
-      image: PROFESSION_IMAGES[prof.key] || celebrationEventImage,
-      alt: `${prof.label} event services`,
+      imageUrl: s3Banners[prof.key] || "",
+      fallbackImage: PROFESSION_IMAGES[prof.key] || celebrationEventImage,
     }));
-  }, []);
+  }, [s3Banners]);
 
   const handleHeroSearch = (event) => {
     event.preventDefault();
@@ -147,25 +190,18 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {showcaseCards.map((item) => (
-            <Link
+            <VendorCategoryCard
               key={item.key}
+              professionKey={item.key}
+              title={item.title}
+              subtitle={item.subtitle}
+              imageUrl={item.imageUrl}
+              fallbackImage={item.fallbackImage}
               to={`/vendors?profession=${encodeURIComponent(item.key)}`}
-              className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-md"
-            >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                <img
-                  src={item.image}
-                  alt={item.alt}
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="p-4">
-                <h3 className="text-sm font-semibold text-slate-950">{item.title}</h3>
-                <p className="mt-1 text-xs text-slate-600">{item.subtitle}</p>
-              </div>
-            </Link>
+              ctaLabel="Explore →"
+            />
           ))}
         </div>
       </section>

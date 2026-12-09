@@ -16,9 +16,37 @@ import { SkeletonStatGrid } from "../../components/common/LoadingSkeleton";
 import StatCard from "../../components/common/StatCard";
 import StatusBadge from "../../components/common/StatusBadge";
 import UserAvatar from "../../components/common/UserAvatar";
+import VendorCategoryCard from "../../components/common/VendorCategoryCard";
+import celebrationEventImage from "../../assets/event-celebration.jpg";
+import heroEventImage from "../../assets/hero-event.jpg";
+import vendorBirthdayImage from "../../assets/vendor-birthday.jpg";
+import vendorGuiderImage from "../../assets/vendor-guider.jpg";
+import vendorPhotographerImage from "../../assets/vendor-photographer.jpg";
+import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
+import { communicationService } from "../../services/communicationService";
 import { vendorService } from "../../services/vendorService";
 import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
+
+const VENDOR_BANNER_FALLBACKS = {
+  Venue: heroEventImage,
+  Caterer: vendorBirthdayImage,
+  Decorator: celebrationEventImage,
+  Photographer: vendorPhotographerImage,
+  "Makeup Artist": vendorGuiderImage,
+  DJ: celebrationEventImage,
+  Transportation: vendorGuiderImage,
+};
+
+const DASHBOARD_SUMMARIES = {
+  Venue: "Halls, capacity & day rates",
+  Caterer: "Per-plate tiers, menus & staff",
+  Decorator: "Themes, base pricing & materials",
+  Photographer: "Camera gear, deliverables & shoots",
+  DJ: "Genres, sound rigs & lighting",
+  "Makeup Artist": "Specialties, kit brands & trials",
+  Transportation: "Vehicle fleet & service routes",
+};
 
 export default function VendorOverviewPage() {
   const { user } = useAuth();
@@ -26,6 +54,7 @@ export default function VendorOverviewPage() {
   const [overview, setOverview] = useState(null);
   const [recentBookings, setRecentBookings] = useState([]);
   const [recentEnquiries, setRecentEnquiries] = useState([]);
+  const [mediaConfig, setMediaConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -33,16 +62,18 @@ export default function VendorOverviewPage() {
     setLoading(true);
     setError(null);
     try {
-      const [profileRes, overviewRes, bookingsRes, enquiriesRes] = await Promise.all([
+      const [profileRes, overviewRes, bookingsRes, enquiriesRes, mediaRes] = await Promise.all([
         vendorService.getMyProfile(),
         vendorService.getOverview(),
         vendorService.getBookings().catch(() => []),
         vendorService.getEnquiries().catch(() => []),
+        communicationService.getMediaConfig().catch(() => null),
       ]);
       setProfile(profileRes);
       setOverview(overviewRes);
       setRecentBookings(Array.isArray(bookingsRes) ? bookingsRes.slice(0, 5) : []);
       setRecentEnquiries(Array.isArray(enquiriesRes) ? enquiriesRes.slice(0, 4) : []);
+      setMediaConfig(mediaRes);
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to load vendor dashboard."));
     } finally {
@@ -191,6 +222,44 @@ export default function VendorOverviewPage() {
           />
         </div>
       )}
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              All Vendor Type Dashboards
+            </h2>
+            <p className="text-xs text-slate-500">
+              Open or activate specialized workspace tools for any vendor category.
+            </p>
+          </div>
+          {mediaConfig?.provider === "s3" && mediaConfig?.bucket ? (
+            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-600">
+              S3 Bucket: {mediaConfig.bucket}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {VENDOR_PROFESSION_LIST.map((prof) => {
+            const isEnabled = Boolean(profile?.professions?.includes(prof.key));
+            return (
+              <VendorCategoryCard
+                key={prof.key}
+                professionKey={prof.key}
+                title={prof.label}
+                subtitle={DASHBOARD_SUMMARIES[prof.key] || prof.description}
+                imageUrl={mediaConfig?.banners?.[prof.key] || ""}
+                fallbackImage={VENDOR_BANNER_FALLBACKS[prof.key] || celebrationEventImage}
+                to={`/dashboard/vendor/workspace?type=${encodeURIComponent(prof.key)}`}
+                ctaLabel={isEnabled ? "Open Workspace →" : "Enable & Configure →"}
+                badgeText={isEnabled ? "Enabled" : "Available"}
+                badgeActive={isEnabled}
+              />
+            );
+          })}
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <section className="space-y-4 xl:col-span-7">

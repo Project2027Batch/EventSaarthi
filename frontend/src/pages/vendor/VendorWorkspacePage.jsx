@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Layers, Plus, Save } from "lucide-react";
 import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonCardGrid } from "../../components/common/LoadingSkeleton";
-import { VENDOR_PROFESSIONS } from "../../constants/eventSaarthi";
+import { VENDOR_PROFESSIONS, VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 import { vendorService } from "../../services/vendorService";
 import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
 
@@ -71,9 +71,13 @@ function defaultDraftForProfession(professionType, workspace) {
 }
 
 export default function VendorWorkspacePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedType = searchParams.get("type") || "";
   const [profile, setProfile] = useState(null);
   const [workspaces, setWorkspaces] = useState([]);
-  const [activeProfession, setActiveProfession] = useState("");
+  const [activeProfession, setActiveProfession] = useState(
+    VENDOR_PROFESSIONS[requestedType] ? requestedType : ""
+  );
   const [draft, setDraft] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -96,15 +100,17 @@ export default function VendorWorkspacePage() {
       setWorkspaces(list);
 
       const availableProfs = myProfile.professions || [];
-      setActiveProfession((prev) =>
-        prev && availableProfs.includes(prev) ? prev : availableProfs[0] || "",
-      );
+      setActiveProfession((prev) => {
+        if (VENDOR_PROFESSIONS[requestedType]) return requestedType;
+        if (prev && VENDOR_PROFESSIONS[prev]) return prev;
+        return availableProfs[0] || VENDOR_PROFESSION_LIST[0]?.key || "";
+      });
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to load multi-type vendor workspaces."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [requestedType]);
 
   useEffect(() => {
     loadData();
@@ -195,11 +201,17 @@ export default function VendorWorkspacePage() {
 
   const handleSaveWorkspace = async (e) => {
     e.preventDefault();
-    if (!activeProfession || !draft) return;
+    if (!activeProfession || !draft || !profile) return;
     setSaving(true);
     setError(null);
     setFeedback("");
     try {
+      const currentProfs = profile.professions || [];
+      if (!currentProfs.includes(activeProfession)) {
+        await vendorService.updateProfile(profile._id, {
+          professions: [...currentProfs, activeProfession],
+        });
+      }
       const body = buildPayload();
       if (currentWorkspace?._id) {
         await vendorService.updateWorkspace(currentWorkspace._id, body);
@@ -209,7 +221,7 @@ export default function VendorWorkspacePage() {
           professionType: activeProfession,
           ...body,
         });
-        setFeedback(`${activeProfession} workspace initialized!`);
+        setFeedback(`${activeProfession} workspace activated!`);
       }
       await loadData();
     } catch (err) {
@@ -271,7 +283,9 @@ export default function VendorWorkspacePage() {
       ) : (
         <>
           <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-            {professions.map((prof) => {
+            {VENDOR_PROFESSION_LIST.map((item) => {
+              const prof = item.key;
+              const isEnabled = professions.includes(prof);
               const hasWs = workspaces.some((w) => w.professionType === prof);
               const selected = activeProfession === prof;
               return (
@@ -280,9 +294,10 @@ export default function VendorWorkspacePage() {
                   type="button"
                   onClick={() => {
                     setActiveProfession(prof);
+                    setSearchParams({ type: prof }, { replace: true });
                     setFeedback("");
                   }}
-                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                     selected
                       ? "bg-slate-950 text-white"
                       : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -295,10 +310,12 @@ export default function VendorWorkspacePage() {
                         ? "bg-white/20 text-white"
                         : hasWs
                           ? "bg-emerald-50 text-emerald-700"
-                          : "bg-amber-50 text-amber-700"
+                          : isEnabled
+                            ? "bg-amber-50 text-amber-700"
+                            : "bg-slate-100 text-slate-500"
                     }`}
                   >
-                    {hasWs ? "Active" : "New"}
+                    {hasWs ? "Active" : isEnabled ? "New" : "Available"}
                   </span>
                 </button>
               );

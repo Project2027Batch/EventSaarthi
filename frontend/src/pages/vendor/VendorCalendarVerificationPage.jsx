@@ -4,6 +4,7 @@ import ErrorState from "../../components/common/ErrorState";
 import { SkeletonTable } from "../../components/common/LoadingSkeleton";
 import StatusBadge from "../../components/common/StatusBadge";
 import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
+import { communicationService } from "../../services/communicationService";
 import { vendorService } from "../../services/vendorService";
 import { formatDate, getApiErrorMessage } from "../../utils/formatters";
 
@@ -30,6 +31,30 @@ export default function VendorCalendarVerificationPage() {
   });
 
   const [blockDateInput, setBlockDateInput] = useState("");
+  const [uploadingField, setUploadingField] = useState("");
+
+  const handleS3Upload = async (field, folder, file) => {
+    if (!file) return;
+    setUploadingField(field);
+    setFeedback({ type: "", message: "" });
+    try {
+      const uploaded = await communicationService.uploadFile(file, folder);
+      if (uploaded?.url) {
+        setForm((prev) => ({ ...prev, [field]: uploaded.url }));
+        setFeedback({
+          type: "success",
+          message: `Uploaded to ${uploaded.bucket ? `S3 (${uploaded.bucket})` : "storage"}. Save profile to apply.`,
+        });
+      }
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: getApiErrorMessage(err, "Unable to upload file to S3."),
+      });
+    } finally {
+      setUploadingField("");
+    }
+  };
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -334,26 +359,58 @@ export default function VendorCalendarVerificationPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Compliance Document URL (for verification)
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Compliance Document URL
+                  </label>
+                  <label className="cursor-pointer text-[11px] font-semibold text-[#8d5252] hover:underline">
+                    {uploadingField === "documentUrl" ? "Uploading..." : "Upload to S3"}
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      className="hidden"
+                      disabled={Boolean(uploadingField)}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        handleS3Upload("documentUrl", "vendors/documents", file);
+                      }}
+                    />
+                  </label>
+                </div>
                 <input
                   type="url"
                   value={form.documentUrl}
                   onChange={(e) => setForm((p) => ({ ...p, documentUrl: e.target.value }))}
-                  placeholder="https://example.com/license.pdf"
+                  placeholder="https://..."
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Featured Portfolio Image URL
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Featured Portfolio Image URL
+                  </label>
+                  <label className="cursor-pointer text-[11px] font-semibold text-[#8d5252] hover:underline">
+                    {uploadingField === "portfolioUrl" ? "Uploading..." : "Upload Photo"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      disabled={Boolean(uploadingField)}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        handleS3Upload("portfolioUrl", "vendors/portfolio", file);
+                      }}
+                    />
+                  </label>
+                </div>
                 <input
                   type="url"
                   value={form.portfolioUrl}
                   onChange={(e) => setForm((p) => ({ ...p, portfolioUrl: e.target.value }))}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="https://..."
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>

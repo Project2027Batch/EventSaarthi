@@ -31,9 +31,17 @@ export const communicationService = {
     return unwrapPayload(response);
   },
 
-  async uploadFile(file) {
+  async getMediaConfig() {
+    const response = await api.get("/uploads/media-config");
+    return unwrapPayload(response);
+  },
+
+  async uploadFile(file, folder = "vendors/portfolio") {
     const formData = new FormData();
     formData.append("file", file);
+    if (folder) {
+      formData.append("folder", folder);
+    }
     const response = await api.post("/uploads", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
