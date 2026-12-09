@@ -3,9 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { ROLE_DASHBOARD_HOME, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
+import eventshaarthiLogo from "../../assets/eventshaarthi-logo.svg";
 import UserAvatar from "./UserAvatar";
-
-const BRAND_LOGO_SRC = "/Eventshaarthi-logo2(1600%20x%20400%20px).svg";
 
 export default function Navbar({ onToggleSidebar, isDashboard = false }) {
   const { user, isAuthenticated, logout } = useAuth();
@@ -48,7 +47,7 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
 
             <Link to="/" className="flex shrink-0 items-center">
               <img
-                src={BRAND_LOGO_SRC}
+                src={eventshaarthiLogo}
                 alt="EventSaarthi"
                 className="h-10 w-auto object-contain sm:h-11"
               />

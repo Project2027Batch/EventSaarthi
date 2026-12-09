@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
+import eventshaarthiLogo from "../../assets/eventshaarthi-logo.svg";
 import { USER_ROLES, VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
-
-const BRAND_LOGO_SRC = "/Eventshaarthi-logo2(1600%20x%20400%20px).svg";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -13,7 +12,7 @@ export default function Footer() {
           <div className="md:col-span-4">
             <Link to="/" className="inline-block">
               <img
-                src={BRAND_LOGO_SRC}
+                src={eventshaarthiLogo}
                 alt="EventSaarthi"
                 className="h-10 w-auto object-contain"
               />

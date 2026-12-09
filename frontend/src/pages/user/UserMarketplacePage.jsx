@@ -268,6 +268,10 @@ export default function UserMarketplacePage() {
                   <img
                     src={cover}
                     alt={vendor.businessName}
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = celebrationEventImage;
+                    }}
                     className="h-full w-full object-cover"
                   />
                   <button

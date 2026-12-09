@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import celebrationEventImage from "../../assets/event-celebration.jpg";
 import heroEventImage from "../../assets/hero-event.jpg";
+import homePageHeroImage from "../../assets/home-page-image.webp";
 import vendorBirthdayImage from "../../assets/vendor-birthday.jpg";
 import vendorGuiderImage from "../../assets/vendor-guider.jpg";
 import vendorPhotographerImage from "../../assets/vendor-photographer.jpg";
@@ -115,8 +116,12 @@ export default function LandingPage() {
 
       <section className="relative flex min-h-[480px] w-full items-center overflow-hidden bg-slate-950 sm:min-h-[520px]">
         <img
-          src="/home-page-image/home-page-image.webp"
+          src={homePageHeroImage}
           alt="Event venue with ambient lighting"
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = heroEventImage;
+          }}
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-slate-950/65" />
