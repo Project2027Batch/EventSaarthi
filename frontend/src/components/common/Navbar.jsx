@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, CheckCheck, ChevronDown, LogOut, Menu } from "lucide-react";
-import { ROLE_DASHBOARD_HOME, ROLE_LABELS, USER_ROLES } from "../../constants/eventSaarthi";
+import { Bell, CheckCheck, Menu } from "lucide-react";
+import { ROLE_DASHBOARD_HOME, USER_ROLES } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import { communicationService } from "../../services/communicationService";
 import { formatDateTime } from "../../utils/formatters";
@@ -106,7 +106,7 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
             </nav>
           ) : null}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {!isDashboard && !isAuthenticated ? (
               <div className="flex items-center gap-2.5">
                 <Link
@@ -125,16 +125,7 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
             ) : null}
 
             {isAuthenticated ? (
-              <div className="flex items-center gap-2">
-                {!isDashboard ? (
-                  <Link
-                    to={dashboardHref}
-                    className="rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-white/90"
-                  >
-                    Dashboard
-                  </Link>
-                ) : null}
-
+              <div className="flex items-center gap-1.5">
                 <div className="relative">
                   <button
                     type="button"
@@ -148,39 +139,40 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
                   >
                     <Bell className="h-4 w-4" strokeWidth={1.75} />
                     {unreadCount > 0 ? (
-                      <span className="absolute top-0.5 right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-[#8d5252]">
-                        {unreadCount > 9 ? "9+" : unreadCount}
-                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-2 right-2 h-2 w-2 rounded-full bg-white"
+                      />
                     ) : null}
                   </button>
 
                   {notifOpen ? (
-                    <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-                      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                    <div className="absolute right-0 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
                         <span className="text-xs font-semibold text-slate-900">Notifications</span>
                         {unreadCount > 0 ? (
                           <button
                             type="button"
                             onClick={handleMarkAllRead}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8d5252] hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8d5252] hover:underline"
                           >
                             <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
-                            Mark all read
+                            Mark read
                           </button>
                         ) : null}
                       </div>
-                      <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
+                      <div className="max-h-64 divide-y divide-slate-100 overflow-y-auto">
                         {notifications.length === 0 ? (
-                          <p className="px-4 py-6 text-center text-xs text-slate-500">
-                            No notifications yet.
+                          <p className="px-4 py-5 text-center text-xs text-slate-500">
+                            No notifications
                           </p>
                         ) : (
                           notifications.map((item) => (
                             <div
                               key={item._id}
-                              className={`px-4 py-3 text-xs ${item.isRead ? "bg-white" : "bg-[#faf4f4]"}`}
+                              className={`px-4 py-2.5 text-xs ${item.isRead ? "bg-white" : "bg-[#faf4f4]"}`}
                             >
-                              <p className="font-semibold text-slate-900">{item.title}</p>
+                              <p className="font-medium text-slate-900">{item.title}</p>
                               <p className="mt-0.5 text-slate-600">{item.message}</p>
                               <p className="mt-1 text-[10px] text-slate-400">
                                 {formatDateTime(item.createdAt)}
@@ -201,53 +193,45 @@ export default function Navbar({ onToggleSidebar, isDashboard = false }) {
                       setAccountOpen((prev) => !prev);
                     }}
                     aria-expanded={accountOpen}
-                    className="flex items-center gap-2 rounded-full py-1 pr-2.5 pl-1 transition hover:bg-white/15"
+                    aria-label="Account menu"
+                    className="rounded-full p-0.5 ring-2 ring-white/35 transition hover:ring-white/80"
                   >
                     <UserAvatar user={user} size="sm" />
-                    <span className="hidden max-w-[130px] truncate text-xs font-medium text-white sm:inline">
-                      {user?.name || user?.email || "Account"}
-                    </span>
-                    <ChevronDown className="hidden h-3.5 w-3.5 text-white/80 sm:block" strokeWidth={1.75} />
                   </button>
 
                   {accountOpen ? (
-                    <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-                      <div className="border-b border-slate-100 px-4 py-3">
+                    <div className="absolute right-0 mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                      <div className="border-b border-slate-100 px-3.5 py-2.5">
                         <p className="truncate text-xs font-semibold text-slate-900">
-                          {user?.name || "Account"}
+                          {user?.name || user?.email || "Account"}
                         </p>
-                        <p className="truncate text-[11px] text-slate-500">{user?.email || ""}</p>
-                        {user?.role ? (
-                          <span className="mt-1 inline-block rounded-full bg-[#f7efef] px-2 py-0.5 text-[10px] font-semibold text-[#8d5252]">
-                            {ROLE_LABELS[user.role] || user.role}
-                          </span>
-                        ) : null}
                       </div>
 
-                      <div className="p-1.5 text-xs">
-                        <Link
-                          to={dashboardHref}
-                          onClick={() => setAccountOpen(false)}
-                          className="block rounded-lg px-3 py-2 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
-                        >
-                          Dashboard
-                        </Link>
+                      <div className="p-1 text-xs">
+                        {!isDashboard ? (
+                          <Link
+                            to={dashboardHref}
+                            onClick={() => setAccountOpen(false)}
+                            className="block rounded-lg px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                          >
+                            Dashboard
+                          </Link>
+                        ) : null}
                         {user?.role !== USER_ROLES.ADMIN ? (
                           <Link
                             to={profileHref}
                             onClick={() => setAccountOpen(false)}
-                            className="block rounded-lg px-3 py-2 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                            className="block rounded-lg px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
                           >
-                            Profile &amp; Avatar
+                            Profile
                           </Link>
                         ) : null}
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-medium text-rose-600 transition hover:bg-rose-50"
+                          className="block w-full rounded-lg px-3 py-1.5 text-left font-medium text-rose-600 transition hover:bg-rose-50"
                         >
-                          <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
-                          <span>Sign out</span>
+                          Sign out
                         </button>
                       </div>
                     </div>
