@@ -1,24 +1,62 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, RefreshCw, X } from "lucide-react";
+import authLoginImage from "../../assets/auth-login.webp";
+import authRegisterCustomerImage from "../../assets/auth-register-customer.webp";
+import authRegisterVendorImage from "../../assets/auth-register-vendor.webp";
+import celebrationEventImage from "../../assets/event-celebration.jpg";
+import heroEventImage from "../../assets/hero-event.jpg";
 import { showcaseService } from "../../services/showcaseService";
+
+const FALLBACK_SHOWCASE_IMAGES = [
+  {
+    _id: "fallback-1",
+    imageUrl: authRegisterCustomerImage,
+    caption: "Courtyard Wedding Celebration",
+  },
+  {
+    _id: "fallback-2",
+    imageUrl: authLoginImage,
+    caption: "Traditional Mandap Ceremony",
+  },
+  {
+    _id: "fallback-3",
+    imageUrl: authRegisterVendorImage,
+    caption: "Photography, Decor, Catering & DJ",
+  },
+  {
+    _id: "fallback-4",
+    imageUrl: celebrationEventImage,
+    caption: "Ambient Reception Lighting",
+  },
+  {
+    _id: "fallback-5",
+    imageUrl: heroEventImage,
+    caption: "Grand Ballroom Setup",
+  },
+];
 
 export default function VerticalShowcaseSlideshow() {
   const [images, setImages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [lightboxItem, setLightboxItem] = useState(null);
   const trackRef = useRef(null);
 
   const loadImages = useCallback(() => {
+    setError(false);
     showcaseService
       .getPublicImages()
       .then((list) => {
-        if (Array.isArray(list)) {
-          setImages(list.slice(0, 12));
-        }
+        setImages(Array.isArray(list) ? list.slice(0, 12) : []);
       })
       .catch(() => {
-        // Keep section hidden when showcase endpoint is unreachable
+        setImages([]);
+        setError(true);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
@@ -29,12 +67,21 @@ export default function VerticalShowcaseSlideshow() {
     return () => window.removeEventListener("focus", onFocus);
   }, [loadImages]);
 
+  const usingFallback = !loading && images.length === 0;
+  const displayedImages = usingFallback ? FALLBACK_SHOWCASE_IMAGES : images;
+
   useEffect(() => {
-    if (images.length <= 1 || paused || lightboxItem) return undefined;
+    if (activeIndex >= displayedImages.length) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, displayedImages.length]);
+
+  useEffect(() => {
+    if (loading || displayedImages.length <= 1 || paused || lightboxItem) return undefined;
 
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => {
-        const next = (prev + 1) % images.length;
+        const next = (prev + 1) % displayedImages.length;
         const container = trackRef.current;
         if (container) {
           const child = container.children[next];
@@ -50,7 +97,7 @@ export default function VerticalShowcaseSlideshow() {
     }, 3500);
 
     return () => window.clearInterval(timer);
-  }, [images.length, paused, lightboxItem]);
+  }, [loading, displayedImages.length, paused, lightboxItem]);
 
   useEffect(() => {
     if (!lightboxItem) return undefined;
@@ -64,8 +111,8 @@ export default function VerticalShowcaseSlideshow() {
   }, [lightboxItem]);
 
   const scrollToSlide = (targetIndex) => {
-    if (!images.length) return;
-    const normalized = (targetIndex + images.length) % images.length;
+    if (!displayedImages.length) return;
+    const normalized = (targetIndex + displayedImages.length) % displayedImages.length;
     setActiveIndex(normalized);
     const container = trackRef.current;
     if (container) {
@@ -78,10 +125,6 @@ export default function VerticalShowcaseSlideshow() {
       }
     }
   };
-
-  if (images.length === 0) {
-    return null;
-  }
 
   return (
     <section
@@ -101,7 +144,7 @@ export default function VerticalShowcaseSlideshow() {
             </h2>
           </div>
 
-          {images.length > 1 ? (
+          {!loading && displayedImages.length > 1 ? (
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -123,49 +166,95 @@ export default function VerticalShowcaseSlideshow() {
           ) : null}
         </div>
 
-        <div
-          ref={trackRef}
-          className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {images.map((item, idx) => (
+        {error ? (
+          <div
+            role="status"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#ad6d6d]" strokeWidth={1.75} />
+              <span>
+                Unable to load live gallery updates right now. Showing featured sample moments.
+              </span>
+            </div>
             <button
-              key={item._id || idx}
               type="button"
-              onClick={() => setLightboxItem(item)}
-              className="group relative aspect-[3/4] w-[72%] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-100 text-left sm:w-[44%] md:w-[31%] lg:w-[23.8%]"
+              onClick={() => {
+                setLoading(true);
+                loadImages();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100"
             >
-              <img
-                src={item.imageUrl}
-                alt={item.caption || `Celebration highlight ${idx + 1}`}
-                loading="lazy"
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-              />
-              {item.caption ? (
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-4">
-                  <p className="truncate text-xs font-medium text-white">{item.caption}</p>
-                </div>
-              ) : null}
+              <RefreshCw className="h-3 w-3" strokeWidth={1.75} />
+              Retry
             </button>
-          ))}
-        </div>
+          </div>
+        ) : usingFallback ? (
+          <p className="mt-2 text-xs text-slate-500">
+            Featured sample moments. Live showcase uploads appear here automatically once added.
+          </p>
+        ) : null}
 
-        {images.length > 1 ? (
-          <div className="mt-5 flex items-center justify-center gap-1.5">
-            {images.map((item, idx) => (
-              <button
-                key={item._id || idx}
-                type="button"
-                aria-label={`Go to slide ${idx + 1}`}
-                onClick={() => scrollToSlide(idx)}
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === activeIndex
-                    ? "w-6 bg-[#ad6d6d]"
-                    : "w-1.5 bg-slate-300 hover:bg-slate-400"
-                }`}
+        {loading ? (
+          <div className="mt-7 flex gap-4 overflow-hidden pb-2">
+            {[0, 1, 2, 3].map((slot) => (
+              <div
+                key={slot}
+                className="aspect-[3/4] w-[72%] shrink-0 animate-pulse rounded-2xl border border-slate-200 bg-slate-100 sm:w-[44%] md:w-[31%] lg:w-[23.8%]"
               />
             ))}
           </div>
-        ) : null}
+        ) : (
+          <>
+            <div
+              ref={trackRef}
+              className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {displayedImages.map((item, idx) => (
+                <button
+                  key={item._id || idx}
+                  type="button"
+                  onClick={() => setLightboxItem(item)}
+                  className="group relative aspect-[3/4] w-[72%] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-100 text-left sm:w-[44%] md:w-[31%] lg:w-[23.8%]"
+                >
+                  <img
+                    src={item.imageUrl}
+                    alt={item.caption || `Celebration highlight ${idx + 1}`}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = celebrationEventImage;
+                    }}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  {item.caption ? (
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-4">
+                      <p className="truncate text-xs font-medium text-white">{item.caption}</p>
+                    </div>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+
+            {displayedImages.length > 1 ? (
+              <div className="mt-5 flex items-center justify-center gap-1.5">
+                {displayedImages.map((item, idx) => (
+                  <button
+                    key={item._id || idx}
+                    type="button"
+                    aria-label={`Go to slide ${idx + 1}`}
+                    onClick={() => scrollToSlide(idx)}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === activeIndex
+                        ? "w-6 bg-[#ad6d6d]"
+                        : "w-1.5 bg-slate-300 hover:bg-slate-400"
+                    }`}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
 
       {lightboxItem ? (
@@ -190,6 +279,10 @@ export default function VerticalShowcaseSlideshow() {
             <img
               src={lightboxItem.imageUrl}
               alt={lightboxItem.caption || "Showcase highlight"}
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = celebrationEventImage;
+              }}
               className="aspect-[3/4] w-full object-cover"
             />
             {lightboxItem.caption ? (
