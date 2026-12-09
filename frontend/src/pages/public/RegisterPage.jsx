@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -26,11 +26,17 @@ const ROLE_OPTIONS = [
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
-  const initialRole = ROLE_OPTIONS.some((r) => r.key === searchParams.get("role"))
-    ? searchParams.get("role")
-    : USER_ROLES.USER;
+  const requestedRole = searchParams.get("role");
+  const hasLockedRole = ROLE_OPTIONS.some((r) => r.key === requestedRole);
+  const initialRole = hasLockedRole ? requestedRole : USER_ROLES.USER;
 
   const [role, setRole] = useState(initialRole);
+
+  useEffect(() => {
+    if (ROLE_OPTIONS.some((r) => r.key === requestedRole)) {
+      setRole(requestedRole);
+    }
+  }, [requestedRole]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [vendorCategories, setVendorCategories] = useState(["Photographer"]);
@@ -124,30 +130,32 @@ export default function RegisterPage() {
         </div>
 
         <h1 className="mt-6 font-serif text-3xl font-bold tracking-tight text-stone-900">
-          Create account
+          {isVendor ? "Create business account" : "Create account"}
         </h1>
 
-        <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50/80 p-1">
-          {ROLE_OPTIONS.map((option) => {
-            const Icon = option.icon;
-            const selected = role === option.key;
-            return (
-              <button
-                key={option.key}
-                type="button"
-                onClick={() => setRole(option.key)}
-                className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                  selected
-                    ? "bg-[#ad6d6d] text-white shadow-xs"
-                    : "text-stone-600 hover:bg-white hover:text-stone-900"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span>{option.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {!hasLockedRole ? (
+          <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50/80 p-1">
+            {ROLE_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              const selected = role === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  onClick={() => setRole(option.key)}
+                  className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    selected
+                      ? "bg-[#ad6d6d] text-white shadow-xs"
+                      : "text-stone-600 hover:bg-white hover:text-stone-900"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         {errorMessage ? (
           <div
