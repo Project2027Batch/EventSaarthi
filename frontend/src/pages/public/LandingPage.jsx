@@ -115,7 +115,7 @@ export default function LandingPage() {
 
       <section className="relative flex min-h-[480px] w-full items-center overflow-hidden bg-slate-950 sm:min-h-[520px]">
         <img
-          src={heroEventImage}
+          src="/home-page-image/home-page-image.webp"
           alt="Event venue with ambient lighting"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
