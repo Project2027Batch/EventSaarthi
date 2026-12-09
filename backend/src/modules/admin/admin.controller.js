@@ -1,6 +1,7 @@
 import { User } from '../auth/user.model.js';
 import { Vendor } from '../vendors/vendor.model.js';
 import { Package } from '../vendors/package.model.js';
+import { CallbackRequest } from '../callbacks/callback.model.js';
 import { recordAdminAudit } from '../../database/roleProfiles.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { ApiResponse } from '../../utils/ApiResponse.js';
@@ -13,7 +14,8 @@ import {
   queryAllEnquiries,
   queryAllPackages,
   queryAllUsers,
-  queryAllVendors
+  queryAllVendors,
+  queryCallbackRequests
 } from './admin.service.js';
 
 export const getAnalytics = asyncHandler(async (req, res) => {
@@ -152,4 +154,37 @@ export const listAuditLogs = asyncHandler(async (req, res) => {
   const limit = Math.min(100, Number.parseInt(req.query.limit || '25', 10) || 25);
   const result = await queryAdminAuditLogs({ page, limit });
   res.status(200).json(new ApiResponse(200, result, 'Audit logs retrieved'));
+});
+
+export const listCallbackRequests = asyncHandler(async (req, res) => {
+  const page = Number.parseInt(req.query.page || '1', 10) || 1;
+  const limit = Math.min(100, Number.parseInt(req.query.limit || '20', 10) || 20);
+  const status = req.query.status || undefined;
+  const result = await queryCallbackRequests({ status, page, limit });
+  res.status(200).json(new ApiResponse(200, result, 'Callback requests retrieved'));
+});
+
+export const updateCallbackRequest = asyncHandler(async (req, res) => {
+  const { status, adminNote } = req.validated.body;
+  const updated = await CallbackRequest.findByIdAndUpdate(
+    req.validated.params.id,
+    {
+      $set: {
+        status,
+        ...(adminNote !== undefined ? { adminNote } : {})
+      }
+    },
+    { new: true, runValidators: true }
+  );
+  if (!updated) {
+    throw new ApiError(404, 'Callback request not found');
+  }
+  await recordAdminAudit({
+    adminUserId: req.user._id,
+    action: `CALLBACK_${status}`,
+    targetType: 'CALLBACK',
+    targetId: updated._id,
+    details: { status, adminNote: adminNote || null }
+  });
+  res.status(200).json(new ApiResponse(200, updated, 'Callback request updated'));
 });

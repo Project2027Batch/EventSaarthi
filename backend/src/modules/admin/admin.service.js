@@ -8,6 +8,7 @@ import { Enquiry } from '../enquiries/enquiry.model.js';
 import { Quote } from '../quotes/quote.model.js';
 import { Booking } from '../bookings/booking.model.js';
 import { Payment } from '../payments/payment.model.js';
+import { CallbackRequest } from '../callbacks/callback.model.js';
 import { escapeRegex } from '../vendors/vendors.service.js';
 
 /**
@@ -27,6 +28,7 @@ export async function getPlatformAnalytics() {
     totalWorkspaces,
     totalCustomerProfiles,
     auditLogCount,
+    pendingCallbacks,
     recentUsers,
     recentVendors,
     recentBookings
@@ -56,6 +58,7 @@ export async function getPlatformAnalytics() {
     Workspace.countDocuments(),
     CustomerProfile.countDocuments(),
     AdminAuditLog.countDocuments(),
+    CallbackRequest.countDocuments({ status: 'PENDING' }),
     User.find()
       .select('name email role city isSuspended createdAt')
       .sort({ createdAt: -1 })
@@ -115,6 +118,7 @@ export async function getPlatformAnalytics() {
     totalWorkspaces,
     totalCustomerProfiles,
     auditLogCount,
+    pendingCallbacks,
     totalRevenue: paymentTotals[0]?.totalRevenue || 0,
     platformFees: paymentTotals[0]?.platformFees || 0,
     recentUsers,
@@ -378,6 +382,31 @@ export async function queryAdminAuditLogs({ page = 1, limit = 25 } = {}) {
 
   return {
     logs,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit)
+    }
+  };
+}
+
+/**
+ * Lists callback requests submitted by visitors/customers for admin follow-up.
+ */
+export async function queryCallbackRequests({ status, page = 1, limit = 20 } = {}) {
+  const filter = status ? { status } : {};
+  const [callbacks, total] = await Promise.all([
+    CallbackRequest.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    CallbackRequest.countDocuments(filter)
+  ]);
+
+  return {
+    callbacks,
     pagination: {
       page,
       limit,

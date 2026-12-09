@@ -6,9 +6,21 @@
 }
 
 @layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+  }
+
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    overscroll-behavior-y: none;
   }
 
   h1,

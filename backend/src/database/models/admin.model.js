@@ -50,7 +50,7 @@ const adminAuditLogSchema = new mongoose.Schema(
     action: { type: String, required: true, trim: true, maxlength: 120 },
     targetType: {
       type: String,
-      enum: ['VENDOR', 'USER', 'BOOKING', 'PACKAGE', 'CATALOG'],
+      enum: ['VENDOR', 'USER', 'BOOKING', 'PACKAGE', 'CATALOG', 'CALLBACK'],
       required: true,
       index: true
     },

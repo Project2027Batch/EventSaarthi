@@ -39,4 +39,9 @@ export const communicationService = {
     });
     return unwrapPayload(response);
   },
+
+  async submitCallbackRequest(payload) {
+    const response = await api.post("/callbacks", payload);
+    return unwrapPayload(response);
+  },
 };

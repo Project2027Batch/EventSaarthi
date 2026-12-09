@@ -23,4 +23,5 @@ export { Payment } from '../../modules/payments/payment.model.js';
 export { Conversation } from '../../modules/messages/conversation.model.js';
 export { Message } from '../../modules/messages/message.model.js';
 export { Notification } from '../../modules/notifications/notification.model.js';
+export { CallbackRequest } from '../../modules/callbacks/callback.model.js';
 export { Review } from '../../modules/reviews/review.model.js';

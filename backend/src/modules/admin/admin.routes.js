@@ -9,18 +9,22 @@ import {
   listAllEnquiries,
   listAllPackages,
   listAuditLogs,
+  listCallbackRequests,
   listPendingVendors,
   listUsers,
   listVendors,
+  updateCallbackRequest,
   updateUserAccess,
   verifyVendor
 } from './admin.controller.js';
 import {
   adminBookingsQuerySchema,
+  adminCallbackUpdateSchema,
   adminPackagesQuerySchema,
   adminUserUpdateSchema,
   adminUsersQuerySchema,
   adminVendorsQuerySchema,
+  callbackIdParamsSchema,
   packageIdParamsSchema,
   userIdParamsSchema,
   vendorIdParamsSchema,
@@ -55,5 +59,12 @@ router.delete(
   deletePackageByAdmin
 );
 router.get('/audit-logs', listAuditLogs);
+router.get('/callbacks', listCallbackRequests);
+router.patch(
+  '/callbacks/:id',
+  validate(callbackIdParamsSchema, 'params'),
+  validate(adminCallbackUpdateSchema),
+  updateCallbackRequest
+);
 
 export default router;

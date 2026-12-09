@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  CalendarCheck2,
-  CheckCircle2,
-  MapPin,
-  ShieldCheck,
-  Star,
-} from "lucide-react";
 import celebrationEventImage from "../../assets/event-celebration.jpg";
+import CallbackPopup from "../../components/common/CallbackPopup";
 import EmptyState from "../../components/common/EmptyState";
 import EnquiryModal from "../../components/common/EnquiryModal";
 import ErrorState from "../../components/common/ErrorState";
@@ -69,10 +62,9 @@ export default function PublicVendorPortfolioPage() {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           to="/vendors"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-950"
+          className="inline-block text-xs font-semibold text-slate-600 hover:text-slate-950"
         >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Back to Marketplace
+          ← Back to Vendors
         </Link>
 
         {loading ? (
@@ -107,40 +99,33 @@ export default function PublicVendorPortfolioPage() {
                     <StatusBadge status={vendor.verificationStatus} />
                   </div>
 
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      {vendor.location?.address}, {vendor.location?.city}, {vendor.location?.state}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                    <span>
+                      {[vendor.location?.address, vendor.location?.city, vendor.location?.state]
+                        .filter(Boolean)
+                        .join(", ")}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                      {Number(vendor.ratingAvg || 0).toFixed(1)} ({vendor.reviewCount || 0} reviews)
+                    <span>·</span>
+                    <span className="font-semibold text-slate-800">
+                      {Number(vendor.ratingAvg || 0).toFixed(1)} / 5 ({vendor.reviewCount || 0})
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                      {vendor.experienceYears || 0} years experience
-                    </span>
+                    <span>·</span>
+                    <span>{vendor.experienceYears || 0} yrs experience</span>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {(vendor.professions || []).map((prof) => (
-                      <span
-                        key={prof}
-                        className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700"
-                      >
-                        {prof}
-                      </span>
-                    ))}
-                  </div>
+                  {Array.isArray(vendor.professions) && vendor.professions.length > 0 ? (
+                    <p className="mt-2 text-xs font-medium text-indigo-600">
+                      {vendor.professions.join(" · ")}
+                    </p>
+                  ) : null}
                 </div>
 
                 <button
                   type="button"
                   onClick={handleOpenEnquiry}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-xs font-semibold text-white transition hover:bg-slate-800"
+                  className="rounded-xl bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
                 >
-                  <CalendarCheck2 className="h-4 w-4" strokeWidth={1.75} />
-                  Send Enquiry & Request Quote
+                  Send Enquiry
                 </button>
               </div>
 
@@ -152,7 +137,7 @@ export default function PublicVendorPortfolioPage() {
             </section>
 
             <section className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Service Packages</h2>
+              <h2 className="text-lg font-semibold text-slate-900">Packages</h2>
               {Array.isArray(vendor.packages) && vendor.packages.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {vendor.packages.map((pkg) => (
@@ -185,12 +170,8 @@ export default function PublicVendorPortfolioPage() {
                         {Array.isArray(pkg.deliverables) && pkg.deliverables.length > 0 ? (
                           <ul className="mt-3 space-y-1">
                             {pkg.deliverables.map((item) => (
-                              <li
-                                key={item}
-                                className="flex items-center gap-1.5 text-xs text-slate-700"
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                                {item}
+                              <li key={item} className="text-xs text-slate-600">
+                                • {item}
                               </li>
                             ))}
                           </ul>
@@ -201,15 +182,15 @@ export default function PublicVendorPortfolioPage() {
                 </div>
               ) : (
                 <EmptyState
-                  title="No packages published yet"
-                  description="Send an enquiry above to request a custom quotation from this vendor."
+                  title="No packages yet"
+                  description="Send an enquiry to request a custom quote."
                 />
               )}
             </section>
 
             {Array.isArray(vendor.portfolio) && vendor.portfolio.length > 0 ? (
               <section className="space-y-4">
-                <h2 className="text-lg font-bold text-slate-900">Portfolio Gallery</h2>
+                <h2 className="text-lg font-semibold text-slate-900">Portfolio</h2>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {vendor.portfolio.map((item, index) => (
                     <div
@@ -228,12 +209,9 @@ export default function PublicVendorPortfolioPage() {
             ) : null}
 
             <section className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Customer Reviews</h2>
+              <h2 className="text-lg font-semibold text-slate-900">Reviews</h2>
               {reviews.length === 0 ? (
-                <EmptyState
-                  title="No reviews yet"
-                  description="Reviews from completed customer bookings will appear here."
-                />
+                <EmptyState title="No reviews yet" />
               ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {reviews.map((review) => (
@@ -245,8 +223,7 @@ export default function PublicVendorPortfolioPage() {
                         <p className="text-sm font-semibold text-slate-900">
                           {review.customerId?.name || "Verified Customer"}
                         </p>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                        <span className="text-xs font-semibold text-slate-700">
                           {review.rating}/5
                         </span>
                       </div>
@@ -274,6 +251,7 @@ export default function PublicVendorPortfolioPage() {
       ) : null}
 
       <Footer />
+      <CallbackPopup />
     </div>
   );
 }

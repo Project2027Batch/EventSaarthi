@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ClipboardList, FileText, Gavel, Mail, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { ClipboardList, FileText, Gavel, Mail, PhoneCall, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import DataTable from "../../components/common/DataTable";
 import Modal from "../../components/common/Modal";
 import StatusBadge from "../../components/common/StatusBadge";
@@ -19,6 +19,7 @@ export default function AdminOversightPage() {
   const [activeTab, setActiveTab] = useState("bookings");
   const [bookings, setBookings] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
+  const [callbacks, setCallbacks] = useState([]);
   const [packages, setPackages] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -44,6 +45,9 @@ export default function AdminOversightPage() {
       } else if (activeTab === "enquiries") {
         const res = await adminService.getAllEnquiries();
         setEnquiries(Array.isArray(res?.enquiries) ? res.enquiries : []);
+      } else if (activeTab === "callbacks") {
+        const res = await adminService.getCallbackRequests();
+        setCallbacks(Array.isArray(res?.callbacks) ? res.callbacks : []);
       } else if (activeTab === "packages") {
         const res = await adminService.getAllPackages();
         setPackages(Array.isArray(res?.packages) ? res.packages : []);
@@ -251,6 +255,7 @@ export default function AdminOversightPage() {
         {[
           { key: "bookings", label: "All Bookings", icon: ClipboardList },
           { key: "enquiries", label: "All Enquiries", icon: Mail },
+          { key: "callbacks", label: "Call Requests", icon: PhoneCall },
           { key: "packages", label: "Vendor Packages", icon: ShieldAlert },
           { key: "catalog", label: "Categories & Services", icon: Plus },
           { key: "audit", label: "Admin Audit Logs", icon: FileText },
@@ -330,6 +335,80 @@ export default function AdminOversightPage() {
           emptyIcon={Mail}
           emptyTitle="No customer enquiries yet"
           emptyDescription="Enquiries submitted by customers to vendors will appear here."
+        />
+      ) : null}
+
+      {activeTab === "callbacks" ? (
+        <DataTable
+          columns={[
+            {
+              key: "caller",
+              label: "Caller",
+              render: (row) => (
+                <div>
+                  <p className="font-semibold text-slate-900">{row.name}</p>
+                  <p className="text-xs text-slate-500">{row.phone}</p>
+                </div>
+              ),
+            },
+            {
+              key: "event",
+              label: "Event & City",
+              render: (row) => (
+                <div>
+                  <p className="font-medium text-slate-800">{row.eventType || "Event"}</p>
+                  <p className="text-xs text-slate-500">{row.city || "--"}</p>
+                </div>
+              ),
+            },
+            {
+              key: "preferredTime",
+              label: "Preferred Time",
+              render: (row) => (
+                <div className="text-xs text-slate-600">
+                  <p>{row.preferredTime || "Anytime"}</p>
+                  {row.notes ? <p className="mt-0.5 text-slate-400">{row.notes}</p> : null}
+                </div>
+              ),
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: (row) => <StatusBadge status={row.status} />,
+            },
+            {
+              key: "actions",
+              label: "Update",
+              render: (row) => (
+                <select
+                  value={row.status}
+                  onChange={async (e) => {
+                    try {
+                      await adminService.updateCallbackRequest(row._id, {
+                        status: e.target.value,
+                      });
+                      await loadData();
+                    } catch (err) {
+                      setError(getApiErrorMessage(err, "Unable to update call request status."));
+                    }
+                  }}
+                  className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800"
+                >
+                  <option value="PENDING">PENDING</option>
+                  <option value="CONTACTED">CONTACTED</option>
+                  <option value="COMPLETED">COMPLETED</option>
+                  <option value="CLOSED">CLOSED</option>
+                </select>
+              ),
+            },
+          ]}
+          data={callbacks}
+          loading={loading}
+          error={error}
+          onRetry={loadData}
+          emptyIcon={PhoneCall}
+          emptyTitle="No call requests yet"
+          emptyDescription="Visitor and customer callback requests submitted from the right-side popup appear here."
         />
       ) : null}
 
