@@ -102,51 +102,50 @@ export default function PrivacyPolicyPage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        <div className="space-y-6">
-          {PRIVACY_SECTIONS.map((section) => (
-            <section
-              key={section.title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
-            >
-              <h2 className="text-lg font-bold tracking-tight text-slate-950">{section.title}</h2>
-              {section.body?.map((paragraph) => (
-                <p
-                  key={paragraph}
-                  className="mt-3 text-sm leading-relaxed text-slate-600"
-                >
-                  {paragraph}
-                </p>
-              ))}
-              {section.items ? (
-                <ul className="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-slate-600">
-                  {section.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </section>
-          ))}
-        </div>
-
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 text-sm">
-          <p className="text-slate-600">
-            Looking for cancellation or payment refund details?
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/refund-policy"
-              className="rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#995c5c]"
-            >
-              View Refund Policy
-            </Link>
-            <Link
-              to="/about"
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              About EventSaarthi
-            </Link>
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 md:p-10">
+          <div className="divide-y divide-slate-200/80">
+            {PRIVACY_SECTIONS.map((section) => (
+              <section key={section.title} className="py-7 first:pt-0 last:pb-0">
+                <h2 className="text-lg font-bold tracking-tight text-slate-950">{section.title}</h2>
+                {section.body?.map((paragraph) => (
+                  <p
+                    key={paragraph}
+                    className="mt-3 text-sm leading-relaxed text-slate-600"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+                {section.items ? (
+                  <ul className="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-slate-600">
+                    {section.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </section>
+            ))}
           </div>
-        </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-6 text-sm">
+            <p className="text-slate-600">
+              Looking for cancellation or payment refund details?
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/refund-policy"
+                className="rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#995c5c]"
+              >
+                View Refund Policy
+              </Link>
+              <Link
+                to="/about"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                About EventSaarthi
+              </Link>
+            </div>
+          </div>
+        </article>
       </main>
 
       <Footer />
