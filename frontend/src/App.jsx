@@ -9,10 +9,13 @@ import AdminOverviewPage from "./pages/admin/AdminOverviewPage";
 import AdminPublicViewPage from "./pages/admin/AdminPublicViewPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminVendorsPage from "./pages/admin/AdminVendorsPage";
+import AboutPage from "./pages/public/AboutPage";
 import LandingPage from "./pages/public/LandingPage";
 import LoginPage from "./pages/public/LoginPage";
+import PrivacyPolicyPage from "./pages/public/PrivacyPolicyPage";
 import PublicVendorPortfolioPage from "./pages/public/PublicVendorPortfolioPage";
 import PublicVendorsPage from "./pages/public/PublicVendorsPage";
+import RefundPolicyPage from "./pages/public/RefundPolicyPage";
 import RegisterPage from "./pages/public/RegisterPage";
 import UserBookingsPage from "./pages/user/UserBookingsPage";
 import UserMarketplacePage from "./pages/user/UserMarketplacePage";
@@ -29,13 +32,17 @@ function ScrollToTop() {
 
   useEffect(() => {
     if (hash) {
-      const target = document.getElementById(hash.slice(1));
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
+      const id = hash.slice(1);
+      const timer = setTimeout(() => {
+        const target = document.getElementById(id);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 60);
+      return () => clearTimeout(timer);
     }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    return undefined;
   }, [pathname, hash]);
 
   return null;
@@ -69,6 +76,9 @@ export default function App() {
           <Route path="/vendors" element={<PublicVendorsPage />} />
           <Route path="/vendors/:category" element={<PublicVendorsPage />} />
           <Route path="/vendor/:vendorId" element={<PublicVendorPortfolioPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/refund-policy" element={<RefundPolicyPage />} />
 
           <Route element={<GuestOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />
