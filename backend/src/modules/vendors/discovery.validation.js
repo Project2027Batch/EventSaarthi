@@ -17,7 +17,7 @@ const optionalNonnegativeNumber = z.preprocess(
 );
 
 const verifiedOnlySchema = z.preprocess((value) => {
-  if (value === undefined) return true;
+  if (value === undefined) return false;
   if (value === 'true') return true;
   if (value === 'false') return false;
   return value;
