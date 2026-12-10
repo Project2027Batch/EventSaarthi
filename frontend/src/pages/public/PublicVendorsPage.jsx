@@ -29,6 +29,14 @@ export default function PublicVendorsPage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    setKeyword(searchParams.get("keyword") || "");
+    setCity(searchParams.get("city") || "");
+    setProfession(searchParams.get("profession") || "");
+    setCategoryId(searchParams.get("categoryId") || "");
+    setAvailableDate(searchParams.get("date") || "");
+  }, [searchParams]);
+
+  useEffect(() => {
     catalogService
       .getCategories()
       .then((list) => setCategories(Array.isArray(list) ? list : []))
@@ -46,7 +54,6 @@ export default function PublicVendorsPage() {
         categoryId: categoryId || undefined,
         availableDate: availableDate || undefined,
         sortBy,
-        verifiedOnly: true,
         limit: 24,
       });
       setVendors(Array.isArray(response?.vendors) ? response.vendors : []);
@@ -79,10 +86,19 @@ export default function PublicVendorsPage() {
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-2 border-b border-slate-200 pb-5 sm:flex-row sm:items-end">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950">Marketplace</h1>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+              {profession ? `${profession} Vendors` : "Marketplace"}
+            </h1>
+            {profession ? (
+              <p className="mt-1 text-xs text-slate-500">
+                Explore {profession.toLowerCase()} covers, reference portfolios, and pricing packages.
+              </p>
+            ) : null}
+          </div>
           {pagination ? (
             <span className="text-xs text-slate-500">
-              {pagination.total} verified vendor{pagination.total === 1 ? "" : "s"}
+              {pagination.total} vendor{pagination.total === 1 ? "" : "s"}
             </span>
           ) : null}
         </div>
@@ -173,14 +189,19 @@ export default function PublicVendorsPage() {
                   vendor.portfolio?.[0]?.url ||
                   vendor.logoUrl ||
                   celebrationEventImage;
+                const cityName =
+                  vendor.location?.city && vendor.location.city !== "Not specified"
+                    ? vendor.location.city
+                    : "";
+                const photoCount = Array.isArray(vendor.portfolio) ? vendor.portfolio.length : 0;
 
                 return (
                   <Link
                     key={vendor._id}
                     to={`/vendor/${vendor._id}`}
-                    className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-md"
+                    className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-[#ad6d6d]/50 hover:shadow-md"
                   >
-                    <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                       <img
                         src={cover}
                         alt={vendor.businessName}
@@ -190,6 +211,11 @@ export default function PublicVendorsPage() {
                         }}
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                       />
+                      {photoCount > 0 ? (
+                        <span className="absolute bottom-2.5 right-2.5 rounded-full bg-slate-950/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                          {photoCount} photo{photoCount === 1 ? "" : "s"}
+                        </span>
+                      ) : null}
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between p-5">
@@ -197,11 +223,23 @@ export default function PublicVendorsPage() {
                         <h2 className="text-base font-semibold text-slate-950">
                           {vendor.businessName}
                         </h2>
-                        <p className="mt-1 text-xs text-slate-500">
-                          {(vendor.professions || []).join(" · ")}
-                        </p>
-                        <p className="mt-1.5 text-xs text-slate-500">
-                          {vendor.location?.city || "--"} · Rating {Number(vendor.ratingAvg || 0).toFixed(1)}
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          {(vendor.professions || []).map((prof) => (
+                            <span
+                              key={prof}
+                              className="rounded-full bg-[#FAF0F0] px-2 py-0.5 text-[11px] font-medium text-[#8d5252]"
+                            >
+                              {prof}
+                            </span>
+                          ))}
+                        </div>
+                        <p className="mt-2 text-xs text-slate-500">
+                          {[
+                            cityName,
+                            `Rating ${Number(vendor.ratingAvg || 0).toFixed(1)}`,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
                       </div>
 
@@ -211,7 +249,7 @@ export default function PublicVendorsPage() {
                             ? `From ${formatCurrency(vendor.minPackagePrice)}`
                             : `${vendor.packageCount || 0} packages`}
                         </span>
-                        <span className="font-medium text-slate-700">View →</span>
+                        <span className="font-semibold text-[#8d5252]">View Portfolio →</span>
                       </div>
                     </div>
                   </Link>

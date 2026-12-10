@@ -40,6 +40,8 @@ export const listVendors = asyncHandler(async (req, res) => {
 
   if (verifiedOnly) {
     vendorFilter.verificationStatus = 'Verified';
+  } else {
+    vendorFilter.verificationStatus = { $nin: ['Suspended', 'Rejected'] };
   }
   if (city) {
     vendorFilter['location.city'] = {
@@ -272,7 +274,6 @@ export const updateVendor = asyncHandler(async (req, res) => {
     const resultingBusinessName = profileUpdates.businessName || vendor.businessName;
     const resultingProfessions = profileUpdates.professions || vendor.professions;
     const resultingLocation = profileUpdates.location || vendor.location;
-    const resultingDocuments = profileUpdates.documents || vendor.documents;
     const hasLocation = Boolean(
       resultingLocation?.city
       && resultingLocation?.state
@@ -280,10 +281,10 @@ export const updateVendor = asyncHandler(async (req, res) => {
       && resultingLocation?.coordinates?.coordinates?.length === 2
     );
 
-    if (!resultingBusinessName || !resultingProfessions?.length || !hasLocation || !resultingDocuments?.length) {
+    if (!resultingBusinessName || !resultingProfessions?.length || !hasLocation) {
       throw new ApiError(
         400,
-        'Business name, profession, complete location, and at least one document are required for verification'
+        'Business name, profession, and complete location are required for verification'
       );
     }
 

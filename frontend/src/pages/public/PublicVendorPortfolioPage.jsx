@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import celebrationEventImage from "../../assets/event-celebration.jpg";
 import CallbackPopup from "../../components/common/CallbackPopup";
 import EmptyState from "../../components/common/EmptyState";
@@ -25,6 +26,7 @@ export default function PublicVendorPortfolioPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   const loadVendorProfile = useCallback(async () => {
     setLoading(true);
@@ -55,16 +57,24 @@ export default function PublicVendorPortfolioPage() {
     setEnquiryOpen(true);
   };
 
+  const portfolioItems = Array.isArray(vendor?.portfolio) ? vendor.portfolio : [];
+  const primaryCategory = vendor?.professions?.[0] || "";
+  const locationParts = [
+    vendor?.location?.address,
+    vendor?.location?.city,
+    vendor?.location?.state,
+  ].filter((part) => part && part !== "Not specified");
+
   return (
     <div className="min-h-screen bg-slate-50/60 text-slate-900">
       <Navbar />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
-          to="/vendors"
-          className="inline-block text-xs font-semibold text-slate-600 hover:text-slate-950"
+          to={primaryCategory ? `/vendors?profession=${encodeURIComponent(primaryCategory)}` : "/vendors"}
+          className="inline-block text-xs font-semibold text-slate-600 hover:text-[#8d5252]"
         >
-          ← Back to Vendors
+          ← Back to {primaryCategory ? `${primaryCategory} Vendors` : "Vendors"}
         </Link>
 
         {loading ? (
@@ -82,7 +92,7 @@ export default function PublicVendorPortfolioPage() {
                 <img
                   src={
                     vendor.coverImageUrl ||
-                    vendor.portfolio?.[0]?.url ||
+                    portfolioItems[0]?.url ||
                     celebrationEventImage
                   }
                   alt={vendor.businessName}
@@ -100,34 +110,47 @@ export default function PublicVendorPortfolioPage() {
                     <h1 className="text-2xl font-bold tracking-tight text-slate-950">
                       {vendor.businessName}
                     </h1>
-                    <StatusBadge status={vendor.verificationStatus} />
+                    {vendor.verificationStatus === "Verified" ? (
+                      <StatusBadge status={vendor.verificationStatus} />
+                    ) : null}
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                    <span>
-                      {[vendor.location?.address, vendor.location?.city, vendor.location?.state]
-                        .filter(Boolean)
-                        .join(", ")}
-                    </span>
-                    <span>·</span>
+                    {locationParts.length > 0 ? (
+                      <>
+                        <span>{locationParts.join(", ")}</span>
+                        <span>·</span>
+                      </>
+                    ) : null}
                     <span className="font-semibold text-slate-800">
                       {Number(vendor.ratingAvg || 0).toFixed(1)} / 5 ({vendor.reviewCount || 0})
                     </span>
-                    <span>·</span>
-                    <span>{vendor.experienceYears || 0} yrs experience</span>
+                    {vendor.experienceYears ? (
+                      <>
+                        <span>·</span>
+                        <span>{vendor.experienceYears} yrs experience</span>
+                      </>
+                    ) : null}
                   </div>
 
                   {Array.isArray(vendor.professions) && vendor.professions.length > 0 ? (
-                    <p className="mt-2 text-xs font-medium text-indigo-600">
-                      {vendor.professions.join(" · ")}
-                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {vendor.professions.map((prof) => (
+                        <span
+                          key={prof}
+                          className="rounded-full bg-[#FAF0F0] px-2.5 py-0.5 text-xs font-medium text-[#8d5252]"
+                        >
+                          {prof}
+                        </span>
+                      ))}
+                    </div>
                   ) : null}
                 </div>
 
                 <button
                   type="button"
                   onClick={handleOpenEnquiry}
-                  className="rounded-xl bg-slate-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+                  className="rounded-xl bg-[#ad6d6d] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#965858]"
                 >
                   Send Enquiry
                 </button>
@@ -154,7 +177,7 @@ export default function PublicVendorPortfolioPage() {
                           <div>
                             <h3 className="text-base font-semibold text-slate-950">{pkg.title}</h3>
                             {pkg.serviceId?.name ? (
-                              <p className="text-xs font-medium text-indigo-600">
+                              <p className="text-xs font-medium text-[#8d5252]">
                                 {pkg.serviceId.name}
                               </p>
                             ) : null}
@@ -192,14 +215,21 @@ export default function PublicVendorPortfolioPage() {
               )}
             </section>
 
-            {Array.isArray(vendor.portfolio) && vendor.portfolio.length > 0 ? (
+            {portfolioItems.length > 0 ? (
               <section className="space-y-4">
-                <h2 className="text-lg font-semibold text-slate-900">Portfolio</h2>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {vendor.portfolio.map((item, index) => (
-                    <div
+                <div className="flex items-center gap-2.5">
+                  <h2 className="text-lg font-semibold text-slate-900">Portfolio Gallery</h2>
+                  <span className="rounded-full bg-[#FAF0F0] px-2.5 py-0.5 text-xs font-semibold text-[#8d5252]">
+                    {portfolioItems.length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                  {portfolioItems.map((item, index) => (
+                    <button
+                      type="button"
                       key={`${item.url}-${index}`}
-                      className="aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                      onClick={() => setLightboxIndex(index)}
+                      className="group aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100 text-left focus:outline-none focus:ring-2 focus:ring-[#ad6d6d]"
                     >
                       <img
                         src={item.url}
@@ -208,9 +238,9 @@ export default function PublicVendorPortfolioPage() {
                           event.currentTarget.onerror = null;
                           event.currentTarget.src = celebrationEventImage;
                         }}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
-                    </div>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -256,6 +286,68 @@ export default function PublicVendorPortfolioPage() {
           onClose={() => setEnquiryOpen(false)}
           vendor={vendor}
         />
+      ) : null}
+
+      {lightboxIndex !== null && portfolioItems[lightboxIndex] ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4"
+          onClick={() => setLightboxIndex(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(null)}
+            aria-label="Close image preview"
+            className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          {portfolioItems.length > 1 ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIndex((prev) =>
+                  prev === 0 ? portfolioItems.length - 1 : prev - 1
+                );
+              }}
+              aria-label="Previous photo"
+              className="absolute left-4 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+          ) : null}
+
+          <div
+            className="max-h-[85vh] max-w-4xl overflow-hidden rounded-xl bg-black"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={portfolioItems[lightboxIndex].url}
+              alt={`${vendor?.businessName || "Vendor"} reference ${lightboxIndex + 1}`}
+              className="max-h-[82vh] max-w-full object-contain"
+            />
+            <div className="px-4 py-2 text-center text-xs text-slate-300">
+              Photo {lightboxIndex + 1} of {portfolioItems.length}
+            </div>
+          </div>
+
+          {portfolioItems.length > 1 ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIndex((prev) =>
+                  prev === portfolioItems.length - 1 ? 0 : prev + 1
+                );
+              }}
+              aria-label="Next photo"
+              className="absolute right-4 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       <Footer />

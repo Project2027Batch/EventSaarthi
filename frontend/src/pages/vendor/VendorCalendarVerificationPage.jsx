@@ -37,16 +37,17 @@ export default function VendorCalendarVerificationPage() {
       const data = await vendorService.getMyProfile();
       setProfile(data);
       if (data) {
+        const cleanField = (val) => (!val || val === "Not specified" ? "" : val);
         setForm((prev) => ({
           businessName: data.businessName || "",
           phone: prev.phone || "",
           professions: data.professions?.length ? [data.professions[0]] : prev.professions,
-          city: data.location?.city || prev.city || "",
-          state: data.location?.state || "",
-          address: data.location?.address || "",
+          city: cleanField(data.location?.city) || prev.city || "",
+          state: cleanField(data.location?.state),
+          address: cleanField(data.location?.address),
           longitude: String(data.location?.coordinates?.coordinates?.[0] ?? 77.209),
           latitude: String(data.location?.coordinates?.coordinates?.[1] ?? 28.6139),
-          experienceYears: String(data.experienceYears ?? 0),
+          experienceYears: String(data.experienceYears ?? ""),
           about: data.about || "",
         }));
       }
