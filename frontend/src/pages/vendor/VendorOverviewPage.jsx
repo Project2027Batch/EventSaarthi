@@ -121,6 +121,9 @@ export default function VendorOverviewPage() {
   const selectedCategories = profile?.professions?.length
     ? profile.professions
     : user?.vendorCategories || [];
+  const visibleProfessions = VENDOR_PROFESSION_LIST.filter((prof) =>
+    selectedCategories.includes(prof.key),
+  );
 
   return (
     <div className="space-y-6">
@@ -148,7 +151,7 @@ export default function VendorOverviewPage() {
                 ))
               ) : (
                 <span className="text-xs text-slate-500">
-                  Complete your vendor profile to enable multiple vendor types
+                  Complete your business profile to get started
                 </span>
               )}
             </div>
@@ -161,11 +164,11 @@ export default function VendorOverviewPage() {
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
-            {profile ? "Edit Profile & Types" : "Setup Vendor Profile"}
+            {profile ? "Edit Profile" : "Setup Vendor Profile"}
           </Link>
           <Link
             to="/dashboard/vendor/services"
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#965858]"
           >
             <Plus className="h-4 w-4" strokeWidth={1.75} />
             Add Package
@@ -177,10 +180,11 @@ export default function VendorOverviewPage() {
         <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#ad6d6d]/25 bg-[#FAF0F0]/70 p-5 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-sm font-bold text-slate-900">
-              Complete your Multi-Type Vendor Profile
+              Complete Your Business Profile
             </h2>
             <p className="mt-1 text-xs text-slate-600">
-              Select one or multiple vendor professions (Photographer, Caterer, Decorator, Venue, Transportation, DJ), add your location & verification document, and submit for admin approval.
+              Add your studio name, city, phone number, and verification document to publish your{" "}
+              {selectedCategories[0] || "vendor"} profile.
             </p>
           </div>
           <Link
@@ -227,42 +231,51 @@ export default function VendorOverviewPage() {
       )}
 
       <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              All Vendor Type Dashboards
-            </h2>
-            <p className="text-xs text-slate-500">
-              Open or activate specialized workspace tools for any vendor category.
-            </p>
-          </div>
-          {mediaConfig?.provider === "s3" && mediaConfig?.bucket ? (
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-600">
-              S3 Bucket: {mediaConfig.bucket}
-            </span>
-          ) : null}
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">
+            Your Service Workspace
+          </h2>
+          <p className="text-xs text-slate-500">
+            Manage dedicated tools, pricing, and calendar for your assigned category.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {VENDOR_PROFESSION_LIST.map((prof) => {
-            const isEnabled = Boolean(profile?.professions?.includes(prof.key));
-            const isSelected = !isEnabled && Boolean(user?.vendorCategories?.includes(prof.key));
-            return (
-              <VendorCategoryCard
-                key={prof.key}
-                professionKey={prof.key}
-                title={prof.label}
-                subtitle={DASHBOARD_SUMMARIES[prof.key] || prof.description}
-                imageUrl={mediaConfig?.banners?.[prof.key] || ""}
-                fallbackImage={VENDOR_BANNER_FALLBACKS[prof.key] || celebrationEventImage}
-                to={`/dashboard/vendor/workspace?type=${encodeURIComponent(prof.key)}`}
-                ctaLabel={isEnabled || isSelected ? "Open Workspace →" : "Enable & Configure →"}
-                badgeText={isEnabled ? "Enabled" : isSelected ? "Selected" : "Available"}
-                badgeActive={isEnabled || isSelected}
-              />
-            );
-          })}
-        </div>
+        {visibleProfessions.length === 0 ? (
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+            <div>
+              <p className="text-sm font-semibold text-slate-900">No vendor category assigned yet</p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Choose your vendor category in Profile &amp; Verification to unlock your workspace.
+              </p>
+            </div>
+            <Link
+              to="/dashboard/vendor/calendar"
+              className="shrink-0 rounded-lg bg-[#ad6d6d] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#965858]"
+            >
+              Select Category →
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {visibleProfessions.map((prof) => {
+              const isEnabled = Boolean(profile?.professions?.includes(prof.key));
+              return (
+                <VendorCategoryCard
+                  key={prof.key}
+                  professionKey={prof.key}
+                  title={prof.label}
+                  subtitle={DASHBOARD_SUMMARIES[prof.key] || prof.description}
+                  imageUrl={mediaConfig?.banners?.[prof.key] || ""}
+                  fallbackImage={VENDOR_BANNER_FALLBACKS[prof.key] || celebrationEventImage}
+                  to={`/dashboard/vendor/workspace?type=${encodeURIComponent(prof.key)}`}
+                  ctaLabel="Open Workspace →"
+                  badgeText={isEnabled ? "Active" : "Assigned"}
+                  badgeActive
+                />
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
@@ -289,13 +302,13 @@ export default function VendorOverviewPage() {
         <section className="space-y-4 xl:col-span-5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-slate-900">
-              Multi-Type Workspaces & Leads
+              Workspace &amp; Leads
             </h2>
             <Link
               to="/dashboard/vendor/workspace"
               className="text-xs font-semibold text-[#8d5252] hover:underline"
             >
-              Open Workspaces
+              Open Workspace
             </Link>
           </div>
 
@@ -308,10 +321,10 @@ export default function VendorOverviewPage() {
                 <Layers className="h-4 w-4 text-[#ad6d6d]" />
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
-                    Profession Workspaces ({profile?.professions?.length || 0} active types)
+                    {selectedCategories[0] ? `${selectedCategories[0]} Workspace` : "Service Workspace"}
                   </p>
                   <p className="text-xs text-slate-500">
-                    Manage dedicated tools for each vendor type you operate
+                    Manage studio equipment, menus, halls, or schedule
                   </p>
                 </div>
               </div>

@@ -96,18 +96,10 @@ export default function VendorCalendarVerificationPage() {
   }, [loadProfile]);
 
   const toggleProfession = (profKey) => {
-    setForm((prev) => {
-      const exists = prev.professions.includes(profKey);
-      if (exists && prev.professions.length === 1) {
-        return prev; // At least one profession is required
-      }
-      return {
-        ...prev,
-        professions: exists
-          ? prev.professions.filter((p) => p !== profKey)
-          : [...prev.professions, profKey],
-      };
-    });
+    setForm((prev) => ({
+      ...prev,
+      professions: [profKey],
+    }));
   };
 
   const handleSaveProfile = async (submitForVerification = false) => {
@@ -231,10 +223,10 @@ export default function VendorCalendarVerificationPage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Vendor Profile, Multi-Types & Verification
+            Vendor Profile &amp; Verification
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Select multiple vendor professions, submit verification documents, and manage unavailable dates.
+            Confirm your vendor category, submit verification documents, and manage unavailable dates.
           </p>
         </div>
         {profile ? <StatusBadge status={profile.verificationStatus} /> : null}
@@ -269,7 +261,7 @@ export default function VendorCalendarVerificationPage() {
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
               <ShieldCheck className="h-5 w-5 text-[#ad6d6d]" />
               <h2 className="text-base font-semibold text-slate-900">
-                Business Profile & Multi-Type Selection
+                Business Profile
               </h2>
             </div>
 
@@ -290,11 +282,11 @@ export default function VendorCalendarVerificationPage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Vendor Types / Professions (Select one or multiple)
+                Vendor Category (Select one)
               </label>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {VENDOR_PROFESSION_LIST.map((prof) => {
-                  const checked = form.professions.includes(prof.key);
+                  const checked = form.professions[0] === prof.key;
                   return (
                     <label
                       key={prof.key}
@@ -305,9 +297,11 @@ export default function VendorCalendarVerificationPage() {
                       }`}
                     >
                       <input
-                        type="checkbox"
+                        type="radio"
+                        name="vendor-profession"
                         checked={checked}
                         onChange={() => toggleProfession(prof.key)}
+                        className="accent-[#ad6d6d]"
                       />
                       <span>{prof.label}</span>
                     </label>

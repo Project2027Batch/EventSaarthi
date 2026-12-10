@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CheckCircle2, Layers, Plus, Save } from "lucide-react";
+import { CheckCircle2, Layers, Save } from "lucide-react";
 import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonCardGrid } from "../../components/common/LoadingSkeleton";
-import { VENDOR_PROFESSIONS, VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
+import { VENDOR_PROFESSIONS } from "../../constants/eventSaarthi";
+import { useAuth } from "../../context/AuthContext";
 import { vendorService } from "../../services/vendorService";
 import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
 
@@ -63,18 +64,25 @@ function defaultDraftForProfession(professionType, workspace) {
 }
 
 export default function VendorWorkspacePage() {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedType = searchParams.get("type") || "";
   const [profile, setProfile] = useState(null);
   const [workspaces, setWorkspaces] = useState([]);
-  const [activeProfession, setActiveProfession] = useState(
-    VENDOR_PROFESSIONS[requestedType] ? requestedType : ""
-  );
+  const [activeProfession, setActiveProfession] = useState("");
   const [draft, setDraft] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState("");
+
+  const userCategories = useMemo(
+    () =>
+      Array.isArray(user?.vendorCategories)
+        ? user.vendorCategories.filter((p) => VENDOR_PROFESSIONS[p])
+        : [],
+    [user?.vendorCategories]
+  );
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -84,6 +92,7 @@ export default function VendorWorkspacePage() {
       setProfile(myProfile);
       if (!myProfile) {
         setWorkspaces([]);
+        setActiveProfession(userCategories[0] || "");
         return;
       }
 
@@ -91,18 +100,22 @@ export default function VendorWorkspacePage() {
       const list = Array.isArray(wsList) ? wsList : [];
       setWorkspaces(list);
 
-      const availableProfs = myProfile.professions || [];
+      const profileProfs = Array.isArray(myProfile.professions)
+        ? myProfile.professions.filter((p) => VENDOR_PROFESSIONS[p])
+        : [];
+      const availableProfs = profileProfs.length > 0 ? profileProfs : userCategories;
+
       setActiveProfession((prev) => {
-        if (VENDOR_PROFESSIONS[requestedType]) return requestedType;
-        if (prev && VENDOR_PROFESSIONS[prev]) return prev;
-        return availableProfs[0] || VENDOR_PROFESSION_LIST[0]?.key || "";
+        if (requestedType && availableProfs.includes(requestedType)) return requestedType;
+        if (prev && availableProfs.includes(prev)) return prev;
+        return availableProfs[0] || "";
       });
     } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to load multi-type vendor workspaces."));
+      setError(getApiErrorMessage(err, "Unable to load vendor workspace."));
     } finally {
       setLoading(false);
     }
-  }, [requestedType]);
+  }, [requestedType, userCategories]);
 
   useEffect(() => {
     loadData();
@@ -216,17 +229,23 @@ export default function VendorWorkspacePage() {
   };
 
   const profMeta = VENDOR_PROFESSIONS[activeProfession];
-  const professions = profile?.professions || [];
+  const allowedProfessions = useMemo(() => {
+    const profileProfs = Array.isArray(profile?.professions)
+      ? profile.professions.filter((p) => VENDOR_PROFESSIONS[p])
+      : [];
+    if (profileProfs.length > 0) return profileProfs;
+    return userCategories;
+  }, [profile?.professions, userCategories]);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Multi-Type Vendor Workspaces
+            {activeProfession ? `${activeProfession} Workspace` : "Service Workspace"}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Operate multiple vendor types simultaneously — switch between your active profession workspaces below.
+            Configure your service details, packages, and operational specifications.
           </p>
         </div>
 
@@ -234,8 +253,7 @@ export default function VendorWorkspacePage() {
           to="/dashboard/vendor/calendar"
           className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
-          <Plus className="h-4 w-4" />
-          Manage Vendor Types ({professions.length})
+          Edit Profile
         </Link>
       </div>
 
@@ -254,57 +272,69 @@ export default function VendorWorkspacePage() {
         <EmptyState
           icon={Layers}
           title="No vendor profile yet"
-          description="Create your vendor business profile and select your vendor professions first."
+          description="Create your vendor business profile and select your vendor category first."
           action={
             <Link
               to="/dashboard/vendor/calendar"
-              className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#965b5b]"
             >
               Setup Vendor Profile
             </Link>
           }
         />
+      ) : allowedProfessions.length === 0 ? (
+        <EmptyState
+          icon={Layers}
+          title="No vendor category assigned"
+          description="Select your vendor category in your business profile to unlock your dedicated workspace."
+          action={
+            <Link
+              to="/dashboard/vendor/calendar"
+              className="rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#965b5b]"
+            >
+              Select Vendor Category
+            </Link>
+          }
+        />
       ) : (
         <>
-          <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-            {VENDOR_PROFESSION_LIST.map((item) => {
-              const prof = item.key;
-              const isEnabled = professions.includes(prof);
-              const hasWs = workspaces.some((w) => w.professionType === prof);
-              const selected = activeProfession === prof;
-              return (
-                <button
-                  key={prof}
-                  type="button"
-                  onClick={() => {
-                    setActiveProfession(prof);
-                    setSearchParams({ type: prof }, { replace: true });
-                    setFeedback("");
-                  }}
-                  className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                    selected
-                      ? "bg-slate-950 text-white"
-                      : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  <span>{prof}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+          {allowedProfessions.length > 1 ? (
+            <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+              {allowedProfessions.map((prof) => {
+                const hasWs = workspaces.some((w) => w.professionType === prof);
+                const selected = activeProfession === prof;
+                return (
+                  <button
+                    key={prof}
+                    type="button"
+                    onClick={() => {
+                      setActiveProfession(prof);
+                      setSearchParams({ type: prof }, { replace: true });
+                      setFeedback("");
+                    }}
+                    className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                       selected
-                        ? "bg-white/20 text-white"
-                        : hasWs
-                          ? "bg-emerald-50 text-emerald-700"
-                          : isEnabled
-                            ? "bg-amber-50 text-amber-700"
-                            : "bg-slate-100 text-slate-500"
+                        ? "bg-[#ad6d6d] text-white"
+                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
-                    {hasWs ? "Active" : isEnabled ? "New" : "Available"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    <span>{prof}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                        selected
+                          ? "bg-white/20 text-white"
+                          : hasWs
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {hasWs ? "Active" : "New"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
 
           {profMeta && draft ? (
             <form
@@ -319,7 +349,7 @@ export default function VendorWorkspacePage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#965b5b] disabled:opacity-60"
                 >
                   <Save className="h-3.5 w-3.5" />
                   {saving
