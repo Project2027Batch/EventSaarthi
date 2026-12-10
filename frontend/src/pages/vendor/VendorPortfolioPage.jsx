@@ -194,8 +194,8 @@ export default function VendorPortfolioPage() {
       }
 
       if (mode === "cover") {
-        closeCropModal();
         await saveVendorFields({ coverImageUrl: uploaded.url }, "Cover image saved.");
+        closeCropModal();
       } else {
         const cleanCurrent = referenceImages.map((item) => ({
           url: item.url,
@@ -207,13 +207,14 @@ export default function VendorPortfolioPage() {
         } else {
           cleanCurrent.push(entry);
         }
-        closeCropModal();
         await saveVendorFields(
           { portfolio: cleanCurrent.slice(0, MAX_REFERENCE_IMAGES) },
           replaceIndex !== null ? "Reference image updated." : "Reference image added."
         );
+        closeCropModal();
       }
     } catch (err) {
+      closeCropModal();
       setStatus({
         type: "error",
         message: getApiErrorMessage(err, "Unable to upload photo."),
@@ -394,7 +395,7 @@ export default function VendorPortfolioPage() {
               {referenceImages.length < MAX_REFERENCE_IMAGES ? (
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#965858]">
                   <ImagePlus className="h-4 w-4" />
-                  Add Reference Image
+                  {saving ? "Uploading..." : "Add Reference Image"}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -516,7 +517,7 @@ export default function VendorPortfolioPage() {
       )}
 
       <Modal
-        open={Boolean(cropState.sourceUrl)}
+        isOpen={Boolean(cropState.sourceUrl)}
         onClose={closeCropModal}
         title={
           cropState.mode === "cover"
