@@ -309,6 +309,14 @@ export const createPackage = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Vendor profile not found');
   }
 
+  const existingPackageCount = await Package.countDocuments({ vendorId: vendor._id });
+  if (existingPackageCount >= 1) {
+    throw new ApiError(
+      409,
+      'Only one package is allowed per vendor. Edit or delete your existing package.'
+    );
+  }
+
   const { serviceId, ...packageData } = req.validated.body;
   const service = await Service.findOne({ _id: serviceId, isActive: true });
   if (!service) {
