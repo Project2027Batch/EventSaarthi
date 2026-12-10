@@ -220,7 +220,7 @@ export default function VerticalShowcaseSlideshow() {
       id="showcase"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="scroll-mt-16 border-t border-slate-200/80 bg-white"
+      className="scroll-mt-16 bg-white"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">

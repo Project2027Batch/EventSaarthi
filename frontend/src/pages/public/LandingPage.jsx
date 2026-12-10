@@ -208,8 +208,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="workflow" className="scroll-mt-16 border-t border-slate-200/80 bg-slate-50/70">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section id="workflow" className="scroll-mt-16 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
             How It Works
           </h2>
