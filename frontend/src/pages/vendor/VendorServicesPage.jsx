@@ -4,6 +4,7 @@ import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonCardGrid } from "../../components/common/LoadingSkeleton";
 import Modal from "../../components/common/Modal";
+import VendorPublishBanner from "../../components/vendor/VendorPublishBanner";
 import { useAuth } from "../../context/AuthContext";
 import { catalogService } from "../../services/catalogService";
 import { vendorService } from "../../services/vendorService";
@@ -230,6 +231,15 @@ export default function VendorServicesPage() {
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{feedback}</span>
         </div>
+      ) : null}
+
+      {!loading ? (
+        <VendorPublishBanner
+          profile={profile}
+          category={activeCategory}
+          onPublished={loadData}
+          onlyWhenReady
+        />
       ) : null}
 
       {loading ? (

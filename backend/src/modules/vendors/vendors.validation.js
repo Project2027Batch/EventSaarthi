@@ -68,7 +68,8 @@ export const vendorPatchSchema = z.object({
   documents: z.array(documentSchema).max(30).optional(),
   portfolio: z.array(portfolioItemSchema).max(100).optional(),
   availability: z.array(availabilitySchema).max(500).optional(),
-  submitForVerification: z.boolean().optional()
+  submitForVerification: z.boolean().optional(),
+  goLive: z.boolean().optional()
 }).strict().refine(
   (value) => Object.keys(value).length > 0,
   'At least one field is required'

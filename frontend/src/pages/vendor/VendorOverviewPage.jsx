@@ -15,6 +15,7 @@ import { SkeletonStatGrid } from "../../components/common/LoadingSkeleton";
 import StatCard from "../../components/common/StatCard";
 import StatusBadge from "../../components/common/StatusBadge";
 import UserAvatar from "../../components/common/UserAvatar";
+import VendorPublishBanner from "../../components/vendor/VendorPublishBanner";
 import { useAuth } from "../../context/AuthContext";
 import { vendorService } from "../../services/vendorService";
 import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
@@ -158,25 +159,12 @@ export default function VendorOverviewPage() {
         </div>
       </section>
 
-      {!loading && !profile ? (
-        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-[#ad6d6d]/25 bg-[#FAF0F0]/65 px-6 py-4 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              Complete Your Business Profile
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Add your studio name, city, and contact details to publish your{" "}
-              {selectedCategories[0] || "vendor"} profile.
-            </p>
-          </div>
-          <Link
-            to="/dashboard/vendor/calendar"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#965858]"
-          >
-            <span>Complete Profile</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </section>
+      {!loading ? (
+        <VendorPublishBanner
+          profile={profile}
+          category={selectedCategories[0]}
+          onPublished={loadVendorOverview}
+        />
       ) : null}
 
       {error ? <ErrorState message={error} onRetry={loadVendorOverview} /> : null}

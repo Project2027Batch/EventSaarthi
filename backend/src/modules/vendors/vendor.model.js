@@ -80,6 +80,7 @@ const vendorSchema = new mongoose.Schema(
       }
     },
     experienceYears: { type: Number, min: 0, max: 100, default: 0 },
+    isLive: { type: Boolean, default: false, index: true },
     verificationStatus: {
       type: String,
       enum: ['Draft', 'Pending', 'Under Review', 'Verified', 'Rejected', 'Suspended'],

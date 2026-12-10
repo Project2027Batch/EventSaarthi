@@ -4,6 +4,7 @@ import AvatarUploader from "../../components/common/AvatarUploader";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonTable } from "../../components/common/LoadingSkeleton";
 import StatusBadge from "../../components/common/StatusBadge";
+import VendorPublishBanner from "../../components/vendor/VendorPublishBanner";
 import { useAuth } from "../../context/AuthContext";
 import { authService } from "../../services/authService";
 import { vendorService } from "../../services/vendorService";
@@ -184,6 +185,15 @@ export default function VendorCalendarVerificationPage() {
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
           <strong>Review Note:</strong> {profile.verificationReason}
         </div>
+      ) : null}
+
+      {!loading ? (
+        <VendorPublishBanner
+          profile={profile}
+          category={form.professions[0]}
+          onPublished={loadProfile}
+          onlyWhenReady
+        />
       ) : null}
 
       {loading ? (

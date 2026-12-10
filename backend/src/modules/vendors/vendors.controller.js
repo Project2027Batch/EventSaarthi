@@ -42,6 +42,7 @@ export const listVendors = asyncHandler(async (req, res) => {
     vendorFilter.verificationStatus = 'Verified';
   } else {
     vendorFilter.verificationStatus = { $nin: ['Suspended', 'Rejected'] };
+    vendorFilter.$or = [{ isLive: true }, { verificationStatus: 'Verified' }];
   }
   if (city) {
     vendorFilter['location.city'] = {
@@ -254,7 +255,7 @@ export const createVendor = asyncHandler(async (req, res) => {
 });
 
 export const updateVendor = asyncHandler(async (req, res) => {
-  const { submitForVerification, ...profileUpdates } = req.validated.body;
+  const { submitForVerification, goLive, ...profileUpdates } = req.validated.body;
   const vendor = await Vendor.findOne({
     _id: req.validated.params.id,
     userId: req.user._id
@@ -294,6 +295,37 @@ export const updateVendor = asyncHandler(async (req, res) => {
 
     vendor.verificationStatus = 'Pending';
     vendor.verificationReason = undefined;
+  }
+
+  if (goLive) {
+    const hasValidLocation = Boolean(
+      vendor.location?.city
+      && vendor.location.city !== 'Not specified'
+      && vendor.location?.state
+      && vendor.location.state !== 'Not specified'
+      && vendor.location?.address
+      && vendor.location.address !== 'Not specified'
+    );
+    const hasPortfolio = Boolean(
+      vendor.coverImageUrl
+      || (Array.isArray(vendor.portfolio) && vendor.portfolio.length > 0)
+    );
+    const packageCount = await Package.countDocuments({ vendorId: vendor._id });
+
+    if (!vendor.businessName || !vendor.professions?.length || !hasValidLocation) {
+      throw new ApiError(400, 'Complete your Profile section before going live');
+    }
+    if (!hasPortfolio) {
+      throw new ApiError(400, 'Upload a cover or reference image in Portfolio before going live');
+    }
+    if (packageCount < 1) {
+      throw new ApiError(400, 'Publish your service package in Packages before going live');
+    }
+
+    vendor.isLive = true;
+    if (vendor.verificationStatus === 'Draft') {
+      vendor.verificationStatus = 'Pending';
+    }
   }
 
   await vendor.save();

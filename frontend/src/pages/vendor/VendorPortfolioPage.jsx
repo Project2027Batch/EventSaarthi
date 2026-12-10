@@ -12,6 +12,7 @@ import ErrorState from "../../components/common/ErrorState";
 import ImageCropper from "../../components/common/ImageCropper";
 import { SkeletonCardGrid } from "../../components/common/LoadingSkeleton";
 import Modal from "../../components/common/Modal";
+import VendorPublishBanner from "../../components/vendor/VendorPublishBanner";
 import { useAuth } from "../../context/AuthContext";
 import { communicationService } from "../../services/communicationService";
 import { vendorService } from "../../services/vendorService";
@@ -296,6 +297,15 @@ export default function VendorPortfolioPage() {
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{status.message}</span>
         </div>
+      ) : null}
+
+      {!loading ? (
+        <VendorPublishBanner
+          profile={profile}
+          category={activeCategory}
+          onPublished={loadProfile}
+          onlyWhenReady
+        />
       ) : null}
 
       {loading ? (
