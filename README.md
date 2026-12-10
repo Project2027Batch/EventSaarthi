@@ -23,16 +23,90 @@ For deep MongoDB collection schemas, indexes, and ER documentation, also see [DA
 
 ---
 
-## 1. Platform Capabilities & User Roles
+## 1. Platform Roles, User Types, Vendor Categories & Admin Governance
 
-EventSaarthi provides strict role separation across public discovery and three authenticated portals:
+EventSaarthi enforces strict role-based access control (`CUSTOMER`, `VENDOR`, `ADMIN`) in both Express middleware (`verifyJWT`, `authorizeRoles`) and React Router (`ProtectedRoute`, `GuestOnlyRoute`).
 
-| Portal / Role | Key Features |
-|---|---|
-| **Public Marketplace** | Hero search by service & city, category browsing (`Venue`, `Caterer`, `Decorator`, `Photographer`, `Transportation`, `DJ`), auto-scrolling **Celebration Moments** vertical gallery (`ShowcaseImage`), vendor portfolio pages, callback request popup (`CallbackRequest`), floating support chatbot, and policy/contact pages. |
-| **Customer (`CUSTOMER`)** | Profile management with image-cropped S3 avatar upload, booking tracking (`bookings`), quote acceptance, Razorpay/mock checkout flow, reviews, and live vendor chat (`Socket.IO`). |
-| **Vendor (`VENDOR`)** | Single-category vendor onboarding & dashboard (`Overview`, `Profile`, `Portfolio`, `Packages`, `Bookings`, `Messages`). Supports **1 cover image + up to 16 reference portfolio images** with crop tool, single primary service package (`Package`), availability calendar management, quote submission, and **Publish Live** visibility directly into the vendor's public category listing. |
-| **Admin (`ADMIN`)** | Predefined platform administrator (`ADMIN_EMAIL` / `ADMIN_PASSWORD`), user & vendor management, vendor verification workflow (`Draft` / `Pending` / `Under Review` / `Verified` / `Rejected` / `Suspended`), **Public View Showcase Manager** (upload, crop, reorder up to 12 live home gallery slides), callback request management, analytics, and immutable audit logs (`AdminAuditLog`). |
+### 1.1 Public Visitor (Unauthenticated Discovery)
+
+- **Public Routes:** `/` (Landing), `/vendors` & `/vendors/:category` (Category & City Search), `/vendor/:vendorId` (Public Vendor Portfolio), `/about`, `/privacy-policy`, `/refund-policy`, `/contact`
+- **Public Capabilities:**
+  - Hero service/city search bar and service category shortcuts (`Venue`, `Caterer`, `Decorator`, `Photographer`, `Transportation`, `DJ`).
+  - **Celebration Moments** auto-scrolling vertical gallery (`ShowcaseImage`, up to 12 admin-curated slides with lightbox viewer).
+  - Live vendor directory showing published vendor cover photos, reference galleries (`portfolio[]`), starting package prices, cities, and ratings.
+  - **Get Call Request Popup** (`CallbackRequest` stored in MongoDB `callback_requests`) and interactive **Support Chatbot** widget (Email: `eventshaarthi@gmail.com`, Phone/WhatsApp: `+91 79030 63561`).
+
+---
+
+### 1.2 Customer Role (`CUSTOMER`)
+
+- **Authentication Routes:** `/login`, `/register` (collects name, email, and password at sign-up; additional details managed in dashboard)
+- **Dashboard Base Route:** `/dashboard/user`
+- **MongoDB Collections Owned:** `users` (`role: "CUSTOMER"`), `customers` (`CustomerProfile`), plus linked `enquiries`, `quotes`, `bookings`, `payments`, `reviews`, `conversations`, `messages`, and `notifications`
+- **Sidebar & Portal Pages:**
+  - **Overview (`/dashboard/user`):** Clean account overview showing profile summary and active engagement counts.
+  - **Profile (`/dashboard/user/profile`):** Update `name`, `phone`, `city`, and upload/crop profile avatar directly to Amazon S3 (`PATCH /api/v1/auth/me`, `PATCH /api/v1/users/profile`).
+  - **Bookings (`/dashboard/user/bookings`):** Submit enquiries, review vendor quotes, accept quotes (`POST /api/v1/quotes/:id/accept`), complete payment checkout (`POST /api/v1/payments/create` & `/verify`), track statuses (`PAYMENT_PENDING` → `CONFIRMED` → `IN_PROGRESS` → `COMPLETED` / `CANCELLATION_REQUESTED` / `CANCELLED` / `REFUND_PENDING` / `REFUNDED`), and submit ratings/reviews.
+  - **Messages (`/dashboard/user/messages`):** Real-time 1-to-1 chat threads with vendors powered by Socket.IO + REST persistence.
+- **Additional Customer Profile Sub-Schemas (`CustomerProfile`):** `preferredCities[]`, `preferredEventTypes[]`, `savedAddresses[]`, `eventPlans[]` (`title`, `eventType`, `eventDate`, `city`, `guestCount`, `budget`, `notes`), and `favoriteVendors[]`.
+
+---
+
+### 1.3 Vendor Role (`VENDOR`) & All Vendor Categories
+
+- **Authentication Route:** `/business-login` (Vendor login & single-category account registration)
+- **Dashboard Base Route:** `/dashboard/vendor`
+- **MongoDB Collections Owned:** `users` (`role: "VENDOR"`), `vendors` (`Vendor`), `packages` (`Package`), and `workspaces` (`Workspace` discriminators)
+- **Sidebar & Portal Pages:**
+  1. **Overview (`/dashboard/vendor`):** Business summary card (`verificationStatus`, category badge, city), live public visibility status (`Live in <Category>`), KPI metrics (Enquiries, Active Bookings, Packages, Total Revenue), Quick Actions, and direct link to live public portfolio.
+  2. **Profile (`/dashboard/vendor/calendar`):** Maintain `businessName`, `city`, `state`, `address`, GeoJSON `[longitude, latitude]`, `experienceYears`, `about`, and date availability (`booked` / `blocked`).
+  3. **Portfolio (`/dashboard/vendor/portfolio`):** Upload & crop **1 main Cover Image** and **up to 16 Reference Portfolio Images** stored on Amazon S3 (`vendors/covers`, `vendors/portfolio`).
+  4. **Packages (`/dashboard/vendor/services`):** Manage the vendor's primary service offering (`Package`) with starting price, deliverables, and catalog `serviceId` mapping, plus **Publish Live** (`isLive: true`) so the portfolio immediately appears to customers in that vendor's category.
+  5. **Bookings (`/dashboard/vendor/bookings`):** Review customer enquiries (`OPEN` → `QUOTED` → `CLOSED`), send itemized quotes (`QUOTE_SENT` → `NEGOTIATION` → `ACCEPTED` / `REJECTED`), and manage active bookings.
+  6. **Messages (`/dashboard/vendor/messages`):** Real-time customer conversation workspace via Socket.IO.
+
+#### All Vendor Categories & Specialized Workspace Discriminators (`Workspace` Model)
+
+Each vendor is scoped to their selected category in the dashboard and backed by profession-specific Mongoose Discriminator schemas in `backend/src/modules/workspaces/workspace.model.js`:
+
+| # | Vendor Category | Workspace Discriminator | Workspace UI Title | Specialized Domain Fields |
+|---|---|---|---|---|
+| 1 | **`Photographer`** | `PhotographerWorkspace` | *Studio & Shoot Workspace* | `equipment[]`, `deliverablesList[]`, `shootCalendar[]` (`date`, `clientName`, `notes`) |
+| 2 | **`Caterer`** | `CatererWorkspace` | *Catering & Menu Desk* | `perPlatePricing` (`min`, `max`), `menuItems[]` (`name`, `category`, `isVeg`), `staffCount` |
+| 3 | **`Decorator`** | `DecoratorWorkspace` | *Theme & Decor Configurator* | `themes[]` (`name`, `basePrice`, `images[]`), `materialsInventory[]` |
+| 4 | **`Venue`** | `VenueWorkspace` | *Venue & Hall Operations* | `halls[]` (`name`, `capacity`, `pricePerDay`), `facilities[]` |
+| 5 | **`Transportation`** | `TransportationWorkspace` | *Fleet & Logistics Desk* | `fleet[]` (`vehicleType`, `model`, `capacity`, `pricePerDay`), `serviceAreas[]` |
+| 6 | **`DJ`** | `DjWorkspace` | *Audio & Entertainment Console* | `genres[]`, `soundEquipment[]`, `lightingIncluded`, `basePackageHours` |
+| 7 | **`Makeup Artist`** *(legacy backend schema)* | `MakeupArtistWorkspace` | *Retained in Mongoose discriminator map* | `specialties[]`, `kitBrands[]`, `sessionRate`, `trialAvailable` *(removed from active public UI category filters)* |
+
+---
+
+### 1.4 Admin Role (`ADMIN`) — Platform Governance
+
+- **Authentication:** Predefined administrator account seeded on server boot via `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `backend/.env` (`backend/src/database/bootstrapPlatform.js`); accessible at `/admin-login` (and Admin tab on `/login`).
+- **Dashboard Base Route:** `/dashboard/admin`
+- **MongoDB Collections Owned:** `users` (`role: "ADMIN"`), `admins` (`AdminProfile`), `admin_audit_logs` (`AdminAuditLog`), `showcaseimages` (`ShowcaseImage`), and moderation access across `vendors`, `users`, `packages`, `bookings`, `enquiries`, and `callback_requests`
+- **Assigned Permissions (`AdminProfile.permissions[]`):**
+  - `VERIFY_VENDORS` · `MANAGE_USERS` · `MODERATE_CATALOG` · `MANAGE_BOOKINGS` · `VIEW_ANALYTICS`
+- **Sidebar & Governance Modules:**
+  1. **Analytics (`/dashboard/admin`):** Real-time platform KPIs across customers, vendors by category/verification status, live packages, enquiries, bookings, and platform revenue (`GET /api/v1/admin/analytics`).
+  2. **All Vendors (`/dashboard/admin/vendors`):** Filterable directory of every registered vendor across all categories; review verification documents and update `verificationStatus` (`Draft`, `Pending`, `Under Review`, `Verified`, `Rejected`, `Suspended`) with reason logging (`PATCH /api/v1/admin/vendors/:id/verify`).
+  3. **All Users (`/dashboard/admin/users`):** Complete customer & account directory with ability to suspend or reactivate accounts (`PATCH /api/v1/admin/users/:id/status`).
+  4. **Bookings & Catalog (`/dashboard/admin/oversight`):** Platform-wide visibility into all `bookings`, `enquiries`, `packages` (with moderation deletion), **Callback Requests** (`PENDING` → `CONTACTED` → `COMPLETED` → `CLOSED` with `adminNote`), and immutable **`AdminAuditLog`** records (`targetType`: `VENDOR`, `USER`, `BOOKING`, `PACKAGE`, `CATALOG`, `CALLBACK`).
+  5. **Public View (`/dashboard/admin/public-view`):** Dedicated showcase CMS allowing the Admin to upload images with interactive aspect-ratio cropping directly to Amazon S3 (`showcase/`), set captions, reorder display `position` (`PATCH /api/v1/showcase/reorder`), and manage up to **12 live Celebration Moments slides** reflected immediately on `/`.
+
+---
+
+## 1A. Public & Role Route Map
+
+| Access Scope | Route Pattern | Page Component |
+|---|---|---|
+| Public | `/`, `/vendors`, `/vendors/:category`, `/vendor/:vendorId` | `LandingPage`, `PublicVendorsPage`, `PublicVendorPortfolioPage` |
+| Public Info | `/about`, `/privacy-policy`, `/refund-policy`, `/contact` | `AboutPage`, `PrivacyPolicyPage`, `RefundPolicyPage`, `ContactPage` |
+| Guest Auth | `/login`, `/business-login`, `/admin-login`, `/register` | `LoginPage`, `RegisterPage` |
+| Customer | `/dashboard/user`, `/profile`, `/bookings`, `/messages`, `/marketplace` | `UserOverviewPage`, `UserProfilePage`, `UserBookingsPage`, `MessagesWorkspace`, `UserMarketplacePage` |
+| Vendor | `/dashboard/vendor`, `/calendar` (Profile), `/portfolio`, `/services` (Packages), `/bookings`, `/messages`, `/workspace` | `VendorOverviewPage`, `VendorCalendarVerificationPage`, `VendorPortfolioPage`, `VendorServicesPage`, `VendorBookingsPage`, `MessagesWorkspace`, `VendorWorkspacePage` |
+| Admin | `/dashboard/admin`, `/vendors`, `/users`, `/oversight`, `/public-view` | `AdminOverviewPage`, `AdminVendorsPage`, `AdminUsersPage`, `AdminOversightPage`, `AdminPublicViewPage` |
 
 ---
 
