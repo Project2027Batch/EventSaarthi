@@ -356,29 +356,82 @@ All AWS resources are codified under `terraform/` (`Terraform >= 1.5.0`, `hashic
 
 ---
 
-## 9. Git Workflow & GitHub Actions CI/CD Pipeline
+## 9. Git Workflow, CI/CD Types & GitHub Actions Pipeline
 
-### 9.1 Git Repository & Branches
+### 9.1 Git Repository & Branching Model
 
-- **Remote:** `https://github.com/Project2027Batch/EventSaarthi.git` (`origin`)
-- **Primary Branches:** `main` (production deploy trigger), `suraj`, `dev`
+- **Remote Repository:** `https://github.com/Project2027Batch/EventSaarthi.git` (`origin`)
+- **Primary Branches:**
+  - `main` — Protected production branch; pushing non-markdown code changes triggers full CI verification, GHCR container publishing, and live AWS EC2 deployment.
+  - `suraj` / `dev` — Active integration & development branches synced alongside `main`.
+  - Feature / UI branches (`feature/omchandra`, `krishna`, `ui/design-tokens`, `ui/event-saarthi-assets`) — Isolated feature and design-system development merged via Pull Requests.
 
-### 9.2 Automated CI/CD Pipeline (`.github/workflows/ci-cd.yml`)
+---
 
-Triggered on pushes (`branches: ["**"]`, skipping markdown-only commits via `paths-ignore: ["**.md"]`), pull requests to `main`/`master`, and manual `workflow_dispatch`. Uses `concurrency` with `cancel-in-progress: true`.
+### 9.2 Types of CI/CD Automation Used in EventSaarthi
 
-1. **`backend-test` (`ubuntu-latest`, Node 22)**
-   - Caches `backend/package-lock.json` npm store and `~/.cache/mongodb-binaries` (`mongodb-memory-server`).
-   - Runs `npm ci --prefer-offline --no-audit` and `npm test` (Vitest + Supertest integration suite).
-2. **`frontend-check` (`ubuntu-latest`, Node 22)**
-   - Runs in parallel with `backend-test`.
-   - Installs dependencies, runs `npm run lint` (ESLint) and `npm run build` (Vite).
-3. **`docker-build-push` (`needs: [backend-test, frontend-check]`)**
-   - Matrix builds both `./backend/Dockerfile` and `./frontend/Dockerfile` (`ubuntu:24.04`) with **Docker Buildx** and GitHub Actions layer caching (`cache-from: type=gha`, `cache-to: type=gha,mode=max`).
-   - Logs in to **GitHub Container Registry (`ghcr.io`)** using `GITHUB_TOKEN` and pushes tagged images (`sha-<commit>` and `latest`) when pushing to `main`/`master`.
-4. **`deploy-ec2` (`needs: [docker-build-push]`, `if: push to refs/heads/main`)**
-   - Connects over SSH to `ubuntu@$EC2_HOST` using GitHub Secrets (`EC2_HOST`, `EC2_SSH_KEY`).
-   - Pulls `origin main` into `$HOME/eventsaarthi` (never overwriting EC2's local `backend/.env`), rebuilds and restarts containers via `docker compose up -d --build --remove-orphans`, and verifies HTTP `200` on `http://127.0.0.1/health` and `http://127.0.0.1/`.
+| Pipeline Type | Scope & Trigger | Tools & Execution |
+|---|---|---|
+| **1. Continuous Integration (CI — Code Verification)** | Every push to any branch & every PR to `main`/`master` | Runs parallel **Vitest + Supertest + `mongodb-memory-server`** backend integration tests alongside **ESLint + Vite** frontend checks. |
+| **2. Container CI/CD (Docker Matrix + GHCR)** | After CI passes (`backend-test` + `frontend-check`) | Builds multi-architecture/layer-cached **Ubuntu 24.04** Docker images (`backend`, `frontend`) in parallel via **Docker Buildx** and publishes to **GitHub Container Registry (`ghcr.io`)** on `main`/`master`. |
+| **3. Continuous Deployment (CD — Live EC2 Rollout)** | Automatic on push to `main` (when EC2 secrets are present) | Connects via SSH to AWS EC2 (`ubuntu@$EC2_HOST`), fast-forward pulls `main`, runs `docker compose up -d --build --remove-orphans`, and verifies `/health` and `/` return HTTP `200`. |
+| **4. Infrastructure CI/CD (Terraform IaC)** | Manual / controlled infra changes (`terraform/`) | Declaratively provisions AWS EC2 (`t3.micro`), Security Group (`eventsaarthi-web-sg`), Dev & Prod S3 buckets + CORS/banner objects, and CloudFront distribution blueprints. |
+
+---
+
+### 9.3 GitHub Actions Pipeline Flowchart (`.github/workflows/ci-cd.yml`)
+
+```mermaid
+flowchart TD
+  Trigger["Git Push (any branch, excl. **.md)\nPR to main/master · workflow_dispatch"] --> CIParallel
+  subgraph CIParallel["Stage 1: Parallel CI Verification (ubuntu-latest, Node 22)"]
+    BT["backend-test\nnpm cache + mongodb-binaries cache\nnpm test (Vitest integration suite)"]
+    FC["frontend-check\nnpm cache\nnpm run lint && npm run build"]
+  end
+
+  CIParallel --> DockerMatrix["Stage 2: docker-build-push (matrix: backend & frontend)\nDocker Buildx + type=gha layer cache"]
+  DockerMatrix -->|"Push on main / master"| GHCR["Publish Images to ghcr.io\nTags: sha-<commit>, latest"]
+  GHCR -->|"Push on refs/heads/main"| DeployEC2["Stage 3: deploy-ec2\nSSH -> git pull main -> docker compose up -d --build"]
+  DeployEC2 --> Verify["Post-Deploy Verification\ncurl /health & curl / (HTTP 200)"]
+```
+
+---
+
+### 9.4 Detailed GitHub Actions Workflow Specification
+
+- **Workflow Name:** `EventSaarthi CI/CD` ([.github/workflows/ci-cd.yml](./.github/workflows/ci-cd.yml))
+- **Runner Environment:** `ubuntu-latest` with Node.js `22` (`NODE_VERSION: "22"`) and Container Registry `ghcr.io`
+- **Permissions:** `contents: read`, `packages: write`
+- **Speed & Cost Optimizations:**
+  - **Concurrency Cancellation:** `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` cancels outdated runs when pushing new commits quickly.
+  - **Markdown Skip (`paths-ignore: ["**.md"]`):** Documentation-only commits (`README.md`, `DATABASE_README.md`) skip unnecessary test/Docker builds.
+  - **3-Layer Caching:** Lockfile npm caches (`backend/package-lock.json`, `frontend/package-lock.json`), MongoDB Memory Server binary cache (`~/.cache/mongodb-binaries`), and Docker Buildx GitHub Actions cache (`type=gha`, `mode=max`, scoped per service).
+
+#### Job-by-Job Breakdown & Actions Used
+
+1. **Job 1 — `backend-test` (`Backend Integration Tests`)**
+   - Actions: `actions/checkout@v4`, `actions/setup-node@v4` (Node `22`, npm cache), `actions/cache@v4` (caches `~/.cache/mongodb-binaries`).
+   - Commands: `npm ci --prefer-offline --no-audit` → `npm test` inside `backend/`.
+2. **Job 2 — `frontend-check` (`Frontend Lint & Build`)** *(runs in parallel with `backend-test`)*
+   - Actions: `actions/checkout@v4`, `actions/setup-node@v4` (Node `22`, npm cache).
+   - Commands: `npm ci --prefer-offline --no-audit` → `npm run lint` → `npm run build` inside `frontend/`.
+3. **Job 3 — `docker-build-push` (`Docker Build (backend/frontend on Ubuntu 24.04)`)** *(depends on `[backend-test, frontend-check]`)*
+   - Matrix (`fail-fast: false`): builds `./backend/Dockerfile` and `./frontend/Dockerfile` concurrently.
+   - Actions: `actions/checkout@v4`, `docker/setup-buildx-action@v3`, `docker/login-action@v3` (authenticates to `ghcr.io` with `GITHUB_TOKEN`), `docker/metadata-action@v5` (`sha-` and `latest` tags), `docker/build-push-action@v6` (builds with `type=gha` cache and pushes on `main`/`master`).
+4. **Job 4 — `deploy-ec2` (`Deploy to AWS EC2`)** *(depends on `[docker-build-push]`, runs on `push` to `refs/heads/main`)*
+   - Reads GitHub Repository Secrets `EC2_HOST` and `EC2_SSH_KEY` (skips gracefully if not configured).
+   - Configures `~/.ssh/deploy_key` (`chmod 600`) + `ssh-keyscan`, then executes over SSH (`ubuntu@${EC2_HOST}`):
+     - Clones or fast-forward pulls `origin main` into `$HOME/eventsaarthi` (leaving EC2 `backend/.env` untouched).
+     - Runs `docker compose up -d --build --remove-orphans`.
+     - Verifies live endpoints `http://127.0.0.1/health` and `http://127.0.0.1/`.
+
+#### Required GitHub Repository Secrets
+
+| Secret / Token | Where Used | Purpose |
+|---|---|---|
+| `GITHUB_TOKEN` *(automatic)* | `docker-build-push` | Authenticates `docker/login-action@v3` to publish images to `ghcr.io` |
+| `EC2_HOST` | `deploy-ec2` | Production EC2 public IPv4 (`54.252.149.81`) |
+| `EC2_SSH_KEY` | `deploy-ec2` | Private PEM key (`eventsarthi2.pem`) for SSH deployment as `ubuntu` |
 
 ---
 
