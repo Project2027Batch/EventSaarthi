@@ -97,14 +97,16 @@ export default function VendorOverviewPage() {
         <Link to="/dashboard/vendor/calendar" title="Update avatar & profile" className="shrink-0">
           <UserAvatar user={user} size="lg" />
         </Link>
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="truncate text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
               {displayTitle}
             </h1>
-            <StatusBadge status={overview?.verificationStatus || "Not Created"} />
+            {overview?.verificationStatus && overview.verificationStatus !== "Not Created" ? (
+              <StatusBadge status={overview.verificationStatus} />
+            ) : null}
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-1 flex flex-wrap items-center gap-2">
             {selectedCategories.length > 0 ? (
               selectedCategories.map((prof) => (
                 <span
@@ -119,6 +121,11 @@ export default function VendorOverviewPage() {
                 Complete your business profile to get started
               </span>
             )}
+            {(profile?.location?.city || user?.city) ? (
+              <span className="text-xs text-slate-500">
+                • {profile?.location?.city || user?.city}
+              </span>
+            ) : null}
           </div>
         </div>
       </div>
