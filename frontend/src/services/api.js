@@ -8,7 +8,7 @@ const baseURL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
 const api = axios.create({
   baseURL,
-  timeout: 15000,
+  timeout: 25000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -16,7 +16,7 @@ const api = axios.create({
 
 const refreshClient = axios.create({
   baseURL,
-  timeout: 15000,
+  timeout: 25000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -47,6 +47,21 @@ api.interceptors.response.use(
   async (error) => {
     const original = error?.config;
     const status = error?.response?.status;
+    const method = (original?.method || "get").toLowerCase();
+    const isIdempotent = method === "get" || method === "head";
+    const isTransient =
+      error?.code === "ECONNABORTED" ||
+      error?.code === "ERR_NETWORK" ||
+      status === 502 ||
+      status === 503 ||
+      status === 504;
+
+    if (original && isIdempotent && isTransient && (original._retryCount || 0) < 2) {
+      original._retryCount = (original._retryCount || 0) + 1;
+      await new Promise((resolve) => setTimeout(resolve, 600 * original._retryCount));
+      return api(original);
+    }
+
     const storedRefreshToken = localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY);
 
     if (

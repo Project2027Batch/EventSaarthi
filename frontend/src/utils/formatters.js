@@ -71,8 +71,12 @@ export function getApiErrorMessage(error, fallback = "Unable to complete request
   if (responseData?.message) return responseData.message;
   if (responseData?.error) return responseData.error;
 
+  if (error?.code === "ECONNABORTED" || /timeout/i.test(error?.message || "")) {
+    return "The server took too long to respond. Please try again.";
+  }
+
   if (error?.code === "ERR_NETWORK") {
-    return "Unable to connect to EventSaarthi API server. Ensure the backend is running.";
+    return "Unable to reach EventSaarthi right now. Please check your connection and try again.";
   }
 
   const status = error?.response?.status;

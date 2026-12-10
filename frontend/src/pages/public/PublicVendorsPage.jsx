@@ -57,7 +57,10 @@ export default function PublicVendorsPage() {
   }, [availableDate, categoryId, city, keyword, profession, sortBy]);
 
   useEffect(() => {
-    loadVendors();
+    const timer = window.setTimeout(() => {
+      loadVendors();
+    }, 200);
+    return () => window.clearTimeout(timer);
   }, [loadVendors]);
 
   const handleResetFilters = () => {
@@ -129,15 +132,11 @@ export default function PublicVendorsPage() {
           </div>
         </div>
 
-        {error ? (
-          <div className="mt-6">
-            <ErrorState message={error} onRetry={loadVendors} />
-          </div>
-        ) : null}
-
         <div className="mt-8">
           {loading ? (
             <SkeletonCardGrid count={6} />
+          ) : error ? (
+            <ErrorState message={error} onRetry={loadVendors} />
           ) : vendors.length === 0 ? (
             <EmptyState
               title="No vendors available"
