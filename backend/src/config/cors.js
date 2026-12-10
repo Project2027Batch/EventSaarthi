@@ -3,6 +3,7 @@ const IPV4_ORIGIN_REGEX = /^https?:\/\/\d{1,3}(\.\d{1,3}){3}(:\d+)?$/;
 const EC2_HOSTNAME_REGEX =
   /^https?:\/\/ec2-[\d-]+\.[a-z0-9-]+\.compute\.amazonaws\.com(:\d+)?$/i;
 const CLOUDFRONT_ORIGIN_REGEX = /^https:\/\/[a-z0-9-]+\.cloudfront\.net$/i;
+const CUSTOM_DOMAIN_REGEX = /^https?:\/\/(www\.)?eventsaarthi\.cv(:\d+)?$/i;
 
 /**
  * Resolves Express / Socket.IO CORS origin configuration from CLIENT_ORIGIN.
@@ -30,7 +31,8 @@ export function resolveCorsOrigin() {
       LOOPBACK_ORIGIN_REGEX.test(origin) ||
       IPV4_ORIGIN_REGEX.test(origin) ||
       EC2_HOSTNAME_REGEX.test(origin) ||
-      CLOUDFRONT_ORIGIN_REGEX.test(origin)
+      CLOUDFRONT_ORIGIN_REGEX.test(origin) ||
+      CUSTOM_DOMAIN_REGEX.test(origin)
     ) {
       callback(null, true);
       return;

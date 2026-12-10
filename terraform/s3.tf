@@ -139,6 +139,8 @@ resource "aws_s3_bucket_cors_configuration" "prod" {
     allowed_headers = ["*"]
     allowed_methods = ["GET", "PUT", "POST", "HEAD"]
     allowed_origins = [
+      "https://eventsaarthi.cv",
+      "https://www.eventsaarthi.cv",
       "http://${aws_instance.eventsaarthi_web.public_ip}",
       "https://${aws_instance.eventsaarthi_web.public_ip}",
       "http://localhost:5173"
