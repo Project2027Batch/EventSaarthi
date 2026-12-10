@@ -119,15 +119,12 @@ export default function ContactPage() {
       <Navbar />
 
       <header className="border-b border-slate-200/80 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B06E6A]/25 bg-[#FAF0F0] px-3 py-1 text-xs font-semibold tracking-wider text-[#B06E6A] uppercase">
-              Get In Touch
-            </span>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
               Contact EventSaarthi
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
+            <p className="mt-2.5 text-base leading-relaxed text-slate-600">
               We&apos;re here to help plan your perfect celebration
             </p>
           </div>
@@ -137,32 +134,22 @@ export default function ContactPage() {
       <main className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <section aria-labelledby="directory-heading" className="space-y-6">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs font-semibold tracking-wider text-[#B06E6A] uppercase">
-                Reach Out Directly
-              </p>
-              <h2
-                id="directory-heading"
-                className="mt-1 text-2xl font-bold tracking-tight text-slate-950"
-              >
-                Team &amp; Support Directory
-              </h2>
-            </div>
+            <h2
+              id="directory-heading"
+              className="text-2xl font-bold tracking-tight text-slate-950"
+            >
+              Team &amp; Support Directory
+            </h2>
             <p className="text-xs text-slate-500">
               Connect with our support desk or project team members directly.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="flex flex-col justify-between rounded-2xl border border-[#B06E6A]/35 bg-gradient-to-br from-[#FAF0F0] via-white to-white p-6 shadow-xs">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#B06E6A]/35 bg-[#FAF0F0]/45 p-6">
               <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#B06E6A] text-white shadow-xs">
-                    <Headphones className="h-5 w-5" strokeWidth={1.75} />
-                  </div>
-                  <span className="rounded-full bg-[#B06E6A]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#995c58]">
-                    Official Support
-                  </span>
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#B06E6A] text-white">
+                  <Headphones className="h-5 w-5" strokeWidth={1.75} />
                 </div>
 
                 <h3 className="mt-4 text-base font-bold text-slate-950">{SUPPORT_INFO.title}</h3>
@@ -237,9 +224,6 @@ export default function ContactPage() {
           className="grid grid-cols-1 gap-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:grid-cols-12"
         >
           <div className="space-y-4 lg:col-span-5">
-            <p className="text-xs font-semibold tracking-wider text-[#B06E6A] uppercase">
-              Direct Inquiry
-            </p>
             <h2
               id="contact-form-heading"
               className="text-2xl font-bold tracking-tight text-slate-950"
