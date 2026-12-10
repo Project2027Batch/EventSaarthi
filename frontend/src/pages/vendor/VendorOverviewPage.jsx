@@ -6,8 +6,6 @@ import {
   CheckCircle2,
   ClipboardList,
   Images,
-  Plus,
-  ShieldCheck,
   Wallet,
 } from "lucide-react";
 import DataTable from "../../components/common/DataTable";
@@ -95,52 +93,33 @@ export default function VendorOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3.5">
-          <Link to="/dashboard/vendor/calendar" title="Update avatar & profile" className="shrink-0">
-            <UserAvatar user={user} size="lg" />
-          </Link>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-                {displayTitle}
-              </h1>
-              <StatusBadge status={overview?.verificationStatus || "Not Created"} />
-            </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              {selectedCategories.length > 0 ? (
-                selectedCategories.map((prof) => (
-                  <span
-                    key={prof}
-                    className="rounded-full bg-[#FAF0F0] px-2.5 py-0.5 text-xs font-medium text-[#8d5252]"
-                  >
-                    {prof}
-                  </span>
-                ))
-              ) : (
-                <span className="text-xs text-slate-500">
-                  Complete your business profile to get started
-                </span>
-              )}
-            </div>
+      <div className="flex items-center gap-3.5 border-b border-slate-200/80 pb-5">
+        <Link to="/dashboard/vendor/calendar" title="Update avatar & profile" className="shrink-0">
+          <UserAvatar user={user} size="lg" />
+        </Link>
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+              {displayTitle}
+            </h1>
+            <StatusBadge status={overview?.verificationStatus || "Not Created"} />
           </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to="/dashboard/vendor/calendar"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
-            {profile ? "Edit Profile" : "Setup Vendor Profile"}
-          </Link>
-          <Link
-            to="/dashboard/vendor/services"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#ad6d6d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#965858]"
-          >
-            <Plus className="h-4 w-4" strokeWidth={1.75} />
-            Add Package
-          </Link>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {selectedCategories.length > 0 ? (
+              selectedCategories.map((prof) => (
+                <span
+                  key={prof}
+                  className="rounded-full bg-[#FAF0F0] px-2.5 py-0.5 text-xs font-medium text-[#8d5252]"
+                >
+                  {prof}
+                </span>
+              ))
+            ) : (
+              <span className="text-xs text-slate-500">
+                Complete your business profile to get started
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
