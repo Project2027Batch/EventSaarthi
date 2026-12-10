@@ -28,6 +28,7 @@ function buildNavItems(role) {
   if (role === USER_ROLES.VENDOR) {
     return [
       { to: "/dashboard/vendor", label: "Overview", icon: LayoutDashboard, end: true },
+      { to: "/dashboard/vendor/calendar", label: "Profile", icon: UserCog },
       { to: "/dashboard/vendor/portfolio", label: "Portfolio", icon: Images },
       { to: "/dashboard/vendor/services", label: "Packages", icon: Briefcase },
       { to: "/dashboard/vendor/bookings", label: "Bookings", icon: ClipboardList },
