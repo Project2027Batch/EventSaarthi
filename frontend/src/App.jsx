@@ -10,6 +10,7 @@ import AdminPublicViewPage from "./pages/admin/AdminPublicViewPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminVendorsPage from "./pages/admin/AdminVendorsPage";
 import AboutPage from "./pages/public/AboutPage";
+import ContactPage from "./pages/public/ContactPage";
 import LandingPage from "./pages/public/LandingPage";
 import LoginPage from "./pages/public/LoginPage";
 import PrivacyPolicyPage from "./pages/public/PrivacyPolicyPage";
@@ -80,6 +81,7 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/refund-policy" element={<RefundPolicyPage />} />
+          <Route path="/contact" element={<ContactPage />} />
 
           <Route element={<GuestOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />

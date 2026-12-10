@@ -13,6 +13,7 @@ const PUBLIC_NAV_LINKS = [
   { label: "About", to: "/about" },
   { label: "Privacy Policy", to: "/privacy-policy" },
   { label: "Refund Policy", to: "/refund-policy" },
+  { label: "Contact", to: "/contact" },
 ];
 
 export default function Navbar({ onToggleSidebar, isDashboard = false }) {
