@@ -83,9 +83,6 @@ export default function VerticalShowcaseSlideshow() {
 
   useEffect(() => {
     loadImages();
-    const onFocus = () => loadImages();
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
   }, [loadImages]);
 
   const usingFallback = !loading && images.length === 0;
@@ -316,13 +313,13 @@ export default function VerticalShowcaseSlideshow() {
                       <img
                         src={item.imageUrl}
                         alt={title}
-                        loading="lazy"
+                        loading={rawIdx < displayedImages.length ? "eager" : "lazy"}
                         decoding="async"
                         onError={(event) => {
                           event.currentTarget.onerror = null;
                           event.currentTarget.src = celebrationEventImage;
                         }}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover text-transparent transition duration-500 group-hover:scale-[1.03]"
                       />
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent px-4 pt-10 pb-3.5">
                         <p className="truncate text-xs font-medium tracking-wide text-white sm:text-sm">
