@@ -16,8 +16,8 @@ const optionalNonnegativeNumber = z.preprocess(
   z.number().finite().min(0).optional()
 );
 
-const verifiedOnlySchema = z.preprocess((value) => {
-  if (value === undefined) return false;
+const booleanQuerySchema = (defaultValue) => z.preprocess((value) => {
+  if (value === undefined) return defaultValue;
   if (value === 'true') return true;
   if (value === 'false') return false;
   return value;
@@ -35,7 +35,8 @@ export const vendorSearchQuerySchema = z.object({
     (value) => value === undefined || value === '' ? undefined : Number(value),
     z.number().finite().min(0).max(5).optional()
   ),
-  verifiedOnly: verifiedOnlySchema,
+  verifiedOnly: booleanQuerySchema(false),
+  liveOnly: booleanQuerySchema(false),
   availableDate: z.coerce.date().optional(),
   sortBy: z.enum(['rating', 'price_asc', 'price_desc', 'experience']).default('rating'),
   page: z.coerce.number().int().min(1).default(1),

@@ -45,7 +45,7 @@ export default function PublicVendorsPage() {
         categoryId: categoryId || undefined,
         availableDate: availableDate || undefined,
         sortBy,
-        verifiedOnly: false,
+        liveOnly: true,
         limit: 24,
       });
       setVendors(Array.isArray(response?.vendors) ? response.vendors : []);

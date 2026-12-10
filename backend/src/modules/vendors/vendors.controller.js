@@ -31,6 +31,7 @@ export const listVendors = asyncHandler(async (req, res) => {
     maxPrice,
     minRating,
     verifiedOnly,
+    liveOnly,
     availableDate,
     sortBy,
     page,
@@ -38,7 +39,14 @@ export const listVendors = asyncHandler(async (req, res) => {
   } = req.validated.query;
   const vendorFilter = {};
 
-  if (verifiedOnly) {
+  if (liveOnly) {
+    vendorFilter.isLive = true;
+    vendorFilter.verificationStatus = { $nin: ['Suspended', 'Rejected'] };
+    vendorFilter.$or = [
+      { coverImageUrl: { $exists: true, $nin: [null, ''] } },
+      { 'portfolio.0': { $exists: true } }
+    ];
+  } else if (verifiedOnly) {
     vendorFilter.verificationStatus = 'Verified';
   } else {
     vendorFilter.verificationStatus = { $nin: ['Suspended', 'Rejected'] };
@@ -88,7 +96,7 @@ export const listVendors = asyncHandler(async (req, res) => {
     if (maxPrice !== undefined) packageFilter.price.$lte = maxPrice;
   }
   const requireMatchingPackage = Boolean(
-    serviceIds || minPrice !== undefined || maxPrice !== undefined
+    liveOnly || serviceIds || minPrice !== undefined || maxPrice !== undefined
   );
 
   const sort = {

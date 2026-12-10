@@ -68,7 +68,7 @@ export default function UserMarketplacePage() {
           maxPrice: filters.maxPrice ? Number(filters.maxPrice) : undefined,
           availableDate: filters.availableDate || undefined,
           sortBy: filters.sortBy,
-          verifiedOnly: false,
+          liveOnly: true,
         }),
         userService.getFavorites().catch(() => []),
       ]);
