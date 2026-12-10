@@ -1,10 +1,8 @@
 import { Link, NavLink } from "react-router-dom";
 import {
   Briefcase,
-  CalendarDays,
   ClipboardList,
   Images,
-  Layers,
   LayoutDashboard,
   MessageSquare,
   ShieldAlert,
@@ -30,11 +28,10 @@ function buildNavItems(role) {
   if (role === USER_ROLES.VENDOR) {
     return [
       { to: "/dashboard/vendor", label: "Overview", icon: LayoutDashboard, end: true },
-      { to: "/dashboard/vendor/workspace", label: "Workspace", icon: Layers },
-      { to: "/dashboard/vendor/services", label: "Packages & Services", icon: Briefcase },
-      { to: "/dashboard/vendor/bookings", label: "Enquiries & Bookings", icon: ClipboardList },
+      { to: "/dashboard/vendor/portfolio", label: "Portfolio", icon: Images },
+      { to: "/dashboard/vendor/services", label: "Packages", icon: Briefcase },
+      { to: "/dashboard/vendor/bookings", label: "Bookings", icon: ClipboardList },
       { to: "/dashboard/vendor/messages", label: "Messages", icon: MessageSquare },
-      { to: "/dashboard/vendor/calendar", label: "Profile", icon: CalendarDays },
     ];
   }
 

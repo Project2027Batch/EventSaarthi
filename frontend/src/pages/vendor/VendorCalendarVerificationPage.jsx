@@ -141,7 +141,10 @@ export default function VendorCalendarVerificationPage() {
         : {}),
       ...(form.portfolioUrl.trim()
         ? {
-            portfolio: [{ url: form.portfolioUrl.trim(), type: "image" }],
+            portfolio: [
+              { url: form.portfolioUrl.trim(), type: "image" },
+              ...(Array.isArray(profile?.portfolio) ? profile.portfolio.slice(1) : []),
+            ],
           }
         : {}),
     };

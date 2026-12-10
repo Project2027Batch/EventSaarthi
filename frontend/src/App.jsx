@@ -24,6 +24,7 @@ import UserProfilePage from "./pages/user/UserProfilePage";
 import VendorBookingsPage from "./pages/vendor/VendorBookingsPage";
 import VendorCalendarVerificationPage from "./pages/vendor/VendorCalendarVerificationPage";
 import VendorOverviewPage from "./pages/vendor/VendorOverviewPage";
+import VendorPortfolioPage from "./pages/vendor/VendorPortfolioPage";
 import VendorServicesPage from "./pages/vendor/VendorServicesPage";
 import VendorWorkspacePage from "./pages/vendor/VendorWorkspacePage";
 
@@ -100,6 +101,7 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.VENDOR]} />}>
             <Route path="/dashboard/vendor" element={<DashboardLayout />}>
               <Route index element={<VendorOverviewPage />} />
+              <Route path="portfolio" element={<VendorPortfolioPage />} />
               <Route path="workspace" element={<VendorWorkspacePage />} />
               <Route path="services" element={<VendorServicesPage />} />
               <Route path="bookings" element={<VendorBookingsPage />} />
