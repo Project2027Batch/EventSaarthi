@@ -69,6 +69,8 @@ export default function VendorCategoryCard({
         <img
           src={imageUrl || fallbackImage}
           alt={title}
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             if (fallbackImage && e.currentTarget.src !== fallbackImage) {
               e.currentTarget.src = fallbackImage;

@@ -27,6 +27,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends nginx ca-certificates curl \
+    && mkdir -p /var/cache/nginx/media \
+    && chown -R www-data:www-data /var/cache/nginx/media \
     && rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf

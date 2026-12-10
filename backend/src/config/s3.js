@@ -43,7 +43,56 @@ export function getS3BaseUrl() {
   if (!bucket) {
     return '';
   }
+
+  const isProd = process.env.NODE_ENV === 'production';
+  const cdnOverride = isProd
+    ? process.env.AWS_CLOUDFRONT_MEDIA_URL?.trim()
+    : process.env.AWS_CLOUDFRONT_DEV_MEDIA_URL?.trim();
+
+  if (cdnOverride) {
+    return cdnOverride.replace(/\/+$/, '');
+  }
+
   return `https://${bucket}.s3.${region}.amazonaws.com`;
+}
+
+export function getCdnRewritePairs() {
+  const { region } = getS3Config();
+  const pairs = [];
+
+  const prodBucket =
+    process.env.AWS_S3_BUCKET_PROD?.trim() ||
+    (process.env.NODE_ENV === 'production' ? process.env.AWS_S3_BUCKET?.trim() : '');
+  const prodCdn = process.env.AWS_CLOUDFRONT_MEDIA_URL?.trim().replace(/\/+$/, '');
+  if (prodBucket && prodCdn) {
+    pairs.push([`https://${prodBucket}.s3.${region}.amazonaws.com`, prodCdn]);
+    pairs.push([`https://${prodBucket}.s3.amazonaws.com`, prodCdn]);
+  }
+
+  const devBucket =
+    process.env.AWS_S3_BUCKET_DEV?.trim() ||
+    (process.env.NODE_ENV !== 'production' ? process.env.AWS_S3_BUCKET?.trim() : '');
+  const devCdn = process.env.AWS_CLOUDFRONT_DEV_MEDIA_URL?.trim().replace(/\/+$/, '');
+  if (devBucket && devCdn) {
+    pairs.push([`https://${devBucket}.s3.${region}.amazonaws.com`, devCdn]);
+    pairs.push([`https://${devBucket}.s3.amazonaws.com`, devCdn]);
+  }
+
+  return pairs;
+}
+
+export function rewriteS3UrlsInText(text) {
+  if (typeof text !== 'string' || !text.includes('.amazonaws.com/')) {
+    return text;
+  }
+  const pairs = getCdnRewritePairs();
+  let output = text;
+  for (const [s3Origin, cdnOrigin] of pairs) {
+    if (output.includes(s3Origin)) {
+      output = output.replaceAll(s3Origin, cdnOrigin);
+    }
+  }
+  return output;
 }
 
 export function getS3VendorBanners() {
@@ -105,8 +154,9 @@ export async function uploadBufferToS3({ buffer, mimetype, originalname, folder 
     })
   );
 
+  const baseUrl = getS3BaseUrl();
   return {
-    url: `https://${bucket}.s3.${region}.amazonaws.com/${key}`,
+    url: `${baseUrl}/${key}`,
     key,
     bucket,
     region,

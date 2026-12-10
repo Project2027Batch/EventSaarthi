@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { resolveCorsOrigin } from './config/cors.js';
+import { getCdnRewritePairs, rewriteS3UrlsInText } from './config/s3.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
 import vendorsRoutes from './modules/vendors/vendors.routes.js';
@@ -43,6 +44,20 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+app.use((req, res, next) => {
+  if (getCdnRewritePairs().length === 0) {
+    return next();
+  }
+  const originalSend = res.send.bind(res);
+  res.send = (body) => {
+    const contentType = String(res.getHeader('content-type') || '');
+    if (typeof body === 'string' && contentType.includes('application/json')) {
+      return originalSend(rewriteS3UrlsInText(body));
+    }
+    return originalSend(body);
+  };
+  return next();
+});
 
 app.get('/health', (req, res) => {
   res.status(200).json(new ApiResponse(200, { status: 'ok' }, 'Service is healthy'));

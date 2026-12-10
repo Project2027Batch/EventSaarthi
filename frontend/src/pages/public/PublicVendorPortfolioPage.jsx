@@ -96,6 +96,9 @@ export default function PublicVendorPortfolioPage() {
                     celebrationEventImage
                   }
                   alt={vendor.businessName}
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
                   onError={(event) => {
                     event.currentTarget.onerror = null;
                     event.currentTarget.src = celebrationEventImage;
@@ -234,6 +237,8 @@ export default function PublicVendorPortfolioPage() {
                       <img
                         src={item.url}
                         alt={`${vendor.businessName} portfolio ${index + 1}`}
+                        loading="lazy"
+                        decoding="async"
                         onError={(event) => {
                           event.currentTarget.onerror = null;
                           event.currentTarget.src = celebrationEventImage;

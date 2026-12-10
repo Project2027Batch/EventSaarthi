@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import celebrationEventImage from "../../assets/event-celebration.jpg";
 import heroEventImage from "../../assets/hero-event.jpg";
@@ -12,7 +12,6 @@ import Navbar from "../../components/common/Navbar";
 import VendorCategoryCard from "../../components/common/VendorCategoryCard";
 import VerticalShowcaseSlideshow from "../../components/common/VerticalShowcaseSlideshow";
 import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
-import { communicationService } from "../../services/communicationService";
 
 const PROFESSION_IMAGES = {
   Photographer: vendorPhotographerImage,
@@ -73,34 +72,23 @@ export default function LandingPage() {
 
   const [searchCity, setSearchCity] = useState("");
   const [searchProfession, setSearchProfession] = useState("");
-  const [s3Banners, setS3Banners] = useState({});
-
-  useEffect(() => {
-    communicationService
-      .getMediaConfig()
-      .then((cfg) => {
-        if (cfg?.banners && typeof cfg.banners === "object") {
-          setS3Banners(cfg.banners);
-        }
-      })
-      .catch(() => {
-        // Keep bundled fallback images when offline or unconfigured
-      });
-  }, []);
 
   const showcaseCards = useMemo(() => {
     const ordered = [...VENDOR_PROFESSION_LIST].sort(
       (a, b) =>
         DISPLAY_PROFESSION_ORDER.indexOf(a.key) - DISPLAY_PROFESSION_ORDER.indexOf(b.key),
     );
-    return ordered.map((prof) => ({
-      key: prof.key,
-      title: PROFESSION_TITLES[prof.key] || prof.label,
-      subtitle: PROFESSION_SUMMARIES[prof.key] || prof.shortLabel,
-      imageUrl: s3Banners[prof.key] || "",
-      fallbackImage: PROFESSION_IMAGES[prof.key] || celebrationEventImage,
-    }));
-  }, [s3Banners]);
+    return ordered.map((prof) => {
+      const localImg = PROFESSION_IMAGES[prof.key] || celebrationEventImage;
+      return {
+        key: prof.key,
+        title: PROFESSION_TITLES[prof.key] || prof.label,
+        subtitle: PROFESSION_SUMMARIES[prof.key] || prof.shortLabel,
+        imageUrl: localImg,
+        fallbackImage: localImg,
+      };
+    });
+  }, []);
 
   const handleHeroSearch = (event) => {
     event.preventDefault();
@@ -119,6 +107,9 @@ export default function LandingPage() {
         <img
           src={homePageHeroImage}
           alt="Event venue with ambient lighting"
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
           onError={(event) => {
             event.currentTarget.onerror = null;
             event.currentTarget.src = heroEventImage;

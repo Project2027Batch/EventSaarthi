@@ -317,6 +317,7 @@ export default function VerticalShowcaseSlideshow() {
                         src={item.imageUrl}
                         alt={title}
                         loading="lazy"
+                        decoding="async"
                         onError={(event) => {
                           event.currentTarget.onerror = null;
                           event.currentTarget.src = celebrationEventImage;

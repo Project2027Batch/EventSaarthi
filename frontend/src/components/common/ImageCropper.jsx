@@ -76,7 +76,7 @@ function exportCroppedBlob({
         resolve(blob);
       },
       "image/jpeg",
-      0.92,
+      0.82,
     );
   });
 }

@@ -85,12 +85,13 @@ resource "aws_s3_bucket_policy" "dev_public_read" {
 }
 
 resource "aws_s3_object" "dev_vendor_banners" {
-  for_each     = local.vendor_banner_sources
-  bucket       = aws_s3_bucket.dev.id
-  key          = "vendors/${each.key}/banner.jpg"
-  source       = each.value
-  etag         = filemd5(each.value)
-  content_type = "image/jpeg"
+  for_each      = local.vendor_banner_sources
+  bucket        = aws_s3_bucket.dev.id
+  key           = "vendors/${each.key}/banner.jpg"
+  source        = each.value
+  etag          = filemd5(each.value)
+  content_type  = "image/jpeg"
+  cache_control = "public, max-age=31536000, immutable"
 }
 
 # -----------------------------------------------------------------------------
@@ -171,12 +172,13 @@ resource "aws_s3_bucket_policy" "prod_public_read" {
 }
 
 resource "aws_s3_object" "prod_vendor_banners" {
-  for_each     = local.vendor_banner_sources
-  bucket       = aws_s3_bucket.prod.id
-  key          = "vendors/${each.key}/banner.jpg"
-  source       = each.value
-  etag         = filemd5(each.value)
-  content_type = "image/jpeg"
+  for_each      = local.vendor_banner_sources
+  bucket        = aws_s3_bucket.prod.id
+  key           = "vendors/${each.key}/banner.jpg"
+  source        = each.value
+  etag          = filemd5(each.value)
+  content_type  = "image/jpeg"
+  cache_control = "public, max-age=31536000, immutable"
 }
 
 output "dev_s3_bucket" {

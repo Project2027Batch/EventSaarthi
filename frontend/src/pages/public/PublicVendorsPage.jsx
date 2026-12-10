@@ -176,6 +176,8 @@ export default function PublicVendorsPage() {
                       <img
                         src={cover}
                         alt={vendor.businessName}
+                        loading="lazy"
+                        decoding="async"
                         onError={(event) => {
                           event.currentTarget.onerror = null;
                           event.currentTarget.src = celebrationEventImage;
