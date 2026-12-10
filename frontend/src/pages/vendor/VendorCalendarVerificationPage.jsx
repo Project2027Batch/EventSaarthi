@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays, CheckCircle2, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import AvatarUploader from "../../components/common/AvatarUploader";
 import ErrorState from "../../components/common/ErrorState";
 import { SkeletonTable } from "../../components/common/LoadingSkeleton";
 import StatusBadge from "../../components/common/StatusBadge";
-import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
 import { authService } from "../../services/authService";
-import { communicationService } from "../../services/communicationService";
 import { vendorService } from "../../services/vendorService";
-import { formatDate, getApiErrorMessage } from "../../utils/formatters";
+import { getApiErrorMessage } from "../../utils/formatters";
 
 export default function VendorCalendarVerificationPage() {
   const { user, updateLocalUser } = useAuth();
@@ -22,44 +20,15 @@ export default function VendorCalendarVerificationPage() {
   const [form, setForm] = useState({
     businessName: "",
     phone: user?.phone || "",
-    professions: user?.vendorCategories?.length ? user.vendorCategories : ["Photographer"],
-    city: "",
+    professions: user?.vendorCategories?.length ? [user.vendorCategories[0]] : ["Photographer"],
+    city: user?.city || "",
     state: "",
     address: "",
     longitude: "77.2090",
     latitude: "28.6139",
     experienceYears: "2",
     about: "",
-    documentType: "BUSINESS_LICENSE",
-    documentUrl: "",
-    portfolioUrl: "",
   });
-
-  const [blockDateInput, setBlockDateInput] = useState("");
-  const [uploadingField, setUploadingField] = useState("");
-
-  const handleS3Upload = async (field, folder, file) => {
-    if (!file) return;
-    setUploadingField(field);
-    setFeedback({ type: "", message: "" });
-    try {
-      const uploaded = await communicationService.uploadFile(file, folder);
-      if (uploaded?.url) {
-        setForm((prev) => ({ ...prev, [field]: uploaded.url }));
-        setFeedback({
-          type: "success",
-          message: `Uploaded to ${uploaded.bucket ? `S3 (${uploaded.bucket})` : "storage"}. Save profile to apply.`,
-        });
-      }
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        message: getApiErrorMessage(err, "Unable to upload file to S3."),
-      });
-    } finally {
-      setUploadingField("");
-    }
-  };
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -71,17 +40,14 @@ export default function VendorCalendarVerificationPage() {
         setForm((prev) => ({
           businessName: data.businessName || "",
           phone: prev.phone || "",
-          professions: data.professions?.length ? data.professions : ["Photographer"],
-          city: data.location?.city || "",
+          professions: data.professions?.length ? [data.professions[0]] : prev.professions,
+          city: data.location?.city || prev.city || "",
           state: data.location?.state || "",
           address: data.location?.address || "",
           longitude: String(data.location?.coordinates?.coordinates?.[0] ?? 77.209),
           latitude: String(data.location?.coordinates?.coordinates?.[1] ?? 28.6139),
           experienceYears: String(data.experienceYears ?? 0),
           about: data.about || "",
-          documentType: data.documents?.[0]?.type || "BUSINESS_LICENSE",
-          documentUrl: data.documents?.[0]?.url || "",
-          portfolioUrl: data.portfolio?.[0]?.url || "",
         }));
       }
     } catch (err) {
@@ -95,16 +61,14 @@ export default function VendorCalendarVerificationPage() {
     loadProfile();
   }, [loadProfile]);
 
-  const toggleProfession = (profKey) => {
-    setForm((prev) => ({
-      ...prev,
-      professions: [profKey],
-    }));
-  };
-
   const handleSaveProfile = async (submitForVerification = false) => {
     setFeedback({ type: "", message: "" });
-    if (!form.businessName.trim() || !form.city.trim() || !form.state.trim() || !form.address.trim()) {
+    if (
+      !form.businessName.trim() ||
+      !form.city.trim() ||
+      !form.state.trim() ||
+      !form.address.trim()
+    ) {
       setFeedback({
         type: "error",
         message: "Business name, city, state, and street address are required.",
@@ -129,24 +93,6 @@ export default function VendorCalendarVerificationPage() {
       },
       experienceYears: Number.parseInt(form.experienceYears || "0", 10),
       ...(form.about.trim() ? { about: form.about.trim() } : {}),
-      ...(form.documentUrl.trim()
-        ? {
-            documents: [
-              {
-                type: form.documentType.trim() || "BUSINESS_LICENSE",
-                url: form.documentUrl.trim(),
-              },
-            ],
-          }
-        : {}),
-      ...(form.portfolioUrl.trim()
-        ? {
-            portfolio: [
-              { url: form.portfolioUrl.trim(), type: "image" },
-              ...(Array.isArray(profile?.portfolio) ? profile.portfolio.slice(1) : []),
-            ],
-          }
-        : {}),
     };
 
     setSaving(true);
@@ -168,8 +114,8 @@ export default function VendorCalendarVerificationPage() {
         setFeedback({
           type: "success",
           message: submitForVerification
-            ? "Vendor profile created and submitted for admin verification!"
-            : "Vendor profile created! You can now configure your multi-type workspaces.",
+            ? "Profile created and submitted for verification."
+            : "Business profile created successfully.",
         });
       } else {
         await vendorService.updateProfile(profile._id, {
@@ -179,60 +125,43 @@ export default function VendorCalendarVerificationPage() {
         setFeedback({
           type: "success",
           message: submitForVerification
-            ? "Profile submitted for admin verification!"
-            : "Vendor profile and selected vendor types updated!",
+            ? "Profile submitted for verification."
+            : "Business profile updated successfully.",
         });
       }
       await loadProfile();
     } catch (err) {
       setFeedback({
         type: "error",
-        message: getApiErrorMessage(err, "Unable to save vendor profile."),
+        message: getApiErrorMessage(err, "Unable to save business profile."),
       });
     } finally {
       setSaving(false);
     }
   };
 
-  const handleAddBlockedDate = async (e) => {
-    e.preventDefault();
-    if (!profile?._id || !blockDateInput) return;
-    const nextAvailability = [
-      ...(profile.availability || []),
-      { date: new Date(`${blockDateInput}T00:00:00Z`).toISOString(), status: "blocked" },
-    ];
-    try {
-      await vendorService.updateProfile(profile._id, { availability: nextAvailability });
-      setBlockDateInput("");
-      await loadProfile();
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to block date."));
-    }
-  };
-
-  const handleRemoveBlockedDate = async (index) => {
-    if (!profile?._id) return;
-    const nextAvailability = (profile.availability || []).filter((_, i) => i !== index);
-    try {
-      await vendorService.updateProfile(profile._id, { availability: nextAvailability });
-      await loadProfile();
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to remove availability entry."));
-    }
-  };
+  const canSubmitVerification =
+    !profile || ["Draft", "Rejected"].includes(profile.verificationStatus);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Vendor Profile &amp; Verification
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Profile</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Confirm your vendor category, submit verification documents, and manage unavailable dates.
+            Update your photo and business details.
           </p>
         </div>
-        {profile ? <StatusBadge status={profile.verificationStatus} /> : null}
+        <div className="flex items-center gap-2">
+          {form.professions[0] ? (
+            <span className="rounded-full bg-[#FAF0F0] px-3 py-1 text-xs font-semibold text-[#8d5252]">
+              {form.professions[0]}
+            </span>
+          ) : null}
+          {profile?.verificationStatus && profile.verificationStatus !== "Not Created" ? (
+            <StatusBadge status={profile.verificationStatus} />
+          ) : null}
+        </div>
       </div>
 
       {error ? <ErrorState message={error} onRetry={loadProfile} /> : null}
@@ -252,24 +181,20 @@ export default function VendorCalendarVerificationPage() {
 
       {profile?.verificationReason ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-          <strong>Admin Review Note:</strong> {profile.verificationReason}
+          <strong>Review Note:</strong> {profile.verificationReason}
         </div>
       ) : null}
 
       {loading ? (
         <SkeletonTable rows={5} columns={3} />
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-7">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <ShieldCheck className="h-5 w-5 text-[#ad6d6d]" />
-              <h2 className="text-base font-semibold text-slate-900">
-                Business Profile
-              </h2>
-            </div>
+        <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-7">
+          <AvatarUploader
+            title={form.businessName || user?.name || "Business Photo"}
+            subtitle={user?.email || "JPG, PNG or WEBP"}
+          />
 
-            <AvatarUploader />
-
+          <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700">
                 Business Name
@@ -279,49 +204,21 @@ export default function VendorCalendarVerificationPage() {
                 value={form.businessName}
                 onChange={(e) => setForm((p) => ({ ...p, businessName: e.target.value }))}
                 placeholder="Himalayan Frames & Events"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Vendor Category (Select one)
-              </label>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {VENDOR_PROFESSION_LIST.map((prof) => {
-                  const checked = form.professions[0] === prof.key;
-                  return (
-                    <label
-                      key={prof.key}
-                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition ${
-                        checked
-                          ? "border-[#ad6d6d] bg-[#FAF0F0] text-[#8d5252]"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="vendor-profession"
-                        checked={checked}
-                        onChange={() => toggleProfession(prof.key)}
-                        className="accent-[#ad6d6d]"
-                      />
-                      <span>{prof.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Phone Number</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Phone Number
+                </label>
                 <input
                   type="tel"
                   value={form.phone}
                   onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
                   placeholder="+91 9876543210"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                 />
               </div>
               <div>
@@ -331,7 +228,7 @@ export default function VendorCalendarVerificationPage() {
                   value={form.city}
                   onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
                   placeholder="Delhi"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                 />
               </div>
               <div>
@@ -341,7 +238,7 @@ export default function VendorCalendarVerificationPage() {
                   value={form.state}
                   onChange={(e) => setForm((p) => ({ ...p, state: e.target.value }))}
                   placeholder="Delhi"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                 />
               </div>
               <div>
@@ -354,170 +251,63 @@ export default function VendorCalendarVerificationPage() {
                   max="100"
                   value={form.experienceYears}
                   onChange={(e) => setForm((p) => ({ ...p, experienceYears: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Street Address</label>
+              <label className="block text-xs font-semibold text-slate-700">
+                Street Address
+              </label>
               <input
                 type="text"
                 value={form.address}
                 onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
                 placeholder="Sector 17, Chandigarh"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">About Business</label>
+              <label className="block text-xs font-semibold text-slate-700">
+                About Business
+              </label>
               <textarea
-                rows={2}
+                rows={3}
                 value={form.about}
                 onChange={(e) => setForm((p) => ({ ...p, about: e.target.value }))}
-                placeholder="Describe your event expertise across your selected vendor services..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                placeholder="Describe your experience and services..."
+                className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Compliance Document URL
-                  </label>
-                  <label className="cursor-pointer text-[11px] font-semibold text-[#8d5252] hover:underline">
-                    {uploadingField === "documentUrl" ? "Uploading..." : "Upload to S3"}
-                    <input
-                      type="file"
-                      accept="image/*,application/pdf"
-                      className="hidden"
-                      disabled={Boolean(uploadingField)}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = "";
-                        handleS3Upload("documentUrl", "vendors/documents", file);
-                      }}
-                    />
-                  </label>
-                </div>
-                <input
-                  type="url"
-                  value={form.documentUrl}
-                  onChange={(e) => setForm((p) => ({ ...p, documentUrl: e.target.value }))}
-                  placeholder="https://..."
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Featured Portfolio Image URL
-                  </label>
-                  <label className="cursor-pointer text-[11px] font-semibold text-[#8d5252] hover:underline">
-                    {uploadingField === "portfolioUrl" ? "Uploading..." : "Upload Photo"}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      className="hidden"
-                      disabled={Boolean(uploadingField)}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = "";
-                        handleS3Upload("portfolioUrl", "vendors/portfolio", file);
-                      }}
-                    />
-                  </label>
-                </div>
-                <input
-                  type="url"
-                  value={form.portfolioUrl}
-                  onChange={(e) => setForm((p) => ({ ...p, portfolioUrl: e.target.value }))}
-                  placeholder="https://..."
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-100 pt-4">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleSaveProfile(false)}
+              className={
+                canSubmitVerification
+                  ? "rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+                  : "rounded-lg bg-[#ad6d6d] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#965858] disabled:opacity-60"
+              }
+            >
+              {saving ? "Saving..." : "Save Profile"}
+            </button>
+            {canSubmitVerification ? (
               <button
                 type="button"
                 disabled={saving}
-                onClick={() => handleSaveProfile(false)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+                onClick={() => handleSaveProfile(true)}
+                className="rounded-lg bg-[#ad6d6d] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#965858] disabled:opacity-60"
               >
-                {saving ? "Saving..." : "Save Profile"}
+                Save &amp; Submit
               </button>
-              {(!profile || ["Draft", "Rejected"].includes(profile.verificationStatus)) ? (
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => handleSaveProfile(true)}
-                  className="rounded-lg bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-                >
-                  Save & Submit for Verification
-                </button>
-              ) : null}
-            </div>
-          </section>
-
-          <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <CalendarDays className="h-5 w-5 text-[#ad6d6d]" />
-              <h2 className="text-base font-semibold text-slate-900">Availability Calendar</h2>
-            </div>
-
-            {!profile ? (
-              <p className="text-xs text-slate-500">
-                Save your vendor profile first to manage blocked and booked dates.
-              </p>
-            ) : (
-              <>
-                <form onSubmit={handleAddBlockedDate} className="flex gap-2">
-                  <input
-                    type="date"
-                    required
-                    value={blockDateInput}
-                    onChange={(e) => setBlockDateInput(e.target.value)}
-                    className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1 rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Block Date
-                  </button>
-                </form>
-
-                {Array.isArray(profile.availability) && profile.availability.length > 0 ? (
-                  <ul className="divide-y divide-slate-100">
-                    {profile.availability.map((entry, idx) => (
-                      <li key={idx} className="flex items-center justify-between py-2.5 text-xs">
-                        <div>
-                          <p className="font-semibold text-slate-900">{formatDate(entry.date)}</p>
-                          <p className="text-slate-500 capitalize">{entry.status}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveBlockedDate(idx)}
-                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="py-6 text-center text-xs text-slate-500">
-                    All dates are currently open for customer bookings.
-                  </p>
-                )}
-              </>
-            )}
-          </section>
-        </div>
+            ) : null}
+          </div>
+        </section>
       )}
     </div>
   );
