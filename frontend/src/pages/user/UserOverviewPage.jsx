@@ -207,14 +207,24 @@ export default function UserOverviewPage() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setProfileModalOpen(true)}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#ad6d6d]/40 hover:bg-[#FAF0F0] hover:text-[#8d5252]"
-        >
-          <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
-          <span>Edit Profile</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/vendors"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#ad6d6d] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#965858]"
+          >
+            <Store className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Explore Vendors</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setProfileModalOpen(true)}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#ad6d6d]/40 hover:bg-[#FAF0F0] hover:text-[#8d5252]"
+          >
+            <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Edit Profile</span>
+          </button>
+        </div>
       </section>
 
       {error ? <ErrorState message={error} onRetry={loadDashboardData} /> : null}
