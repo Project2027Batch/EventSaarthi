@@ -22,7 +22,6 @@ export default function PublicVendorsPage() {
   const [sortBy, setSortBy] = useState("rating");
 
   const [vendors, setVendors] = useState([]);
-  const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -49,7 +48,6 @@ export default function PublicVendorsPage() {
         limit: 24,
       });
       setVendors(Array.isArray(response?.vendors) ? response.vendors : []);
-      setPagination(response?.pagination || null);
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to load vendors."));
       setVendors([]);
@@ -77,31 +75,15 @@ export default function PublicVendorsPage() {
       <Navbar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-3 border-b border-slate-200/80 pb-6 sm:flex-row sm:items-end">
-          <div>
-            {profession ? (
-              <Link
-                to="/#categories"
-                className="mb-2 inline-block text-xs font-medium text-slate-500 transition hover:text-[#8d5252]"
-              >
-                ← All Categories
-              </Link>
-            ) : null}
-            <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              {profession ? `${profession}` : "Explore Vendors"}
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {profession
-                ? `Discover verified ${profession.toLowerCase()} portfolios, cover work, and transparent pricing.`
-                : "Discover trusted event professionals across every category."}
-            </p>
-          </div>
-
-          {pagination ? (
-            <span className="inline-flex w-fit items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
-              {pagination.total} vendor{pagination.total === 1 ? "" : "s"}
-            </span>
-          ) : null}
+        <div className="border-b border-slate-200/80 pb-6">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+            {profession ? `${profession}` : "Explore Vendors"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {profession
+              ? `Discover verified ${profession.toLowerCase()} portfolios, cover work, and transparent pricing.`
+              : "Discover trusted event professionals across every category."}
+          </p>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:grid-cols-12">
