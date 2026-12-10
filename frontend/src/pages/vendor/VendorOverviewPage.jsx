@@ -5,7 +5,7 @@ import {
   Briefcase,
   CheckCircle2,
   ClipboardList,
-  Layers,
+  Images,
   Plus,
   ShieldCheck,
   Wallet,
@@ -16,35 +16,9 @@ import { SkeletonStatGrid } from "../../components/common/LoadingSkeleton";
 import StatCard from "../../components/common/StatCard";
 import StatusBadge from "../../components/common/StatusBadge";
 import UserAvatar from "../../components/common/UserAvatar";
-import VendorCategoryCard from "../../components/common/VendorCategoryCard";
-import celebrationEventImage from "../../assets/event-celebration.jpg";
-import heroEventImage from "../../assets/hero-event.jpg";
-import vendorBirthdayImage from "../../assets/vendor-birthday.jpg";
-import vendorGuiderImage from "../../assets/vendor-guider.jpg";
-import vendorPhotographerImage from "../../assets/vendor-photographer.jpg";
-import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 import { useAuth } from "../../context/AuthContext";
-import { communicationService } from "../../services/communicationService";
 import { vendorService } from "../../services/vendorService";
 import { formatCurrency, formatDate, getApiErrorMessage } from "../../utils/formatters";
-
-const VENDOR_BANNER_FALLBACKS = {
-  Venue: heroEventImage,
-  Caterer: vendorBirthdayImage,
-  Decorator: celebrationEventImage,
-  Photographer: vendorPhotographerImage,
-  DJ: celebrationEventImage,
-  Transportation: vendorGuiderImage,
-};
-
-const DASHBOARD_SUMMARIES = {
-  Venue: "Halls, capacity & day rates",
-  Caterer: "Per-plate tiers, menus & staff",
-  Decorator: "Themes, base pricing & materials",
-  Photographer: "Camera gear, deliverables & shoots",
-  DJ: "Genres, sound rigs & lighting",
-  Transportation: "Vehicle fleet & service routes",
-};
 
 export default function VendorOverviewPage() {
   const { user } = useAuth();
@@ -52,7 +26,6 @@ export default function VendorOverviewPage() {
   const [overview, setOverview] = useState(null);
   const [recentBookings, setRecentBookings] = useState([]);
   const [recentEnquiries, setRecentEnquiries] = useState([]);
-  const [mediaConfig, setMediaConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -60,18 +33,16 @@ export default function VendorOverviewPage() {
     setLoading(true);
     setError(null);
     try {
-      const [profileRes, overviewRes, bookingsRes, enquiriesRes, mediaRes] = await Promise.all([
+      const [profileRes, overviewRes, bookingsRes, enquiriesRes] = await Promise.all([
         vendorService.getMyProfile(),
         vendorService.getOverview(),
         vendorService.getBookings().catch(() => []),
         vendorService.getEnquiries().catch(() => []),
-        communicationService.getMediaConfig().catch(() => null),
       ]);
       setProfile(profileRes);
       setOverview(overviewRes);
       setRecentBookings(Array.isArray(bookingsRes) ? bookingsRes.slice(0, 5) : []);
       setRecentEnquiries(Array.isArray(enquiriesRes) ? enquiriesRes.slice(0, 4) : []);
-      setMediaConfig(mediaRes);
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to load vendor dashboard."));
     } finally {
@@ -121,9 +92,6 @@ export default function VendorOverviewPage() {
   const selectedCategories = profile?.professions?.length
     ? profile.professions
     : user?.vendorCategories || [];
-  const visibleProfessions = VENDOR_PROFESSION_LIST.filter((prof) =>
-    selectedCategories.includes(prof.key),
-  );
 
   return (
     <div className="space-y-6">
@@ -218,7 +186,7 @@ export default function VendorOverviewPage() {
           <StatCard
             label="Published Packages"
             value={overview?.packageCount ?? 0}
-            subtitle={`${overview?.workspaceCount ?? 0} active profession workspaces`}
+            subtitle="Visible to customers on marketplace"
             icon={Briefcase}
           />
           <StatCard
@@ -229,54 +197,6 @@ export default function VendorOverviewPage() {
           />
         </div>
       )}
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Your Service Workspace
-          </h2>
-          <p className="text-xs text-slate-500">
-            Manage dedicated tools, pricing, and calendar for your assigned category.
-          </p>
-        </div>
-
-        {visibleProfessions.length === 0 ? (
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-            <div>
-              <p className="text-sm font-semibold text-slate-900">No vendor category assigned yet</p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Choose your vendor category in Profile &amp; Verification to unlock your workspace.
-              </p>
-            </div>
-            <Link
-              to="/dashboard/vendor/calendar"
-              className="shrink-0 rounded-lg bg-[#ad6d6d] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#965858]"
-            >
-              Select Category →
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {visibleProfessions.map((prof) => {
-              const isEnabled = Boolean(profile?.professions?.includes(prof.key));
-              return (
-                <VendorCategoryCard
-                  key={prof.key}
-                  professionKey={prof.key}
-                  title={prof.label}
-                  subtitle={DASHBOARD_SUMMARIES[prof.key] || prof.description}
-                  imageUrl={mediaConfig?.banners?.[prof.key] || ""}
-                  fallbackImage={VENDOR_BANNER_FALLBACKS[prof.key] || celebrationEventImage}
-                  to={`/dashboard/vendor/workspace?type=${encodeURIComponent(prof.key)}`}
-                  ctaLabel="Open Workspace →"
-                  badgeText={isEnabled ? "Active" : "Assigned"}
-                  badgeActive
-                />
-              );
-            })}
-          </div>
-        )}
-      </section>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <section className="space-y-4 xl:col-span-7">
@@ -302,29 +222,29 @@ export default function VendorOverviewPage() {
         <section className="space-y-4 xl:col-span-5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-slate-900">
-              Workspace &amp; Leads
+              Quick Actions
             </h2>
             <Link
-              to="/dashboard/vendor/workspace"
+              to="/dashboard/vendor/portfolio"
               className="text-xs font-semibold text-[#8d5252] hover:underline"
             >
-              Open Workspace
+              Manage Portfolio
             </Link>
           </div>
 
           <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
             <Link
-              to="/dashboard/vendor/workspace"
+              to="/dashboard/vendor/portfolio"
               className="flex items-center justify-between px-4 py-3.5 transition hover:bg-slate-50"
             >
               <div className="flex items-center gap-3">
-                <Layers className="h-4 w-4 text-[#ad6d6d]" />
+                <Images className="h-4 w-4 text-[#ad6d6d]" />
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
-                    {selectedCategories[0] ? `${selectedCategories[0]} Workspace` : "Service Workspace"}
+                    Portfolio ({profile?.portfolio?.length || 0})
                   </p>
                   <p className="text-xs text-slate-500">
-                    Manage studio equipment, menus, halls, or schedule
+                    Upload and organize showcase photos of your work
                   </p>
                 </div>
               </div>
