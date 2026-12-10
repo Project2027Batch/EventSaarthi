@@ -26,7 +26,7 @@ export default function VendorCalendarVerificationPage() {
     address: "",
     longitude: "77.2090",
     latitude: "28.6139",
-    experienceYears: "2",
+    experienceYears: "",
     about: "",
   });
 
@@ -203,7 +203,7 @@ export default function VendorCalendarVerificationPage() {
                 type="text"
                 value={form.businessName}
                 onChange={(e) => setForm((p) => ({ ...p, businessName: e.target.value }))}
-                placeholder="Himalayan Frames & Events"
+                placeholder="Enter business or studio name"
                 className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
@@ -217,7 +217,7 @@ export default function VendorCalendarVerificationPage() {
                   type="tel"
                   value={form.phone}
                   onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                  placeholder="+91 9876543210"
+                  placeholder="Enter phone number"
                   className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                 />
               </div>
@@ -227,7 +227,7 @@ export default function VendorCalendarVerificationPage() {
                   type="text"
                   value={form.city}
                   onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
-                  placeholder="Delhi"
+                  placeholder="Enter city"
                   className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                 />
               </div>
@@ -237,7 +237,7 @@ export default function VendorCalendarVerificationPage() {
                   type="text"
                   value={form.state}
                   onChange={(e) => setForm((p) => ({ ...p, state: e.target.value }))}
-                  placeholder="Delhi"
+                  placeholder="Enter state or region"
                   className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                 />
               </div>
@@ -251,7 +251,8 @@ export default function VendorCalendarVerificationPage() {
                   max="100"
                   value={form.experienceYears}
                   onChange={(e) => setForm((p) => ({ ...p, experienceYears: e.target.value }))}
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
+                  placeholder="Enter years of experience"
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
                 />
               </div>
             </div>
@@ -264,7 +265,7 @@ export default function VendorCalendarVerificationPage() {
                 type="text"
                 value={form.address}
                 onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
-                placeholder="Sector 17, Chandigarh"
+                placeholder="Enter street address"
                 className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
@@ -277,7 +278,7 @@ export default function VendorCalendarVerificationPage() {
                 rows={3}
                 value={form.about}
                 onChange={(e) => setForm((p) => ({ ...p, about: e.target.value }))}
-                placeholder="Describe your experience and services..."
+                placeholder="Share a brief overview of your business, services, and expertise..."
                 className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ad6d6d] focus:ring-2 focus:ring-[#ad6d6d]/15 focus:outline-none"
               />
             </div>
