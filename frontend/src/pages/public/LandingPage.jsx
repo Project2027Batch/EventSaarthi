@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import categoryCateringImage from "../../assets/category-catering.webp";
+import categoryDecorationImage from "../../assets/category-decoration.webp";
+import categoryDjImage from "../../assets/category-dj.webp";
+import categoryPhotographerImage from "../../assets/category-photographer.webp";
+import categoryTransportationImage from "../../assets/category-transportation.webp";
+import categoryVenueImage from "../../assets/category-venue.webp";
 import celebrationEventImage from "../../assets/event-celebration.jpg";
-import heroEventImage from "../../assets/hero-event.jpg";
 import homePageHeroImage from "../../assets/home-page-image.webp";
-import vendorBirthdayImage from "../../assets/vendor-birthday.jpg";
-import vendorGuiderImage from "../../assets/vendor-guider.jpg";
-import vendorPhotographerImage from "../../assets/vendor-photographer.jpg";
 import CallbackPopup from "../../components/common/CallbackPopup";
 import Footer from "../../components/common/Footer";
 import Navbar from "../../components/common/Navbar";
@@ -14,12 +16,12 @@ import VerticalShowcaseSlideshow from "../../components/common/VerticalShowcaseS
 import { VENDOR_PROFESSION_LIST } from "../../constants/eventSaarthi";
 
 const PROFESSION_IMAGES = {
-  Photographer: vendorPhotographerImage,
-  Caterer: vendorBirthdayImage,
-  Decorator: celebrationEventImage,
-  Venue: heroEventImage,
-  Transportation: celebrationEventImage,
-  DJ: vendorGuiderImage,
+  Photographer: categoryPhotographerImage,
+  Caterer: categoryCateringImage,
+  Decorator: categoryDecorationImage,
+  Venue: categoryVenueImage,
+  Transportation: categoryTransportationImage,
+  DJ: categoryDjImage,
 };
 
 const PROFESSION_TITLES = {
@@ -112,7 +114,7 @@ export default function LandingPage() {
           decoding="async"
           onError={(event) => {
             event.currentTarget.onerror = null;
-            event.currentTarget.src = heroEventImage;
+            event.currentTarget.src = categoryVenueImage;
           }}
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
